@@ -1,0 +1,97 @@
+import 'dart:math' as math;
+
+import 'package:remotify_ir/core/constants.dart';
+import 'package:remotify_ir/core/utils/button_order.dart';
+import 'package:remotify_ir/core/utils/grid_math.dart';
+import 'package:remotify_ir/core/utils/result.dart';
+import 'package:remotify_ir/features/editor/domain/placement.dart'
+    show normalizeY;
+import 'package:remotify_ir/features/generation/domain/generated_remote.dart';
+import 'package:remotify_ir/features/generation/domain/generation_failure.dart';
+import 'package:remotify_ir/features/remotes/domain/component.dart';
+import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
+import 'package:remotify_ir/features/remotes/domain/label.dart';
+
+/// Turns the model's raw components into valid [Component]s with fresh ids.
+/// Nothing the model returns is trusted as is:
+/// - w is clamped to [minW, columns], h raised to at least minH, then x is
+///   clamped so the component lies inside the columns. A type whose minimum
+///   width exceeds [columns] can't be placed and is dropped.
+/// - Overlaps are resolved by pushing later components (reading order: y,
+///   then x, then input order) down until they overlap nothing placed before.
+/// - Labels are padded with [Label.none] or truncated to the slot count.
+/// - Rows are shifted so the topmost row is 0.
+///
+/// Returns [GenerationFailure.emptyResult] if no component survives.
+Result<List<Component>> postProcessComponents(
+  List<GeneratedComponent> generated, {
+  int columns = gridColumns,
+}) {
+  final fitted = [
+    for (final g in generated)
+      if (_fit(g, columns) case final box?) (source: g, box: box),
+  ];
+  final ordered = sortByReadingOrder(
+    fitted,
+    x: (f) => f.box.x,
+    y: (f) => f.box.y,
+  );
+  final placed = <CellBox>[];
+  final components = <Component>[];
+  for (final f in ordered) {
+    final box = _pushDown(f.box, placed);
+    placed.add(box);
+    components.add(
+      Component.create(
+        f.source.type,
+        x: box.x,
+        y: box.y,
+        w: box.w,
+        h: box.h,
+        shape: f.source.shape,
+        labels: _fitLabels(f.source),
+      ),
+    );
+  }
+  if (components.isEmpty) {
+    return const Err(
+      'no component fits the grid',
+      reason: GenerationFailure.emptyResult,
+    );
+  }
+  return Ok(normalizeY(components));
+}
+
+/// Clamped footprint of [g], or null if its type can't fit [columns].
+CellBox? _fit(GeneratedComponent g, int columns) {
+  final spec = ComponentSpec.of(g.type);
+  if (spec.minW > columns) return null;
+  final w = g.w.clamp(spec.minW, columns);
+  final h = math.max(g.h, spec.minH);
+  final x = g.x.clamp(0, columns - w);
+  return (x: x, y: g.y, w: w, h: h);
+}
+
+/// Moves [box] down until it overlaps none of [placed]. Each step jumps to
+/// the lowest bottom edge among the boxes it currently overlaps, so y
+/// strictly increases and the loop ends.
+CellBox _pushDown(CellBox box, List<CellBox> placed) {
+  var b = box;
+  while (true) {
+    var bottom = b.y;
+    for (final p in placed) {
+      if (GridMath.overlaps(b, p) && p.y + p.h > bottom) bottom = p.y + p.h;
+    }
+    if (bottom == b.y) return b;
+    b = (x: b.x, y: bottom, w: b.w, h: b.h);
+  }
+}
+
+/// Labels in slot order: extra ones dropped, missing ones [Label.none].
+List<Label> _fitLabels(GeneratedComponent g) {
+  final count = ComponentSpec.of(g.type).buttonCount;
+  return [
+    for (var i = 0; i < count; i++)
+      i < g.labels.length ? g.labels[i] : Label.none,
+  ];
+}

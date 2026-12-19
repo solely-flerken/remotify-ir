@@ -1,6 +1,10 @@
 /// Why Remote Generation failed. Every kind shows the same message to the
 /// user ("Couldn't read this remote"); the kind exists for debug logs.
 enum GenerationFailure {
+  /// The picked photo couldn't be decoded (e.g. HEIC, corrupt or not an
+  /// image) or re-encoded as JPEG.
+  unreadableImage,
+
   /// No API key compiled in (ANTHROPIC_API_KEY dart-define missing).
   missingApiKey,
 
