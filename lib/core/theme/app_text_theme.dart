@@ -1,0 +1,28 @@
+import 'package:material_ui/material_ui.dart';
+
+TextTheme buildTextTheme(ColorScheme cs) {
+  return TextTheme(
+    titleLarge: TextStyle(
+      fontSize: 22,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.44,
+      color: cs.onSurface,
+    ),
+    bodyLarge: TextStyle(
+      fontSize: 15,
+      fontWeight: FontWeight.w400,
+      color: cs.onSurface,
+    ),
+    bodyMedium: TextStyle(
+      fontSize: 15,
+      fontWeight: FontWeight.w400,
+      color: cs.onSurface,
+    ),
+    bodySmall: TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w400,
+      color: cs.onSurfaceVariant,
+    ),
+    labelLarge: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+  );
+}
