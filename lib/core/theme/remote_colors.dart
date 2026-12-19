@@ -14,6 +14,8 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     required this.keyYellow,
     required this.keyBlue,
     required this.gridDot,
+    required this.dropOutline,
+    required this.dropOutlineInvalid,
   });
 
   factory RemoteColors.from(ColorScheme cs) => RemoteColors(
@@ -28,6 +30,8 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     keyYellow: AppPalette.keyYellow,
     keyBlue: AppPalette.keyBlue,
     gridDot: cs.onSurface.withValues(alpha: 0.28),
+    dropOutline: cs.primary,
+    dropOutlineInvalid: cs.error,
   );
 
   final Color buttonFill;
@@ -41,6 +45,8 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
   final Color keyYellow;
   final Color keyBlue;
   final Color gridDot;
+  final Color dropOutline;
+  final Color dropOutlineInvalid;
 
   static RemoteColors of(BuildContext context) =>
       Theme.of(context).extension<RemoteColors>()!;
@@ -58,6 +64,8 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     Color? keyYellow,
     Color? keyBlue,
     Color? gridDot,
+    Color? dropOutline,
+    Color? dropOutlineInvalid,
   }) => RemoteColors(
     buttonFill: buttonFill ?? this.buttonFill,
     onButton: onButton ?? this.onButton,
@@ -70,6 +78,8 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     keyYellow: keyYellow ?? this.keyYellow,
     keyBlue: keyBlue ?? this.keyBlue,
     gridDot: gridDot ?? this.gridDot,
+    dropOutline: dropOutline ?? this.dropOutline,
+    dropOutlineInvalid: dropOutlineInvalid ?? this.dropOutlineInvalid,
   );
 
   @override
@@ -87,6 +97,12 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
       keyYellow: Color.lerp(keyYellow, other.keyYellow, t)!,
       keyBlue: Color.lerp(keyBlue, other.keyBlue, t)!,
       gridDot: Color.lerp(gridDot, other.gridDot, t)!,
+      dropOutline: Color.lerp(dropOutline, other.dropOutline, t)!,
+      dropOutlineInvalid: Color.lerp(
+        dropOutlineInvalid,
+        other.dropOutlineInvalid,
+        t,
+      )!,
     );
   }
 }

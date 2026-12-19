@@ -3,6 +3,9 @@ import 'dart:ui' show Rect;
 /// Cell-space bounds of a grid; [right] and [bottom] are exclusive.
 typedef CellBounds = ({int left, int top, int right, int bottom});
 
+/// A rectangle in whole grid cells.
+typedef CellBox = ({int x, int y, int w, int h});
+
 /// Design-unit geometry of the remote canvas grid.
 abstract final class GridMath {
   static const double cellSize = 52;
@@ -27,7 +30,7 @@ abstract final class GridMath {
   /// (-1, -1, 7, 11); a single 1x1 box at (2, 3) gives (-1, 2, 7, 5); no boxes
   /// give (-1, -1, 7, 7).
   static CellBounds gridBounds(
-    Iterable<({int x, int y, int w, int h})> boxes, {
+    Iterable<CellBox> boxes, {
     required int columns,
     int emptyRows = 6,
   }) {
@@ -48,6 +51,14 @@ abstract final class GridMath {
     }
     return (left: left - 1, top: top - 1, right: right + 1, bottom: bottom + 1);
   }
+
+  /// Top-left cell for a footprint of [span] cells centred at [centrePx]
+  /// (grid px) along one axis.
+  static int snapOrigin(double centrePx, int span) =>
+      ((centrePx - spanToPx(span) / 2) / cellPitch).round();
+
+  static bool overlaps(CellBox a, CellBox b) =>
+      a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
   static double scaleToFit(double width, int columns) =>
       width / spanToPx(columns);

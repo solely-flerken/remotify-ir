@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/core/utils/grid_math.dart';
 import 'package:remotify_ir/features/editor/editor_providers.dart';
 import 'package:remotify_ir/features/editor/presentation/component_palette.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
@@ -19,11 +20,21 @@ class EditorScreen extends ConsumerStatefulWidget {
 class _EditorScreenState extends ConsumerState<EditorScreen> {
   final _name = TextEditingController();
   bool _nameFilled = false;
+  CellBox? _preview;
+  bool _previewValid = true;
 
   @override
   void dispose() {
     _name.dispose();
     super.dispose();
+  }
+
+  void _setPreview(CellBox? box, bool valid) {
+    if (box == _preview && valid == _previewValid) return;
+    setState(() {
+      _preview = box;
+      _previewValid = valid;
+    });
   }
 
   @override
@@ -84,6 +95,17 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     remote: draft,
                     mode: RemoteViewMode.edit,
                     maxScale: 0.72,
+                    highlight: _preview,
+                    highlightValid: _previewValid,
+                    onDragOver: (t, px) {
+                      final p = ref.read(provider.notifier).placementAt(t, px);
+                      _setPreview(p?.box, p?.valid ?? false);
+                    },
+                    onDragExit: () => _setPreview(null, true),
+                    onDrop: (t, px) {
+                      ref.read(provider.notifier).addComponent(t, px);
+                      _setPreview(null, true);
+                    },
                   ),
                 ),
               ),

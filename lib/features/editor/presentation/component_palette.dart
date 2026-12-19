@@ -35,7 +35,27 @@ class ComponentPalette extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24),
         itemCount: _paletteTypes.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (_, i) => PaletteTile(type: _paletteTypes[i]),
+        itemBuilder: (context, i) {
+          final t = _paletteTypes[i];
+          return Draggable<ComponentType>(
+            data: t,
+            affinity: Axis.vertical,
+            dragAnchorStrategy: pointerDragAnchorStrategy,
+            feedback: FractionalTranslation(
+              translation: const Offset(-0.5, -0.5),
+              child: Material(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(10),
+                child: PaletteTile(type: t),
+              ),
+            ),
+            childWhenDragging: Opacity(
+              opacity: 0.4,
+              child: PaletteTile(type: t),
+            ),
+            child: PaletteTile(type: t),
+          );
+        },
       ),
     );
   }
