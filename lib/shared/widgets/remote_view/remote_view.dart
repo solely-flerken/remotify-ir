@@ -254,19 +254,128 @@ class _EditCanvas extends StatefulWidget {
   State<_EditCanvas> createState() => _EditCanvasState();
 }
 
-class _EditCanvasState extends State<_EditCanvas> {
+class _EditCanvasState extends State<_EditCanvas>
+    with SingleTickerProviderStateMixin {
   static const _overhang = 12.0;
+  static const _panBand = 48.0;
+
+  /// Max auto-pan speed in logical px per second (at the very edge).
+  static const _panSpeed = 840.0;
   static const _minView = 6;
   static const _viewerMaxScale = 1.5;
 
   final GlobalKey _box = GlobalKey();
+  final GlobalKey _viewer = GlobalKey();
   final TransformationController _ctrl = TransformationController();
   bool _initialised = false;
 
+  late final _panTicker = createTicker(_panStep);
+
+  /// The drag currently over the canvas: its data, the last [DragTargetDetails]
+  /// offset (global) and, for a placed [Component], the grab anchor.
+  Object? _dragData;
+  Offset _dragOffset = Offset.zero;
+  Offset _moveAnchor = Offset.zero;
+
+  /// True once the pointer has been inside the viewport, clear of the edge
+  /// band, during this drag. Keeps palette drags (entering from the edge) from
+  /// panning at once.
+  bool _panArmed = false;
+
+  /// Ticker time of the previous pan frame, for frame-rate independent speed.
+  Duration _lastPanTick = Duration.zero;
+
   @override
   void dispose() {
+    _panTicker.dispose();
     _ctrl.dispose();
     super.dispose();
+  }
+
+  /// Pointer position (global) of the current drag.
+  Offset get _pointer =>
+      _dragData is Component ? _dragOffset + _moveAnchor : _dragOffset;
+
+  /// Pan direction per axis in -1..1 for [p] (viewport-local), scaled by depth
+  /// into the edge band; zero outside it.
+  Offset _panDepth(Offset p, Size size) {
+    double axis(double v, double extent) {
+      if (v < _panBand) return -((_panBand - v) / _panBand).clamp(0.0, 1.0);
+      if (v > extent - _panBand) {
+        return ((v - (extent - _panBand)) / _panBand).clamp(0.0, 1.0);
+      }
+      return 0;
+    }
+
+    return Offset(axis(p.dx, size.width), axis(p.dy, size.height));
+  }
+
+  /// Records the drag state, arms auto-pan and starts or stops the ticker.
+  void _trackDrag(Object data, Offset offset) {
+    _dragData = data;
+    _dragOffset = offset;
+    final box = _viewer.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final depth = _panDepth(box.globalToLocal(_pointer), box.size);
+    if (depth == Offset.zero) {
+      _panArmed = true;
+      _panTicker.stop();
+    } else if (_panArmed && !_panTicker.isActive) {
+      _lastPanTick = Duration.zero;
+      _panTicker.start();
+    }
+  }
+
+  /// Ends the drag tracking and auto-pan.
+  void _endDrag() {
+    _panTicker.stop();
+    _panArmed = false;
+    _dragData = null;
+  }
+
+  /// Grid px (relative to the field origin) of a global point, from the current
+  /// controller matrix. The render box only reflects a pan next frame.
+  Offset _gridAt(Offset global) {
+    final box = _viewer.currentContext!.findRenderObject()! as RenderBox;
+    final inverse = Matrix4.inverted(_ctrl.value);
+    return MatrixUtils.transformPoint(inverse, box.globalToLocal(global));
+  }
+
+  /// One auto-pan frame: shifts the view toward the edge, clamped to the
+  /// field, then refreshes the drop preview.
+  void _panStep(Duration elapsed) {
+    final dt = (elapsed - _lastPanTick).inMicroseconds / 1e6;
+    _lastPanTick = elapsed;
+    final data = _dragData;
+    final box = _viewer.currentContext?.findRenderObject() as RenderBox?;
+    if (data == null || box == null) {
+      _panTicker.stop();
+      return;
+    }
+    final depth = _panDepth(box.globalToLocal(_pointer), box.size);
+    if (depth == Offset.zero) {
+      _panTicker.stop();
+      return;
+    }
+    final fieldPx = GridMath.spanToPx(gridLimit) * _scale;
+    final m = _ctrl.value.clone();
+    double pan(double t, double d, double viewport) {
+      if (fieldPx <= viewport) return t;
+      return (t - d * _panSpeed * dt).clamp(viewport - fieldPx, 0.0);
+    }
+
+    final tx = pan(m.storage[12], depth.dx, box.size.width);
+    final ty = pan(m.storage[13], depth.dy, box.size.height);
+    if (tx == m.storage[12] && ty == m.storage[13]) return;
+    m.storage[12] = tx;
+    m.storage[13] = ty;
+    _ctrl.value = m;
+    final grid = _gridAt(_dragOffset);
+    if (data is ComponentTemplate) {
+      widget.onDragOver?.call(data, grid);
+    } else if (data is Component) {
+      widget.onMoveOver?.call(data, grid);
+    }
   }
 
   double get _scale => _ctrl.value.getMaxScaleOnAxis();
@@ -319,7 +428,7 @@ class _EditCanvasState extends State<_EditCanvas> {
       data: c,
       dragAnchorStrategy: (draggable, context, position) {
         final box = context.findRenderObject()! as RenderBox;
-        return box.globalToLocal(position) * _scale;
+        return _moveAnchor = box.globalToLocal(position) * _scale;
       },
       // Built when the drag starts, so it reads the zoom at that moment.
       feedback: Builder(
@@ -362,6 +471,7 @@ class _EditCanvasState extends State<_EditCanvas> {
           _ctrl.value = _initialView(viewport);
         }
         return InteractiveViewer(
+          key: _viewer,
           transformationController: _ctrl,
           constrained: false,
           boundaryMargin: EdgeInsets.zero,
@@ -373,14 +483,19 @@ class _EditCanvasState extends State<_EditCanvas> {
                 d.data is ComponentTemplate || d.data is Component,
             onMove: (d) {
               final data = d.data;
+              _trackDrag(data, d.offset);
               if (data is ComponentTemplate) {
                 widget.onDragOver?.call(data, toGrid(d.offset));
               } else if (data is Component) {
                 widget.onMoveOver?.call(data, toGrid(d.offset));
               }
             },
-            onLeave: (_) => widget.onDragExit?.call(),
+            onLeave: (_) {
+              _endDrag();
+              widget.onDragExit?.call();
+            },
             onAcceptWithDetails: (d) {
+              _endDrag();
               final data = d.data;
               if (data is ComponentTemplate) {
                 widget.onDrop?.call(data, toGrid(d.offset));
