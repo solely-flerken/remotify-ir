@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/utils/grid_math.dart';
 import 'package:remotify_ir/features/editor/editor_providers.dart';
 import 'package:remotify_ir/features/editor/presentation/component_palette.dart';
+import 'package:remotify_ir/features/hardware/domain/receiver.dart';
+import 'package:remotify_ir/features/hardware/receiver_provider.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
@@ -48,15 +50,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           .save();
       if (!mounted) return;
       if (saved == null) return;
-      if (widget.remoteId != null) {
-        context.pop();
-      } else {
-        // Commit 19 starts Capture here.
-        context.pushReplacementNamed(
-          'remote',
-          pathParameters: {'id': saved.id},
-        );
-      }
+      final connected =
+          ref.read(receiverProvider).state == ReceiverConnectionState.connected;
+      context.goNamed(
+        connected ? 'capture' : 'remote',
+        pathParameters: {'id': saved.id},
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }

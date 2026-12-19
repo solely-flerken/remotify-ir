@@ -49,6 +49,10 @@ class FakeCaptureBar extends ConsumerWidget {
                   notConnectedIf(await receiver.simulateBurst(s.position)),
               child: Text('Burst ${s.position}'),
             ),
+            OutlinedButton(
+              onPressed: receiver.unplug,
+              child: const Text('Unplug'),
+            ),
           ],
         ),
       ],

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remotify_ir/features/capture/domain/capture_session.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
+import 'package:remotify_ir/features/hardware/domain/receiver.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
 
@@ -21,9 +22,24 @@ class CaptureController extends AsyncNotifier<CaptureSession?> {
         .watch(remoteId)
         .first;
     if (!ref.mounted || remote == null) return null;
-    final sub = ref.read(receiverProvider).patterns.listen(_onPattern);
-    ref.onDispose(sub.cancel);
-    return CaptureSession.start(remote);
+    final receiver = ref.read(receiverProvider);
+    final patternSub = receiver.patterns.listen(_onPattern);
+    final stateSub = receiver.stateChanges.listen((s) {
+      if (s != ReceiverConnectionState.connected) _cancel();
+    });
+    ref.onDispose(() {
+      patternSub.cancel();
+      stateSub.cancel();
+    });
+    final session = CaptureSession.start(remote);
+    return receiver.state == ReceiverConnectionState.connected
+        ? session
+        : session.cancel();
+  }
+
+  void _cancel() {
+    final s = state.value;
+    if (s != null && s.isActive) state = AsyncData(s.cancel());
   }
 
   void _onPattern(IrPattern p) {

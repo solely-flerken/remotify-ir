@@ -18,6 +18,34 @@ final routerProvider = Provider<GoRouter>(
         name: 'home',
         pageBuilder: (context, state) =>
             MaterialPage(key: state.pageKey, child: const RemotesListScreen()),
+        routes: [
+          GoRoute(
+            path: 'remote/:id',
+            name: 'remote',
+            pageBuilder: (context, state) => MaterialPage(
+              key: state.pageKey,
+              child: RemoteScreen(remoteId: state.pathParameters['id']!),
+            ),
+            routes: [
+              GoRoute(
+                path: 'capture',
+                name: 'capture',
+                pageBuilder: (context, state) => MaterialPage(
+                  key: state.pageKey,
+                  child: CaptureScreen(remoteId: state.pathParameters['id']!),
+                ),
+              ),
+              GoRoute(
+                path: 'edit',
+                name: 'editRemote',
+                pageBuilder: (context, state) => MaterialPage(
+                  key: state.pageKey,
+                  child: EditorScreen(remoteId: state.pathParameters['id']!),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: '/new',
@@ -34,32 +62,6 @@ final routerProvider = Provider<GoRouter>(
           key: state.pageKey,
           child: const EditorScreen(remoteId: null),
         ),
-      ),
-      GoRoute(
-        path: '/remote/:id',
-        name: 'remote',
-        pageBuilder: (context, state) => MaterialPage(
-          key: state.pageKey,
-          child: RemoteScreen(remoteId: state.pathParameters['id']!),
-        ),
-        routes: [
-          GoRoute(
-            path: 'capture',
-            name: 'capture',
-            pageBuilder: (context, state) => MaterialPage(
-              key: state.pageKey,
-              child: CaptureScreen(remoteId: state.pathParameters['id']!),
-            ),
-          ),
-          GoRoute(
-            path: 'edit',
-            name: 'editRemote',
-            pageBuilder: (context, state) => MaterialPage(
-              key: state.pageKey,
-              child: EditorScreen(remoteId: state.pathParameters['id']!),
-            ),
-          ),
-        ],
       ),
       GoRoute(
         path: '/debug',
