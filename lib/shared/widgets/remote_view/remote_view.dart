@@ -15,7 +15,14 @@ import 'package:remotify_ir/shared/widgets/remote_view/component_view.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/dot_grid.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_button_view.dart';
 
-enum RemoteViewMode { use, capture, edit }
+enum RemoteViewMode {
+  use,
+  capture,
+
+  /// Capture with a wrong-press warning showing: same as capture (not interactive).
+  warning,
+  edit,
+}
 
 /// Renders a [Remote] scaled uniformly to fit the available space.
 class RemoteView extends StatelessWidget {
@@ -120,7 +127,9 @@ class RemoteView extends StatelessWidget {
         );
       },
     );
-    return mode == RemoteViewMode.capture ? IgnorePointer(child: view) : view;
+    return mode == RemoteViewMode.capture || mode == RemoteViewMode.warning
+        ? IgnorePointer(child: view)
+        : view;
   }
 }
 

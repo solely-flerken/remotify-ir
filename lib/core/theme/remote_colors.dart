@@ -23,6 +23,7 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     required this.onWaiting,
     required this.waitingOutline,
     required this.skippedOutlineOnRing,
+    required this.conflictOutline,
   });
 
   factory RemoteColors.from(ColorScheme cs) => RemoteColors(
@@ -46,6 +47,7 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     onWaiting: AppPalette.charcoal,
     waitingOutline: AppPalette.charcoal,
     skippedOutlineOnRing: AppPalette.white,
+    conflictOutline: cs.error,
   );
 
   final Color buttonFill;
@@ -68,6 +70,7 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
   final Color onWaiting;
   final Color waitingOutline;
   final Color skippedOutlineOnRing;
+  final Color conflictOutline;
 
   static RemoteColors of(BuildContext context) =>
       Theme.of(context).extension<RemoteColors>()!;
@@ -94,6 +97,7 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     Color? onWaiting,
     Color? waitingOutline,
     Color? skippedOutlineOnRing,
+    Color? conflictOutline,
   }) => RemoteColors(
     buttonFill: buttonFill ?? this.buttonFill,
     onButton: onButton ?? this.onButton,
@@ -115,6 +119,7 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     onWaiting: onWaiting ?? this.onWaiting,
     waitingOutline: waitingOutline ?? this.waitingOutline,
     skippedOutlineOnRing: skippedOutlineOnRing ?? this.skippedOutlineOnRing,
+    conflictOutline: conflictOutline ?? this.conflictOutline,
   );
 
   @override
@@ -149,6 +154,7 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
         other.skippedOutlineOnRing,
         t,
       )!,
+      conflictOutline: Color.lerp(conflictOutline, other.conflictOutline, t)!,
     );
   }
 }

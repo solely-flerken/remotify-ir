@@ -6,8 +6,8 @@ import 'package:remotify_ir/shared/widgets/dashed_rrect_painter.dart';
 import 'package:remotify_ir/shared/widgets/label_glyph.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/component_layout.dart';
 
-/// Visual state of a button. Conflict comes in commit 18.
-enum ButtonVisualState { normal, waiting, current, captured, skipped }
+/// Visual state of a button. [conflict] marks the button whose pattern a wrong press matched.
+enum ButtonVisualState { normal, waiting, current, captured, skipped, conflict }
 
 class RemoteButtonView extends StatefulWidget {
   const RemoteButtonView({
@@ -106,6 +106,23 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
                 glyph: colors.onWaiting,
                 dashColor: colors.waitingOutline,
               );
+      case ButtonVisualState.conflict:
+        final shape = layout.shape;
+        return _ButtonLook(
+          fill: normalFill,
+          shape: shape is! OutlinedBorder
+              ? shape
+              : shape.copyWith(
+                  side: BorderSide(
+                    width: 2,
+                    color: colors.conflictOutline,
+                    strokeAlign: widget.onRing
+                        ? BorderSide.strokeAlignInside
+                        : BorderSide.strokeAlignOutside,
+                  ),
+                ),
+          glyph: colors.onButton,
+        );
     }
   }
 

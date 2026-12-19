@@ -9,6 +9,7 @@ import 'package:remotify_ir/features/debug/presentation/fake_capture_bar.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/capture_progress_bar.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
+import 'package:remotify_ir/shared/widgets/inline_alert.dart';
 import 'package:remotify_ir/shared/widgets/outline_button.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_button_view.dart';
@@ -42,6 +43,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     final session = async.value;
     final cs = Theme.of(context).colorScheme;
     final mono = MonoTextTheme.of(context);
+    final conflict = session?.conflict;
 
     return Scaffold(
       body: SafeArea(
@@ -88,14 +90,19 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                     padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
                     child: RemoteView(
                       remote: session.remote,
-                      mode: RemoteViewMode.capture,
+                      mode: conflict == null
+                          ? RemoteViewMode.capture
+                          : RemoteViewMode.warning,
                       maxScale: 0.78,
-                      buttonStateOf: (b) => switch (session.markOf(b.id)) {
-                        CaptureMark.waiting => ButtonVisualState.waiting,
-                        CaptureMark.current => ButtonVisualState.current,
-                        CaptureMark.captured => ButtonVisualState.captured,
-                        CaptureMark.skipped => ButtonVisualState.skipped,
-                      },
+                      buttonStateOf: (b) => b.id == conflict?.buttonId
+                          ? ButtonVisualState.conflict
+                          : switch (session.markOf(b.id)) {
+                              CaptureMark.waiting => ButtonVisualState.waiting,
+                              CaptureMark.current => ButtonVisualState.current,
+                              CaptureMark.captured =>
+                                ButtonVisualState.captured,
+                              CaptureMark.skipped => ButtonVisualState.skipped,
+                            },
                     ),
                   ),
                 ),
@@ -105,6 +112,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (conflict != null) ...[
+                    InlineAlert(
+                      'That signal is already on Button ${conflict.number}.',
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   Text(
                     'Press the highlighted button',
                     style: Theme.of(context).textTheme.headlineMedium,
