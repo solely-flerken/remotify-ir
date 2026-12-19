@@ -11,7 +11,8 @@ import 'package:remotify_ir/features/generation/generation_providers.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
-import 'package:remotify_ir/shared/widgets/inline_alert.dart';
+import 'package:remotify_ir/shared/widgets/remote_illustration.dart';
+import 'package:remotify_ir/shared/widgets/status_line.dart';
 
 /// Remote Generation: turns the pending photo into an unsaved draft and
 /// hands it to the editor. On failure it stops and says so; there is no
@@ -104,6 +105,7 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -117,18 +119,35 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
               ),
             ),
             Expanded(
-              child: Center(
-                child: _failed
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 24),
-                        child: InlineAlert("Couldn't read this remote"),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    RemoteIllustration(
+                      variant: _failed
+                          ? RemoteIllustrationVariant.photo
+                          : RemoteIllustrationVariant.scanning,
+                    ),
+                    const SizedBox(height: 24),
+                    if (_failed)
+                      StatusLine(
+                        text: "Couldn't read this remote",
+                        color: theme.colorScheme.error,
+                        textColor: theme.colorScheme.error,
+                        announce: true,
                       )
-                    : const CircularProgressIndicator(),
+                    else
+                      StatusLine(
+                        text: 'Finding buttons\u2026',
+                        color: theme.colorScheme.error,
+                        pulse: true,
+                      ),
+                    const Spacer(),
+                    const Center(child: BlankRemoteLink()),
+                  ],
+                ),
               ),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(24, 0, 24, 32),
-              child: Center(child: BlankRemoteLink()),
             ),
           ],
         ),

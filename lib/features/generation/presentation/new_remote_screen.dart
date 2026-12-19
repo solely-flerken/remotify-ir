@@ -13,6 +13,7 @@ import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/inline_alert.dart';
 import 'package:remotify_ir/shared/widgets/outline_button.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
+import 'package:remotify_ir/shared/widgets/remote_illustration.dart';
 
 class NewRemoteScreen extends ConsumerStatefulWidget {
   const NewRemoteScreen({super.key});
@@ -72,6 +73,7 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -84,34 +86,65 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
                 onPressed: context.pop,
               ),
             ),
-            const Spacer(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_error != null) ...[
-                    InlineAlert(_error!),
-                    const SizedBox(height: 8),
-                  ],
-                  PrimaryButton(
-                    label: 'Take photo',
-                    icon: Icons.photo_camera_outlined,
-                    onPressed: _picking
-                        ? null
-                        : () => _pick(ImageSource.camera),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const RemoteIllustration(
+                              variant: RemoteIllustrationVariant.cameraFrame,
+                            ),
+                            const SizedBox(height: 24),
+                            Text(
+                              "Photograph your remote",
+                              style: theme.textTheme.titleMedium!.copyWith(
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              "Lay it flat with the buttons facing up, in good light.",
+                              style: theme.textTheme.bodySmall!.copyWith(
+                                fontSize: 14,
+                                height: 1.5,
+                              ),
+                            ),
+                            const Spacer(),
+                            if (_error != null) ...[
+                              InlineAlert(_error!),
+                              const SizedBox(height: 8),
+                            ],
+                            PrimaryButton(
+                              label: 'Take photo',
+                              icon: Icons.photo_camera_outlined,
+                              onPressed: _picking
+                                  ? null
+                                  : () => _pick(ImageSource.camera),
+                            ),
+                            const SizedBox(height: 10),
+                            OutlineButton(
+                              label: 'Choose from gallery',
+                              icon: Icons.photo_library_outlined,
+                              onPressed: _picking
+                                  ? null
+                                  : () => _pick(ImageSource.gallery),
+                            ),
+                            const SizedBox(height: 8),
+                            const Center(child: BlankRemoteLink()),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  OutlineButton(
-                    label: 'Choose from gallery',
-                    icon: Icons.photo_library_outlined,
-                    onPressed: _picking
-                        ? null
-                        : () => _pick(ImageSource.gallery),
-                  ),
-                  const SizedBox(height: 12),
-                  const Center(child: BlankRemoteLink()),
-                ],
+                ),
               ),
             ),
           ],

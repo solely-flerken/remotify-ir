@@ -24,6 +24,7 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     required this.waitingOutline,
     required this.skippedOutlineOnRing,
     required this.conflictOutline,
+    required this.illustrationBackground,
   });
 
   factory RemoteColors.from(ColorScheme cs) => RemoteColors(
@@ -48,6 +49,7 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     waitingOutline: AppPalette.charcoal,
     skippedOutlineOnRing: AppPalette.white,
     conflictOutline: cs.error,
+    illustrationBackground: AppPalette.charcoal,
   );
 
   final Color buttonFill;
@@ -71,6 +73,7 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
   final Color waitingOutline;
   final Color skippedOutlineOnRing;
   final Color conflictOutline;
+  final Color illustrationBackground;
 
   static RemoteColors of(BuildContext context) =>
       Theme.of(context).extension<RemoteColors>()!;
@@ -98,6 +101,7 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     Color? waitingOutline,
     Color? skippedOutlineOnRing,
     Color? conflictOutline,
+    Color? illustrationBackground,
   }) => RemoteColors(
     buttonFill: buttonFill ?? this.buttonFill,
     onButton: onButton ?? this.onButton,
@@ -120,6 +124,8 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     waitingOutline: waitingOutline ?? this.waitingOutline,
     skippedOutlineOnRing: skippedOutlineOnRing ?? this.skippedOutlineOnRing,
     conflictOutline: conflictOutline ?? this.conflictOutline,
+    illustrationBackground:
+        illustrationBackground ?? this.illustrationBackground,
   );
 
   @override
@@ -155,6 +161,11 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
         t,
       )!,
       conflictOutline: Color.lerp(conflictOutline, other.conflictOutline, t)!,
+      illustrationBackground: Color.lerp(
+        illustrationBackground,
+        other.illustrationBackground,
+        t,
+      )!,
     );
   }
 }
