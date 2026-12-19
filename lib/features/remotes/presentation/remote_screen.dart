@@ -79,6 +79,17 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
               actions: remote == null
                   ? const []
                   : [
+                      // Disabled without a Receiver: Capture can't start.
+                      IconButton(
+                        icon: const Icon(Icons.settings_remote_outlined),
+                        tooltip: 'Capture buttons',
+                        onPressed: connected
+                            ? () => context.pushNamed(
+                                'capture',
+                                pathParameters: {'id': widget.remoteId},
+                              )
+                            : null,
+                      ),
                       IconButton(
                         icon: const Icon(Icons.edit_outlined),
                         tooltip: 'Edit remote',

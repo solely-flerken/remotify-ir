@@ -50,10 +50,14 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           .save();
       if (!mounted) return;
       if (saved == null) return;
+      // A new remote goes straight on to Capture (if a Receiver is there);
+      // saving an existing one just returns to its Remote screen, which has
+      // its own Capture action.
+      final isNew = widget.remoteId == null;
       final connected =
           ref.read(receiverProvider).state == ReceiverConnectionState.connected;
       context.goNamed(
-        connected ? 'capture' : 'remote',
+        isNew && connected ? 'capture' : 'remote',
         pathParameters: {'id': saved.id},
       );
     } finally {
