@@ -13,6 +13,11 @@ TextTheme buildTextTheme(ColorScheme cs) {
       fontWeight: FontWeight.w500,
       color: cs.onSurface,
     ),
+    titleSmall: TextStyle(
+      fontSize: 15,
+      fontWeight: FontWeight.w500,
+      color: cs.onSurface,
+    ),
     bodyLarge: TextStyle(
       fontSize: 15,
       fontWeight: FontWeight.w400,
