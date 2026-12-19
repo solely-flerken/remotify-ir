@@ -24,7 +24,9 @@ String _paletteName(ComponentType t) => switch (t) {
 
 /// Horizontal strip of component types that can be added to the grid.
 class ComponentPalette extends StatelessWidget {
-  const ComponentPalette({super.key});
+  const ComponentPalette({super.key, this.onDragStarted});
+
+  final VoidCallback? onDragStarted;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +42,7 @@ class ComponentPalette extends StatelessWidget {
           return Draggable<ComponentType>(
             data: t,
             affinity: Axis.vertical,
+            onDragStarted: onDragStarted,
             dragAnchorStrategy: pointerDragAnchorStrategy,
             feedback: FractionalTranslation(
               translation: const Offset(-0.5, -0.5),

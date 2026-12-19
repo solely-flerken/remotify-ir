@@ -38,6 +38,14 @@ class EditorController extends AsyncNotifier<Remote?> {
       r.copyWith(components: domain.addAt(r.components, t, p.box)),
     );
   }
+
+  void removeComponent(String id) {
+    final r = state.value;
+    if (r == null) return;
+    state = AsyncData(
+      r.copyWith(components: domain.removeById(r.components, id)),
+    );
+  }
 }
 
 final editorControllerProvider = AsyncNotifierProvider.autoDispose

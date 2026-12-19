@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/constants.dart';
 import 'package:remotify_ir/core/theme/remote_colors.dart';
 import 'package:remotify_ir/core/utils/grid_math.dart';
+import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 import 'package:remotify_ir/shared/widgets/dashed_rrect_painter.dart';
+import 'package:remotify_ir/shared/widgets/delete_badge.dart';
+import 'package:remotify_ir/shared/widgets/jiggle.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/component_view.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/dot_grid.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_button_view.dart';
@@ -30,6 +33,9 @@ class RemoteView extends StatelessWidget {
     this.onDragExit,
     this.highlight,
     this.highlightValid = true,
+    this.deleting = false,
+    this.onComponentLongPress,
+    this.onComponentDelete,
   });
 
   final Remote remote;
@@ -50,6 +56,11 @@ class RemoteView extends StatelessWidget {
   final CellBox? highlight;
   final bool highlightValid;
 
+  /// Edit mode only: delete mode (jiggle + badges).
+  final bool deleting;
+  final ValueChanged<Component>? onComponentLongPress;
+  final ValueChanged<Component>? onComponentDelete;
+
   @override
   Widget build(BuildContext context) {
     if (mode == RemoteViewMode.edit) {
@@ -61,6 +72,9 @@ class RemoteView extends StatelessWidget {
         onDragExit: onDragExit,
         highlight: highlight,
         highlightValid: highlightValid,
+        deleting: deleting,
+        onComponentLongPress: onComponentLongPress,
+        onComponentDelete: onComponentDelete,
       );
     }
     final components = remote.components;
@@ -118,6 +132,9 @@ class _EditCanvas extends StatefulWidget {
     this.onDragExit,
     this.highlight,
     this.highlightValid = true,
+    this.deleting = false,
+    this.onComponentLongPress,
+    this.onComponentDelete,
   });
 
   final Remote remote;
@@ -127,13 +144,21 @@ class _EditCanvas extends StatefulWidget {
   final VoidCallback? onDragExit;
   final CellBox? highlight;
   final bool highlightValid;
+  final bool deleting;
+  final ValueChanged<Component>? onComponentLongPress;
+  final ValueChanged<Component>? onComponentDelete;
 
   @override
   State<_EditCanvas> createState() => _EditCanvasState();
 }
 
 class _EditCanvasState extends State<_EditCanvas> {
+  static const _overhang = 12.0;
+
   final GlobalKey _box = GlobalKey();
+
+  Rect _rectOf(Component c, CellBounds b) =>
+      GridMath.cellRect(c.x - b.left, c.y - b.top, c.w, c.h);
 
   @override
   Widget build(BuildContext context) {
@@ -188,16 +213,65 @@ class _EditCanvasState extends State<_EditCanvas> {
                         ),
                       ),
                     ),
-                    for (final c in components)
+                    // Two passes: badges live in a second pass so they paint
+                    // above neighbouring components (z-order). Each badge
+                    // layer is inflated by _overhang and shares the jiggle
+                    // pivot (same centre) with its component. The canvas has
+                    // a one-cell margin, so overhanging badges stay inside
+                    // the canvas and remain hit-testable.
+                    for (var i = 0; i < components.length; i++)
                       Positioned.fromRect(
-                        rect: GridMath.cellRect(
-                          c.x - b.left,
-                          c.y - b.top,
-                          c.w,
-                          c.h,
+                        rect: _rectOf(components[i], b),
+                        child: Jiggle(
+                          key: ValueKey(components[i].id),
+                          enabled: widget.deleting,
+                          degrees: 1.5,
+                          halfPhase: i.isOdd,
+                          child: widget.deleting
+                              ? IgnorePointer(
+                                  child: ComponentView(
+                                    component: components[i],
+                                  ),
+                                )
+                              : GestureDetector(
+                                  onLongPress:
+                                      widget.onComponentLongPress == null
+                                      ? null
+                                      : () => widget.onComponentLongPress!(
+                                          components[i],
+                                        ),
+                                  child: ComponentView(
+                                    component: components[i],
+                                  ),
+                                ),
                         ),
-                        child: ComponentView(key: ValueKey(c.id), component: c),
                       ),
+                    if (widget.deleting)
+                      for (var i = 0; i < components.length; i++)
+                        Positioned.fromRect(
+                          rect: _rectOf(components[i], b).inflate(_overhang),
+                          child: Jiggle(
+                            key: ValueKey('del-${components[i].id}'),
+                            enabled: true,
+                            degrees: 1.5,
+                            halfPhase: i.isOdd,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Positioned(
+                                  top: 0,
+                                  right: 0,
+                                  child: DeleteBadge(
+                                    semanticLabel:
+                                        'Delete ${ComponentView.semanticName(components[i])}',
+                                    onPressed: () => widget.onComponentDelete
+                                        ?.call(components[i]),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                     if (h != null)
                       Positioned.fromRect(
                         rect: GridMath.cellRect(

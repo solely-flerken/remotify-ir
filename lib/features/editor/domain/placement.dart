@@ -24,14 +24,23 @@ Placement placementAt(List<Component> cs, ComponentType type, Offset gridPx) {
   return (box: box, valid: !boxes.any((o) => GridMath.overlaps(box, o)));
 }
 
-/// Appends a new [type] component at [box], then shifts all components so
-/// the topmost row is 0.
-List<Component> addAt(List<Component> cs, ComponentType type, CellBox box) {
-  final all = [...cs, Component.create(type, x: box.x, y: box.y)];
-  var minY = all.first.y;
-  for (final c in all) {
+/// Shifts all components so the topmost row is 0.
+List<Component> normalizeY(List<Component> cs) {
+  if (cs.isEmpty) return cs;
+  var minY = cs.first.y;
+  for (final c in cs) {
     if (c.y < minY) minY = c.y;
   }
-  if (minY == 0) return all;
-  return [for (final c in all) c.copyWith(y: c.y - minY)];
+  if (minY == 0) return cs;
+  return [for (final c in cs) c.copyWith(y: c.y - minY)];
 }
+
+/// Appends a new [type] component at [box], then normalises rows.
+List<Component> addAt(List<Component> cs, ComponentType type, CellBox box) =>
+    normalizeY([...cs, Component.create(type, x: box.x, y: box.y)]);
+
+/// Removes the component with [id], then normalises rows.
+List<Component> removeById(List<Component> cs, String id) => normalizeY([
+  for (final c in cs)
+    if (c.id != id) c,
+]);

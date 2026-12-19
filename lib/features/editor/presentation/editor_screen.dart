@@ -20,6 +20,7 @@ class EditorScreen extends ConsumerStatefulWidget {
 class _EditorScreenState extends ConsumerState<EditorScreen> {
   final _name = TextEditingController();
   bool _nameFilled = false;
+  bool _deleting = false;
   CellBox? _preview;
   bool _previewValid = true;
 
@@ -44,6 +45,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     final draft = async.value;
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final deleting = _deleting && (draft?.components.isNotEmpty ?? false);
 
     if (draft != null && !_nameFilled) {
       _nameFilled = true;
@@ -97,6 +99,15 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     maxScale: 0.72,
                     highlight: _preview,
                     highlightValid: _previewValid,
+                    deleting: deleting,
+                    onComponentLongPress: (_) =>
+                        setState(() => _deleting = true),
+                    onComponentDelete: (c) {
+                      if (draft.components.length == 1) {
+                        setState(() => _deleting = false);
+                      }
+                      ref.read(provider.notifier).removeComponent(c.id);
+                    },
                     onDragOver: (t, px) {
                       final p = ref.read(provider.notifier).placementAt(t, px);
                       _setPreview(p?.box, p?.valid ?? false);
@@ -110,30 +121,58 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 ),
               ),
             ),
-            const ComponentPalette(),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(24, 12, 24, 32),
-              child: HelperText('Drag onto the grid to add'),
+            ComponentPalette(
+              onDragStarted: () => setState(() => _deleting = false),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+              child: HelperText(
+                deleting
+                    ? 'Tap × to delete a component'
+                    : 'Drag onto the grid to add',
+              ),
             ),
           ],
         ),
       );
     }
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            AppHeader(
-              title: 'Edit remote',
-              leading: IconButton(
-                icon: const Icon(Icons.chevron_left),
-                tooltip: 'Back',
-                onPressed: context.pop,
+    return PopScope(
+      canPop: !deleting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _deleting = false);
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              AppHeader(
+                title: 'Edit remote',
+                leading: IconButton(
+                  icon: const Icon(Icons.chevron_left),
+                  tooltip: 'Back',
+                  onPressed: context.pop,
+                ),
+                actions: deleting
+                    ? [
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: cs.error,
+                            textStyle: theme.textTheme.labelLarge,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                          ),
+                          onPressed: () => setState(() => _deleting = false),
+                          child: const Text('Done'),
+                        ),
+                      ]
+                    : const [],
               ),
-            ),
-            body,
-          ],
+              body,
+            ],
+          ),
         ),
       ),
     );

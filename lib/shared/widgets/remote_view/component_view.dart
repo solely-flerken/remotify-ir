@@ -4,6 +4,7 @@ import 'package:remotify_ir/core/theme/remote_colors.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
+import 'package:remotify_ir/shared/widgets/label_glyph.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/component_layout.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_button_view.dart';
 
@@ -22,6 +23,17 @@ class ComponentView extends StatelessWidget {
   final ValueChanged<RemoteButton>? onButtonTap;
   final ValueChanged<RemoteButton>? onButtonPressStart;
   final ValueChanged<RemoteButton>? onButtonPressEnd;
+
+  /// Spoken name of a component, e.g. for delete labels.
+  static String semanticName(Component c) => switch (c.type) {
+    ComponentType.single =>
+      '${LabelGlyph.semanticLabel(c.buttons.first.label)} button',
+    ComponentType.power => 'power button',
+    ComponentType.numberPad => 'number pad',
+    ComponentType.dPad => 'd-pad',
+    ComponentType.rocker => 'rocker',
+    ComponentType.colorRow => 'colour row',
+  };
 
   @override
   Widget build(BuildContext context) {
