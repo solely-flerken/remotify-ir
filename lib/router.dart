@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/features/debug/presentation/debug_screen.dart';
+import 'package:remotify_ir/features/editor/presentation/blank_remote_link.dart';
 import 'package:remotify_ir/features/editor/presentation/editor_screen.dart';
 import 'package:remotify_ir/features/remotes/presentation/remotes_list_screen.dart';
 import 'package:remotify_ir/features/remotes/presentation/remote_screen.dart';
@@ -23,6 +24,14 @@ final routerProvider = Provider<GoRouter>(
         pageBuilder: (context, state) => MaterialPage(
           key: state.pageKey,
           child: const _ComingSoon(title: 'New remote'),
+        ),
+      ),
+      GoRoute(
+        path: '/edit',
+        name: 'newRemoteEditor',
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          child: const EditorScreen(remoteId: null),
         ),
       ),
       GoRoute(
@@ -71,6 +80,17 @@ class _ComingSoon extends StatelessWidget {
                 icon: const Icon(Icons.close),
                 tooltip: 'Close',
                 onPressed: context.pop,
+              ),
+            ),
+            const Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(24, 32, 24, 32),
+                child: Column(
+                  children: [
+                    Spacer(),
+                    Center(child: BlankRemoteLink()),
+                  ],
+                ),
               ),
             ),
           ],

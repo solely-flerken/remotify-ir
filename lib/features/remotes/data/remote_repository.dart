@@ -60,20 +60,25 @@ class RemoteRepository {
 
   Remote? byId(String id) => _cache[id];
 
-  Future<Remote> create({
+  /// Builds a new remote with a default name without persisting it.
+  Future<Remote> newDraft({
     String? name,
     List<Component> components = const [],
   }) async {
     await _ensureLoaded();
-    final remote = Remote.create(
+    return Remote.create(
       name:
           name ??
           RemoteNaming.nextDefaultName(_cache.values.map((r) => r.name)),
       components: components,
       now: _clock().toUtc(),
     );
-    return _put(remote);
   }
+
+  Future<Remote> create({
+    String? name,
+    List<Component> components = const [],
+  }) async => _put(await newDraft(name: name, components: components));
 
   Future<Remote> save(Remote r) async {
     await _ensureLoaded();

@@ -6,12 +6,13 @@ import 'package:remotify_ir/features/editor/editor_providers.dart';
 import 'package:remotify_ir/features/editor/presentation/component_palette.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
+import 'package:remotify_ir/shared/widgets/primary_button.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_view.dart';
 
 class EditorScreen extends ConsumerStatefulWidget {
   const EditorScreen({super.key, required this.remoteId});
 
-  final String remoteId;
+  final String? remoteId;
 
   @override
   ConsumerState<EditorScreen> createState() => _EditorScreenState();
@@ -21,6 +22,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   final _name = TextEditingController();
   bool _nameFilled = false;
   bool _deleting = false;
+  bool _saving = false;
   CellBox? _preview;
   bool _previewValid = true;
 
@@ -38,6 +40,28 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     });
   }
 
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      final saved = await ref
+          .read(editorControllerProvider(widget.remoteId).notifier)
+          .save();
+      if (!mounted) return;
+      if (saved == null) return;
+      if (widget.remoteId != null) {
+        context.pop();
+      } else {
+        // Commit 19 starts Capture here.
+        context.pushReplacementNamed(
+          'remote',
+          pathParameters: {'id': saved.id},
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = editorControllerProvider(widget.remoteId);
@@ -46,6 +70,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final deleting = _deleting && (draft?.components.isNotEmpty ?? false);
+
+    final canSave = draft != null && draft.components.isNotEmpty && !_saving;
 
     if (draft != null && !_nameFilled) {
       _nameFilled = true;
@@ -168,7 +194,15 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                           child: const Text('Done'),
                         ),
                       ]
-                    : const [],
+                    : [
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 4),
+                          child: PrimaryButton.compact(
+                            label: 'Save',
+                            onPressed: canSave ? _save : null,
+                          ),
+                        ),
+                      ],
               ),
               body,
             ],

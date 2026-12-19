@@ -11,11 +11,32 @@ import 'package:remotify_ir/features/remotes/remotes_providers.dart';
 class EditorController extends AsyncNotifier<Remote?> {
   EditorController(this.remoteId);
 
-  final String remoteId;
+  /// Null means a new blank draft.
+  final String? remoteId;
+  String? _initialName;
 
   @override
-  Future<Remote?> build() =>
-      ref.read(remoteRepositoryProvider).watch(remoteId).first;
+  Future<Remote?> build() async {
+    final id = remoteId;
+    final repo = ref.read(remoteRepositoryProvider);
+    final result = id == null
+        ? await repo.newDraft()
+        : await repo.watch(id).first;
+    _initialName = result?.name;
+    return result;
+  }
+
+  Future<Remote?> save() async {
+    final r = state.value;
+    if (r == null) return null;
+    var name = r.name.trim();
+    if (name.isEmpty) name = _initialName ?? r.name;
+    final saved = await ref
+        .read(remoteRepositoryProvider)
+        .save(r.copyWith(name: name));
+    state = AsyncData(saved);
+    return saved;
+  }
 
   void rename(String name) {
     final r = state.value;
@@ -49,4 +70,4 @@ class EditorController extends AsyncNotifier<Remote?> {
 }
 
 final editorControllerProvider = AsyncNotifierProvider.autoDispose
-    .family<EditorController, Remote?, String>(EditorController.new);
+    .family<EditorController, Remote?, String?>(EditorController.new);
