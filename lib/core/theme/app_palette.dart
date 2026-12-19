@@ -7,5 +7,9 @@ abstract final class AppPalette {
   static const Color muted = Color(0xFF666666);
   static const Color faint = Color(0xFFA6A6A6);
   static const Color red = Color(0xFFC81E1E);
+  static const Color graphite = Color(0xFF3A3A3A);
+  static const Color keyGreen = Color(0xFF2E8B57);
+  static const Color keyYellow = Color(0xFFE0A800);
+  static const Color keyBlue = Color(0xFF2F6FC0);
   static const Color redLight = Color(0xFFF2C4C0);
 }

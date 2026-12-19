@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_color_scheme.dart';
 import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
 import 'package:remotify_ir/core/theme/app_text_theme.dart';
+import 'package:remotify_ir/core/theme/remote_colors.dart';
 
 abstract final class AppTheme {
   static ThemeData light() => _build(lightColorScheme);
@@ -14,7 +15,7 @@ abstract final class AppTheme {
       fontFamily: 'Geist',
       scaffoldBackgroundColor: cs.surface,
       textTheme: textTheme,
-      extensions: [MonoTextTheme.from(cs)],
+      extensions: [MonoTextTheme.from(cs), RemoteColors.from(cs)],
       appBarTheme: AppBarTheme(
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
