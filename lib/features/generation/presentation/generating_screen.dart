@@ -24,6 +24,10 @@ class GeneratingScreen extends ConsumerStatefulWidget {
   ConsumerState<GeneratingScreen> createState() => _GeneratingScreenState();
 }
 
+/// Shortest time the working state stays on screen, so the user can see
+/// that something happened even when the result comes back instantly.
+const Duration _minimumWorkingTime = Duration(milliseconds: 500);
+
 class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
   bool _failed = false;
 
@@ -36,17 +40,21 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
 
   Future<void> _run() async {
     if (!mounted) return;
+    final elapsed = Stopwatch()..start();
     final photo = ref.read(pendingPhotoProvider.notifier).take();
-    final Result<Remote>? result;
+    Result<Remote>? result;
     try {
       result = photo == null
           ? const Err('no pending photo')
           : await _generate(photo);
     } on Exception catch (e) {
       // e.g. the repository failing to load existing remotes for the name.
-      if (mounted) _fail(Err('$e'));
-      return;
+      result = Err('$e');
     }
+    // A very fast outcome would flash past; hold "Finding buttons…" for at
+    // least [_minimumWorkingTime]. Slower outcomes aren't delayed.
+    final remaining = _minimumWorkingTime - elapsed.elapsed;
+    if (remaining > Duration.zero) await Future<void>.delayed(remaining);
     // Null or unmounted: the user left; ignore the result, don't navigate.
     if (result == null || !mounted) return;
     switch (result) {
