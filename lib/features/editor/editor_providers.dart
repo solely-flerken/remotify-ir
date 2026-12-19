@@ -3,7 +3,7 @@ import 'dart:ui' show Offset;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remotify_ir/features/editor/domain/placement.dart' as domain;
 import 'package:remotify_ir/features/remotes/domain/component.dart';
-import 'package:remotify_ir/features/remotes/domain/component_type.dart';
+import 'package:remotify_ir/features/remotes/domain/component_template.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
 
@@ -75,13 +75,13 @@ class EditorController extends AsyncNotifier<Remote?> {
     state = AsyncData(r.copyWith(name: name));
   }
 
-  domain.Placement? placementAt(ComponentType t, Offset gridPx) {
+  domain.Placement? placementAt(ComponentTemplate t, Offset gridPx) {
     final r = state.value;
     if (r == null) return null;
     return domain.placementAt(r.components, t, gridPx);
   }
 
-  void addComponent(ComponentType t, Offset gridPx) {
+  void addComponent(ComponentTemplate t, Offset gridPx) {
     final r = state.value;
     if (r == null) return;
     final p = placementAt(t, gridPx);

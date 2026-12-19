@@ -5,7 +5,7 @@ import 'package:remotify_ir/core/constants.dart';
 import 'package:remotify_ir/core/theme/remote_colors.dart';
 import 'package:remotify_ir/core/utils/grid_math.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
-import 'package:remotify_ir/features/remotes/domain/component_type.dart';
+import 'package:remotify_ir/features/remotes/domain/component_template.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 import 'package:remotify_ir/shared/widgets/dashed_rrect_painter.dart';
@@ -60,10 +60,10 @@ class RemoteView extends StatelessWidget {
   final ValueChanged<RemoteButton>? onButtonPressEnd;
   final double maxScale;
 
-  /// Edit mode only: a [ComponentType] is dragged over the grid at [Offset]
+  /// Edit mode only: a [ComponentTemplate] is dragged over the grid at [Offset]
   /// (grid px relative to the grid origin cell).
-  final void Function(ComponentType, Offset gridPx)? onDragOver;
-  final void Function(ComponentType, Offset gridPx)? onDrop;
+  final void Function(ComponentTemplate, Offset gridPx)? onDragOver;
+  final void Function(ComponentTemplate, Offset gridPx)? onDrop;
 
   /// Edit mode only: a placed [Component] is dragged; `originPx` is its
   /// footprint's top-left in grid px.
@@ -239,8 +239,8 @@ class _EditCanvas extends StatefulWidget {
 
   /// Default zoom of the initial view.
   final double maxScale;
-  final void Function(ComponentType, Offset gridPx)? onDragOver;
-  final void Function(ComponentType, Offset gridPx)? onDrop;
+  final void Function(ComponentTemplate, Offset gridPx)? onDragOver;
+  final void Function(ComponentTemplate, Offset gridPx)? onDrop;
   final void Function(Component, Offset originPx)? onMoveOver;
   final void Function(Component, Offset originPx)? onMoveDrop;
   final VoidCallback? onDragExit;
@@ -370,10 +370,10 @@ class _EditCanvasState extends State<_EditCanvas> {
           clipBehavior: Clip.hardEdge,
           child: DragTarget<Object>(
             onWillAcceptWithDetails: (d) =>
-                d.data is ComponentType || d.data is Component,
+                d.data is ComponentTemplate || d.data is Component,
             onMove: (d) {
               final data = d.data;
-              if (data is ComponentType) {
+              if (data is ComponentTemplate) {
                 widget.onDragOver?.call(data, toGrid(d.offset));
               } else if (data is Component) {
                 widget.onMoveOver?.call(data, toGrid(d.offset));
@@ -382,7 +382,7 @@ class _EditCanvasState extends State<_EditCanvas> {
             onLeave: (_) => widget.onDragExit?.call(),
             onAcceptWithDetails: (d) {
               final data = d.data;
-              if (data is ComponentType) {
+              if (data is ComponentTemplate) {
                 widget.onDrop?.call(data, toGrid(d.offset));
               } else if (data is Component) {
                 widget.onMoveDrop?.call(data, toGrid(d.offset));

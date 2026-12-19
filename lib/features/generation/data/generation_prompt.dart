@@ -84,6 +84,9 @@ String _describeType(ComponentType type) {
       'a vertical up/down pair such as volume or channel; labels are usually '
           '${Label.volUp.name}, ${Label.volDown.name} or '
           '${Label.chUp.name}, ${Label.chDown.name}',
+    ComponentType.mediaRow => 'a row of rewind, play/pause and fast forward',
+    ComponentType.transportRow => 'a row of previous, stop, record and next',
+    ComponentType.navRow => 'a row of back, home and menu',
     ComponentType.colorRow => 'the row of four coloured buttons',
   };
   return '- ${type.name}: $what. Buttons: ${spec.slots.join(', ')}. '

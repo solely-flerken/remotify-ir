@@ -4,18 +4,18 @@ import 'package:remotify_ir/core/constants.dart';
 import 'package:remotify_ir/core/utils/grid_math.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
-import 'package:remotify_ir/features/remotes/domain/component_type.dart';
+import 'package:remotify_ir/features/remotes/domain/component_template.dart';
 
 /// A snapped drop footprint and whether it is free of overlaps.
 typedef Placement = ({CellBox box, bool valid});
 
 CellBox _boxOf(Component c) => (x: c.x, y: c.y, w: c.w, h: c.h);
 
-/// Snaps a new [type] footprint centred at [gridPx] onto the field.
-Placement placementAt(List<Component> cs, ComponentType type, Offset gridPx) {
-  final spec = ComponentSpec.of(type);
-  final w = spec.defaultW;
-  final h = spec.defaultH;
+/// Snaps a new [t] footprint centred at [gridPx] onto the field.
+Placement placementAt(List<Component> cs, ComponentTemplate t, Offset gridPx) {
+  final spec = ComponentSpec.of(t.type);
+  final w = t.w ?? spec.defaultW;
+  final h = t.h ?? spec.defaultH;
   final x = GridMath.snapOrigin(gridPx.dx, w).clamp(0, gridLimit - w);
   final y = GridMath.snapOrigin(gridPx.dy, h).clamp(0, gridLimit - h);
   final box = (x: x, y: y, w: w, h: h);
@@ -75,10 +75,17 @@ List<Component> centerInField(List<Component> cs) {
   return [for (final c in n) c.copyWith(x: c.x + dx, y: c.y + dy)];
 }
 
-/// Appends a new [type] component at [box].
-List<Component> addAt(List<Component> cs, ComponentType type, CellBox box) => [
+/// Appends a new component from [t] at [box].
+List<Component> addAt(List<Component> cs, ComponentTemplate t, CellBox box) => [
   ...cs,
-  Component.create(type, x: box.x, y: box.y),
+  Component.create(
+    t.type,
+    x: box.x,
+    y: box.y,
+    w: t.w,
+    h: t.h,
+    labels: t.labels,
+  ),
 ];
 
 /// Removes the component with [id].

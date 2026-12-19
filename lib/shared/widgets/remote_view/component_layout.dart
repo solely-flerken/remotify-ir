@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/core/utils/grid_math.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
@@ -16,6 +17,14 @@ typedef ButtonLayout = ({
 
 const double _rockerBodyRadius = 26;
 
+ShapeBorder _shapeBorder(ButtonShape shape) => switch (shape) {
+  ButtonShape.circle => const OvalBorder(),
+  ButtonShape.pill => const StadiumBorder(),
+  ButtonShape.roundedRect => RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(12),
+  ),
+};
+
 /// Lays out the buttons of [c] inside a box of size [s], in slot order.
 List<ButtonLayout> layoutComponent(Component c, Size s) {
   final w = s.width;
@@ -28,14 +37,19 @@ List<ButtonLayout> layoutComponent(Component c, Size s) {
   switch (c.type) {
     case ComponentType.single:
     case ComponentType.power:
-      final shape = switch (c.shape) {
-        ButtonShape.circle => const OvalBorder() as ShapeBorder,
-        ButtonShape.pill => const StadiumBorder(),
-        ButtonShape.roundedRect => RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-      };
-      return [solid(Offset.zero & s, shape)];
+      return [solid(Offset.zero & s, _shapeBorder(c.shape))];
+    case ComponentType.mediaRow:
+    case ComponentType.transportRow:
+    case ComponentType.navRow:
+      final n = c.buttons.length;
+      final bw = (w - (n - 1) * GridMath.cellGap) / n;
+      return [
+        for (var i = 0; i < n; i++)
+          solid(
+            Rect.fromLTWH(i * (bw + GridMath.cellGap), 0, bw, h),
+            _shapeBorder(c.shape),
+          ),
+      ];
     case ComponentType.numberPad:
       final cw = (w - 16) / 3;
       final rh = (h - 18) / 4;

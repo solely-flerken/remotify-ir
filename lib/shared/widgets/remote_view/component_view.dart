@@ -32,6 +32,9 @@ class ComponentView extends StatelessWidget {
     ComponentType.numberPad => 'number pad',
     ComponentType.dPad => 'd-pad',
     ComponentType.rocker => 'rocker',
+    ComponentType.mediaRow => 'media row',
+    ComponentType.transportRow => 'transport row',
+    ComponentType.navRow => 'nav row',
     ComponentType.colorRow => 'colour row',
   };
 

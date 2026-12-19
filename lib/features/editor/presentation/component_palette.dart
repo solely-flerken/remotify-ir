@@ -2,25 +2,36 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/remote_colors.dart';
+import 'package:remotify_ir/features/remotes/domain/component_template.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
+import 'package:remotify_ir/features/remotes/domain/label.dart';
+import 'package:remotify_ir/shared/widgets/label_glyph.dart';
 
-const _paletteTypes = [
-  ComponentType.single,
-  ComponentType.power,
-  ComponentType.numberPad,
-  ComponentType.dPad,
-  ComponentType.rocker,
-  ComponentType.colorRow,
+typedef PaletteEntry = ({String name, ComponentTemplate template});
+
+PaletteEntry _entry(
+  String name,
+  ComponentType type, {
+  List<Label>? labels,
+  int? w,
+  int? h,
+}) => (name: name, template: (type: type, labels: labels, w: w, h: h));
+
+final _paletteEntries = [
+  _entry('Button', ComponentType.single),
+  _entry('Wide', ComponentType.single, w: 2, h: 1),
+  _entry('Power', ComponentType.power),
+  _entry('Numbers', ComponentType.numberPad),
+  _entry('D-pad', ComponentType.dPad),
+  _entry('Volume', ComponentType.rocker),
+  _entry('Channel', ComponentType.rocker, labels: [Label.chUp, Label.chDown]),
+  _entry('Media', ComponentType.mediaRow),
+  _entry('Playback', ComponentType.transportRow),
+  _entry('Nav', ComponentType.navRow),
+  _entry('Colours', ComponentType.colorRow),
+  _entry('Mute', ComponentType.single, labels: [Label.mute]),
+  _entry('Settings', ComponentType.single, labels: [Label.settings]),
 ];
-
-String _paletteName(ComponentType t) => switch (t) {
-  ComponentType.single => 'Button',
-  ComponentType.power => 'Power',
-  ComponentType.numberPad => 'Numbers',
-  ComponentType.dPad => 'D-pad',
-  ComponentType.rocker => 'Rocker',
-  ComponentType.colorRow => 'Colours',
-};
 
 /// Horizontal strip of component types that can be added to the grid.
 class ComponentPalette extends StatelessWidget {
@@ -35,12 +46,12 @@ class ComponentPalette extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        itemCount: _paletteTypes.length,
+        itemCount: _paletteEntries.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
-          final t = _paletteTypes[i];
-          return Draggable<ComponentType>(
-            data: t,
+          final e = _paletteEntries[i];
+          return Draggable<ComponentTemplate>(
+            data: e.template,
             affinity: Axis.vertical,
             onDragStarted: onDragStarted,
             dragAnchorStrategy: pointerDragAnchorStrategy,
@@ -49,14 +60,14 @@ class ComponentPalette extends StatelessWidget {
               child: Material(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(10),
-                child: PaletteTile(type: t),
+                child: PaletteTile(entry: e),
               ),
             ),
             childWhenDragging: Opacity(
               opacity: 0.4,
-              child: PaletteTile(type: t),
+              child: PaletteTile(entry: e),
             ),
-            child: PaletteTile(type: t),
+            child: PaletteTile(entry: e),
           );
         },
       ),
@@ -65,13 +76,14 @@ class ComponentPalette extends StatelessWidget {
 }
 
 class PaletteTile extends StatelessWidget {
-  const PaletteTile({super.key, required this.type});
+  const PaletteTile({super.key, required this.entry});
 
-  final ComponentType type;
+  final PaletteEntry entry;
 
   @override
   Widget build(BuildContext context) {
-    final name = _paletteName(type);
+    final name = entry.name;
+    final t = entry.template;
     return SizedBox(
       width: 76,
       height: 80,
@@ -80,10 +92,15 @@ class PaletteTile extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CustomPaint(
-              size: const Size(28, 28),
-              painter: _PaletteIconPainter(type, RemoteColors.of(context)),
-            ),
+            if (t.type == ComponentType.single &&
+                t.labels != null &&
+                t.labels!.first != Label.none)
+              _LabelledIcon(label: t.labels!.first)
+            else
+              CustomPaint(
+                size: const Size(28, 28),
+                painter: _PaletteIconPainter(t, RemoteColors.of(context)),
+              ),
             const SizedBox(height: 8),
             Text(name, style: Theme.of(context).textTheme.labelSmall),
           ],
@@ -94,9 +111,9 @@ class PaletteTile extends StatelessWidget {
 }
 
 class _PaletteIconPainter extends CustomPainter {
-  _PaletteIconPainter(this.type, this.colors);
+  _PaletteIconPainter(this.template, this.colors);
 
-  final ComponentType type;
+  final ComponentTemplate template;
   final RemoteColors colors;
 
   @override
@@ -110,9 +127,13 @@ class _PaletteIconPainter extends CustomPainter {
     RRect rr(double x, double y, double w, double h, double r) =>
         RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r));
 
-    switch (type) {
+    switch (template.type) {
       case ComponentType.single:
-        canvas.drawRRect(rr(4, 7, 20, 14, 4), fill(colors.buttonFill));
+        if (template.w == 2) {
+          canvas.drawRRect(rr(1, 9, 26, 10, 4), fill(colors.buttonFill));
+        } else {
+          canvas.drawRRect(rr(4, 7, 20, 14, 4), fill(colors.buttonFill));
+        }
       case ComponentType.power:
         canvas.drawCircle(const Offset(14, 14), 11, fill(colors.powerFill));
         final p = stroke(colors.onButton, 1.8);
@@ -141,6 +162,18 @@ class _PaletteIconPainter extends CustomPainter {
         canvas.drawLine(const Offset(12.5, 7), const Offset(15.5, 7), p);
         canvas.drawLine(const Offset(14, 5.5), const Offset(14, 8.5), p);
         canvas.drawLine(const Offset(12.5, 21), const Offset(15.5, 21), p);
+      case ComponentType.mediaRow:
+      case ComponentType.transportRow:
+      case ComponentType.navRow:
+        final n = template.type == ComponentType.transportRow ? 4 : 3;
+        const gap = 2.0;
+        final bw = (26 - (n - 1) * gap) / n;
+        for (var i = 0; i < n; i++) {
+          canvas.drawRRect(
+            rr(1 + i * (bw + gap), 9, bw, 10, 3),
+            fill(colors.buttonFill),
+          );
+        }
       case ComponentType.colorRow:
         final cs = [
           colors.keyRed,
@@ -157,5 +190,33 @@ class _PaletteIconPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PaletteIconPainter old) =>
-      old.type != type || old.colors != colors;
+      old.template != template || old.colors != colors;
+}
+
+/// Palette icon of a single button with a fixed label.
+class _LabelledIcon extends StatelessWidget {
+  const _LabelledIcon({required this.label});
+
+  final Label label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = RemoteColors.of(context);
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: colors.buttonFill,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: IconTheme(
+        data: IconThemeData(color: colors.onButton, size: 16),
+        child: DefaultTextStyle(
+          style: TextStyle(color: colors.onButton, fontSize: 10),
+          child: LabelGlyph(label: label),
+        ),
+      ),
+    );
+  }
 }

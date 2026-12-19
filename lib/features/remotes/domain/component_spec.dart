@@ -34,6 +34,9 @@ final class ComponentSpec {
     ComponentType.numberPad => _numberPad,
     ComponentType.dPad => _dPad,
     ComponentType.rocker => _rocker,
+    ComponentType.mediaRow => _mediaRow,
+    ComponentType.transportRow => _transportRow,
+    ComponentType.navRow => _navRow,
     ComponentType.colorRow => _colorRow,
   };
 
@@ -113,6 +116,39 @@ final class ComponentSpec {
     defaultW: 1,
     defaultH: 3,
     defaultShape: ButtonShape.pill,
+  );
+
+  static const _mediaRow = ComponentSpec(
+    type: ComponentType.mediaRow,
+    slots: ['rewind', 'play_pause', 'fast_forward'],
+    defaultLabels: [Label.rewind, Label.playPause, Label.fastForward],
+    minW: 3,
+    minH: 1,
+    defaultW: 3,
+    defaultH: 1,
+    defaultShape: ButtonShape.roundedRect,
+  );
+
+  static const _transportRow = ComponentSpec(
+    type: ComponentType.transportRow,
+    slots: ['previous', 'stop', 'record', 'next'],
+    defaultLabels: [Label.previous, Label.stop, Label.record, Label.next],
+    minW: 4,
+    minH: 1,
+    defaultW: 4,
+    defaultH: 1,
+    defaultShape: ButtonShape.roundedRect,
+  );
+
+  static const _navRow = ComponentSpec(
+    type: ComponentType.navRow,
+    slots: ['back', 'home', 'menu'],
+    defaultLabels: [Label.back, Label.home, Label.menu],
+    minW: 3,
+    minH: 1,
+    defaultW: 3,
+    defaultH: 1,
+    defaultShape: ButtonShape.roundedRect,
   );
 
   static const _colorRow = ComponentSpec(
