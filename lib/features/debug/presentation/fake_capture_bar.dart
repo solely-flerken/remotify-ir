@@ -36,7 +36,12 @@ class FakeCaptureBar extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Fake receiver', style: Theme.of(context).textTheme.labelSmall),
+        // The only debug UI on a normal screen, so it says so.
+        Text(
+          'DEBUG · Fake receiver',
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
