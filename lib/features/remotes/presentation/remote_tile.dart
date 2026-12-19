@@ -6,17 +6,23 @@ import 'package:remotify_ir/features/remotes/presentation/remote_outline.dart';
 String buttonCountLabel(int n) => n == 1 ? '1 button' : '$n buttons';
 
 class RemoteTile extends StatelessWidget {
-  const RemoteTile({super.key, required this.remote, required this.onTap});
+  const RemoteTile({
+    super.key,
+    required this.remote,
+    this.onTap,
+    this.onLongPress,
+  });
 
   final Remote remote;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final count = buttonCountLabel(remote.buttonCount);
     return Semantics(
-      button: true,
+      button: onTap != null,
       label: '${remote.name}, $count',
       excludeSemantics: true,
       child: Material(
@@ -25,6 +31,7 @@ class RemoteTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
