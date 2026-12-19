@@ -112,6 +112,17 @@ class FakeReceiver implements Receiver {
     return true;
   }
 
+  /// Emits [pulses] again with ±5 % timing jitter, as a second press of the
+  /// same physical button would. False if not connected.
+  bool simulatePattern(List<int> pulses) {
+    if (_state != ReceiverConnectionState.connected) return false;
+    _feedPulses([
+      for (final p in pulses)
+        (p * (1 + (_random.nextDouble() * 2 - 1) * 0.05)).round(),
+    ]);
+    return true;
+  }
+
   /// Emits one NEC repeat frame. False if not connected.
   bool simulateRepeat() {
     if (_state != ReceiverConnectionState.connected) return false;
