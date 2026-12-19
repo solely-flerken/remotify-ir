@@ -45,3 +45,7 @@ final irBlasterInfoProvider =
           : const <(int, int)>[];
       return (hasEmitter: hasEmitter, ranges: ranges);
     }, retry: (_, _) => null);
+
+final fakeLastSentProvider = StreamProvider<IrPattern>(
+  (ref) => ref.watch(fakeIrBlasterProvider).sent,
+);

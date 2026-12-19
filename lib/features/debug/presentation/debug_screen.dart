@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/core/constants.dart';
 import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
 import 'package:remotify_ir/features/debug/debug_providers.dart';
+import 'package:remotify_ir/features/debug/presentation/fake_hardware_section.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_blaster.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
 import 'package:remotify_ir/features/hardware/domain/receiver.dart';
@@ -40,6 +42,10 @@ class DebugScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (fakeHardware) ...[
+            const FakeHardwareSection(),
+            const SizedBox(height: 24),
+          ],
           Text('IR Blaster', style: text.labelLarge),
           const SizedBox(height: 8),
           blasterInfo.when(
