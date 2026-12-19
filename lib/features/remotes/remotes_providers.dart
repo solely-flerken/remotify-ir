@@ -1,0 +1,20 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:remotify_ir/features/remotes/data/remote_repository.dart';
+import 'package:remotify_ir/features/remotes/data/remote_store.dart';
+import 'package:remotify_ir/features/remotes/domain/remote.dart';
+
+final remoteStoreProvider = Provider<RemoteStore>((ref) => RemoteStore());
+
+final remoteRepositoryProvider = Provider<RemoteRepository>((ref) {
+  final repo = RemoteRepository(ref.watch(remoteStoreProvider));
+  ref.onDispose(repo.dispose);
+  return repo;
+});
+
+final remotesProvider = StreamProvider<List<Remote>>(
+  (ref) => ref.watch(remoteRepositoryProvider).watchAll(),
+);
+
+final remoteProvider = StreamProvider.autoDispose.family<Remote?, String>(
+  (ref, id) => ref.watch(remoteRepositoryProvider).watch(id),
+);
