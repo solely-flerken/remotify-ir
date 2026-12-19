@@ -1,0 +1,49 @@
+import 'package:remotify_ir/features/remotes/domain/component_type.dart';
+import 'package:remotify_ir/features/remotes/domain/label.dart';
+
+/// What a RemoteGenerator read from a photo, before post-processing.
+///
+/// Not yet valid for a Remote: positions may lie outside the grid, sizes may
+/// be below the spec minimums, components may overlap, and label counts may
+/// not match the slot count.
+class GeneratedRemote {
+  GeneratedRemote({
+    required this.name,
+    required List<GeneratedComponent> components,
+  }) : components = List.unmodifiable(components);
+
+  /// Suggested name, trimmed; empty when the model gave none.
+  final String name;
+  final List<GeneratedComponent> components;
+
+  @override
+  String toString() =>
+      'GeneratedRemote(name: $name, components: ${components.length})';
+}
+
+/// One component as the model described it, in grid cells.
+class GeneratedComponent {
+  GeneratedComponent({
+    required this.type,
+    required this.x,
+    required this.y,
+    required this.w,
+    required this.h,
+    required this.shape,
+    required List<Label> labels,
+  }) : labels = List.unmodifiable(labels);
+
+  final ComponentType type;
+  final int x;
+  final int y;
+  final int w;
+  final int h;
+  final ButtonShape shape;
+
+  /// In the type's slot order; length not yet checked against the spec.
+  final List<Label> labels;
+
+  @override
+  String toString() =>
+      'GeneratedComponent($type at $x,$y size ${w}x$h, ${labels.length} labels)';
+}

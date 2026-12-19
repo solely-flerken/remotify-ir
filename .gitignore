@@ -49,3 +49,4 @@ app.*.map.json
 
 # Custom
 .agent-workspace
+secrets.json

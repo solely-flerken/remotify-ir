@@ -1,0 +1,91 @@
+import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
+import 'package:remotify_ir/features/remotes/domain/component_type.dart';
+import 'package:remotify_ir/features/remotes/domain/label.dart';
+
+List<String> _names(List<Enum> values) => [for (final v in values) v.name];
+
+/// JSON schema for the model's output (structured outputs). Only features the
+/// API supports: no minimum/maximum, every object closed and fully required.
+Map<String, Object?> buildGenerationSchema() => {
+  'type': 'object',
+  'additionalProperties': false,
+  'required': ['name', 'components'],
+  'properties': {
+    'name': {'type': 'string', 'description': 'Short name for the remote.'},
+    'components': {
+      'type': 'array',
+      'items': {
+        'type': 'object',
+        'additionalProperties': false,
+        'required': ['type', 'x', 'y', 'w', 'h', 'shape', 'labels'],
+        'properties': {
+          'type': {'type': 'string', 'enum': _names(ComponentType.values)},
+          'x': {
+            'type': 'integer',
+            'description': 'Column of the top-left cell, from 0.',
+          },
+          'y': {
+            'type': 'integer',
+            'description': 'Row of the top-left cell, from 0.',
+          },
+          'w': {'type': 'integer', 'description': 'Width in cells.'},
+          'h': {'type': 'integer', 'description': 'Height in cells.'},
+          'shape': {'type': 'string', 'enum': _names(ButtonShape.values)},
+          'labels': {
+            'type': 'array',
+            'description': "One label per button, in the type's button order.",
+            'items': {'type': 'string', 'enum': _names(Label.values)},
+          },
+        },
+      },
+    },
+  },
+};
+
+/// Instruction text sent after the image.
+String buildGenerationPrompt({required int columns}) {
+  final types = [for (final t in ComponentType.values) _describeType(t)]
+      .join('\n');
+  final multi = ComponentType.values
+      .where((t) => ComponentSpec.of(t).buttonCount > 1)
+      .map((t) => t.name)
+      .join(', ');
+  final labels = _names(Label.values).join(', ');
+  final shapes = _names(ButtonShape.values).join(', ');
+  return '''
+You are looking at a photo of a TV-style IR remote control. Describe it as a layout for an on-screen copy of this remote.
+
+The layout is a grid $columns columns wide, with as many rows as needed. Cells are square, and an ordinary button takes one cell. Each component has a top-left cell (x = column, y = row, both starting at 0) and a size (w columns by h rows), in whole cells. x + w must not be more than $columns, and components must not overlap.
+
+Use only these component types. Each has a fixed list of buttons, and its "labels" must give exactly one label per button, in this order:
+$types
+
+Rules:
+- Anything that isn't one of the multi-button types ($multi) becomes a ${ComponentType.single.name}: one component per physical button.
+- Pick each button's label only from this list: $labels. Use ${Label.none.name} if nothing fits the button's function.
+- shape is the button shape, one of: $shapes.
+- Keep the physical arrangement: the top of the remote is row 0, buttons side by side on the remote share a row, and relative sizes are kept. Spread the widest row of buttons across all $columns columns.
+- Include every button you can see, and don't invent buttons that aren't there.
+- name: a short name from any brand or model text visible on the remote (for example "Samsung TV"), or else a generic one like "TV Remote".
+- If the photo doesn't show a remote control, return an empty components list.
+''';
+}
+
+String _describeType(ComponentType type) {
+  final spec = ComponentSpec.of(type);
+  final what = switch (type) {
+    ComponentType.single => 'one button with any function',
+    ComponentType.power => 'the power button',
+    ComponentType.numberPad =>
+      'digits 1 to 9 in a 3x3 grid with 0 centred below',
+    ComponentType.dPad =>
+      'arrow ring (up, left, right, down) around a centre OK button',
+    ComponentType.rocker =>
+      'a vertical up/down pair such as volume or channel; labels are usually '
+          '${Label.volUp.name}, ${Label.volDown.name} or '
+          '${Label.chUp.name}, ${Label.chDown.name}',
+    ComponentType.colorRow => 'the row of four coloured buttons',
+  };
+  return '- ${type.name}: $what. Buttons: ${spec.slots.join(', ')}. '
+      'At least ${spec.minW}x${spec.minH} cells.';
+}
