@@ -118,36 +118,37 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             ),
             const SizedBox(height: 20),
             Expanded(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 30),
-                  child: RemoteView(
-                    remote: draft,
-                    mode: RemoteViewMode.edit,
-                    maxScale: 0.72,
-                    highlight: _preview,
-                    highlightValid: _previewValid,
-                    deleting: deleting,
-                    onComponentLongPress: (_) =>
-                        setState(() => _deleting = true),
-                    onComponentDelete: (c) {
-                      if (draft.components.length == 1) {
-                        setState(() => _deleting = false);
-                      }
-                      ref.read(provider.notifier).removeComponent(c.id);
-                    },
-                    onDragOver: (t, px) {
-                      final p = ref.read(provider.notifier).placementAt(t, px);
-                      _setPreview(p?.box, p?.valid ?? false);
-                    },
-                    onDragExit: () => _setPreview(null, true),
-                    onDrop: (t, px) {
-                      ref.read(provider.notifier).addComponent(t, px);
-                      _setPreview(null, true);
-                    },
-                  ),
-                ),
+              child: RemoteView(
+                remote: draft,
+                mode: RemoteViewMode.edit,
+                maxScale: 0.72,
+                highlight: _preview,
+                highlightValid: _previewValid,
+                deleting: deleting,
+                onComponentLongPress: (_) => setState(() => _deleting = true),
+                onComponentDelete: (c) {
+                  if (draft.components.length == 1) {
+                    setState(() => _deleting = false);
+                  }
+                  ref.read(provider.notifier).removeComponent(c.id);
+                },
+                onDragOver: (t, px) {
+                  final p = ref.read(provider.notifier).placementAt(t, px);
+                  _setPreview(p?.box, p?.valid ?? false);
+                },
+                onMoveOver: (c, px) {
+                  final p = ref.read(provider.notifier).movePlacementAt(c, px);
+                  _setPreview(p?.box, p?.valid ?? false);
+                },
+                onMoveDrop: (c, px) {
+                  ref.read(provider.notifier).moveComponent(c, px);
+                  _setPreview(null, true);
+                },
+                onDragExit: () => _setPreview(null, true),
+                onDrop: (t, px) {
+                  ref.read(provider.notifier).addComponent(t, px);
+                  _setPreview(null, true);
+                },
               ),
             ),
             ComponentPalette(
@@ -158,7 +159,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               child: HelperText(
                 deleting
                     ? 'Tap × to delete a component'
-                    : 'Drag onto the grid to add',
+                    : 'Drag to add or move · pinch to zoom',
               ),
             ),
           ],

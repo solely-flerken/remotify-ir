@@ -42,6 +42,8 @@ class RemoteView extends StatelessWidget {
     this.maxScale = 1,
     this.onDragOver,
     this.onDrop,
+    this.onMoveOver,
+    this.onMoveDrop,
     this.onDragExit,
     this.highlight,
     this.highlightValid = true,
@@ -62,6 +64,11 @@ class RemoteView extends StatelessWidget {
   /// (grid px relative to the grid origin cell).
   final void Function(ComponentType, Offset gridPx)? onDragOver;
   final void Function(ComponentType, Offset gridPx)? onDrop;
+
+  /// Edit mode only: a placed [Component] is dragged; `originPx` is its
+  /// footprint's top-left in grid px.
+  final void Function(Component, Offset originPx)? onMoveOver;
+  final void Function(Component, Offset originPx)? onMoveDrop;
   final VoidCallback? onDragExit;
 
   /// Edit mode only: drop preview footprint in cells.
@@ -81,6 +88,8 @@ class RemoteView extends StatelessWidget {
         maxScale: maxScale,
         onDragOver: onDragOver,
         onDrop: onDrop,
+        onMoveOver: onMoveOver,
+        onMoveDrop: onMoveDrop,
         onDragExit: onDragExit,
         highlight: highlight,
         highlightValid: highlightValid,
@@ -90,12 +99,15 @@ class RemoteView extends StatelessWidget {
       );
     }
     final components = remote.components;
-    if (components.isEmpty) return const SizedBox.shrink();
-    final minY = components.map((c) => c.y).reduce(math.min);
-    final maxY = components.map((c) => c.y + c.h).reduce(math.max);
-    final rows = maxY - minY;
-    final dw = GridMath.spanToPx(gridColumns);
-    final dh = GridMath.spanToPx(rows);
+    final e = GridMath.extent(
+      components.map((c) => (x: c.x, y: c.y, w: c.w, h: c.h)),
+    );
+    if (e == null) return const SizedBox.shrink();
+    // A margin around the buttons so outer effects (the capture halo, the
+    // pressed scale) aren't clipped at the edges of the zoomable view.
+    const margin = 6.0;
+    final dw = GridMath.spanToPx(e.right - e.left) + 2 * margin;
+    final dh = GridMath.spanToPx(e.bottom - e.top) + 2 * margin;
 
     final stateOf =
         buttonStateOf ??
@@ -103,38 +115,56 @@ class RemoteView extends StatelessWidget {
             ? (RemoteButton _) => ButtonVisualState.waiting
             : null);
 
-    final view = LayoutBuilder(
-      builder: (context, constraints) {
-        var s = math.min(maxScale, constraints.maxWidth / dw);
-        if (constraints.hasBoundedHeight) {
-          s = math.min(s, constraints.maxHeight / dh);
-        }
-        return SizedBox(
-          width: dw * s,
-          height: dh * s,
-          child: FittedBox(
-            child: SizedBox(
-              width: dw,
-              height: dh,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  for (final c in components)
-                    Positioned.fromRect(
-                      rect: GridMath.cellRect(c.x, c.y - minY, c.w, c.h),
-                      child: ComponentView(
-                        key: ValueKey(c.id),
-                        component: c,
-                        buttonStateOf: stateOf,
-                        onButtonTap: onButtonTap,
-                        onButtonPressStart: onButtonPressStart,
-                        onButtonPressEnd: onButtonPressEnd,
-                      ),
-                    ),
-                ],
+    final stack = SizedBox(
+      width: dw,
+      height: dh,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final c in components)
+            Positioned.fromRect(
+              rect: GridMath.cellRect(
+                c.x - e.left,
+                c.y - e.top,
+                c.w,
+                c.h,
+              ).shift(const Offset(margin, margin)),
+              child: ComponentView(
+                key: ValueKey(c.id),
+                component: c,
+                buttonStateOf: stateOf,
+                onButtonTap: onButtonTap,
+                onButtonPressStart: onButtonPressStart,
+                onButtonPressEnd: onButtonPressEnd,
               ),
             ),
-          ),
+        ],
+      ),
+    );
+
+    final view = LayoutBuilder(
+      builder: (context, constraints) {
+        var fit = constraints.maxWidth / dw;
+        if (constraints.hasBoundedHeight) {
+          fit = math.min(fit, constraints.maxHeight / dh);
+        }
+        if (fit >= maxScale) {
+          return SizedBox(
+            width: dw * maxScale,
+            height: dh * maxScale,
+            child: FittedBox(child: stack),
+          );
+        }
+        final viewport = Size(
+          constraints.maxWidth,
+          constraints.hasBoundedHeight ? constraints.maxHeight : dh * fit,
+        );
+        return _ZoomableRemote(
+          key: ValueKey((dw, dh, viewport)),
+          viewport: viewport,
+          fit: fit,
+          maxScale: maxScale,
+          child: stack,
         );
       },
     );
@@ -146,12 +176,57 @@ class RemoteView extends StatelessWidget {
   }
 }
 
+/// A remote too big to fit [viewport] at a usable scale: pan and pinch-zoom
+/// between [fit] and [maxScale], starting fitted and centred.
+///
+/// The remote is laid out fitted and centred to fill the viewport, and the
+/// viewer only zooms from 1 up to `maxScale / fit`. The content then always
+/// matches the viewport exactly at rest, which is the setup the viewer's
+/// boundary clamping handles reliably (no initial translation to fight).
+class _ZoomableRemote extends StatelessWidget {
+  const _ZoomableRemote({
+    super.key,
+    required this.viewport,
+    required this.fit,
+    required this.maxScale,
+    required this.child,
+  });
+
+  final Size viewport;
+  final double fit;
+  final double maxScale;
+
+  /// The remote at design size.
+  final SizedBox child;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.fromSize(
+      size: viewport,
+      child: InteractiveViewer(
+        minScale: 1,
+        maxScale: maxScale / fit,
+        clipBehavior: Clip.hardEdge,
+        child: Center(
+          child: SizedBox(
+            width: child.width! * fit,
+            height: child.height! * fit,
+            child: FittedBox(child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _EditCanvas extends StatefulWidget {
   const _EditCanvas({
     required this.remote,
     required this.maxScale,
     this.onDragOver,
     this.onDrop,
+    this.onMoveOver,
+    this.onMoveDrop,
     this.onDragExit,
     this.highlight,
     this.highlightValid = true,
@@ -161,9 +236,13 @@ class _EditCanvas extends StatefulWidget {
   });
 
   final Remote remote;
+
+  /// Default zoom of the initial view.
   final double maxScale;
   final void Function(ComponentType, Offset gridPx)? onDragOver;
   final void Function(ComponentType, Offset gridPx)? onDrop;
+  final void Function(Component, Offset originPx)? onMoveOver;
+  final void Function(Component, Offset originPx)? onMoveDrop;
   final VoidCallback? onDragExit;
   final CellBox? highlight;
   final bool highlightValid;
@@ -177,86 +256,176 @@ class _EditCanvas extends StatefulWidget {
 
 class _EditCanvasState extends State<_EditCanvas> {
   static const _overhang = 12.0;
+  static const _minView = 6;
+  static const _viewerMaxScale = 1.5;
 
   final GlobalKey _box = GlobalKey();
+  final TransformationController _ctrl = TransformationController();
+  bool _initialised = false;
 
-  Rect _rectOf(Component c, CellBounds b) =>
-      GridMath.cellRect(c.x - b.left, c.y - b.top, c.w, c.h);
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  double get _scale => _ctrl.value.getMaxScaleOnAxis();
+
+  /// Fits the components' extent plus a one-cell margin (at least 6x6 cells,
+  /// centred on them) into [viewport], centred.
+  Matrix4 _initialView(Size viewport) {
+    final e = GridMath.extent(
+      widget.remote.components.map((c) => (x: c.x, y: c.y, w: c.w, h: c.h)),
+    );
+    var left = gridLimit ~/ 2 - _minView ~/ 2;
+    var top = left;
+    var cols = _minView;
+    var rows = _minView;
+    if (e != null) {
+      cols = math.max(_minView, e.right - e.left + 2);
+      rows = math.max(_minView, e.bottom - e.top + 2);
+      left = e.left - 1 - (cols - (e.right - e.left + 2)) ~/ 2;
+      top = e.top - 1 - (rows - (e.bottom - e.top + 2)) ~/ 2;
+    }
+    final w = GridMath.spanToPx(cols);
+    final h = GridMath.spanToPx(rows);
+    final s = math
+        .min(widget.maxScale, math.min(viewport.width / w, viewport.height / h))
+        .clamp(_minScale(viewport), _viewerMaxScale)
+        .toDouble();
+    final cx = GridMath.cellToPx(left) + w / 2;
+    final cy = GridMath.cellToPx(top) + h / 2;
+    return Matrix4.identity()
+      ..translateByDouble(
+        viewport.width / 2 - cx * s,
+        viewport.height / 2 - cy * s,
+        0,
+        1,
+      )
+      ..scaleByDouble(s, s, s, 1);
+  }
+
+  double _minScale(Size viewport) =>
+      math.max(0.1, viewport.width / GridMath.spanToPx(gridLimit));
+
+  Rect _rectOf(Component c) => GridMath.cellRect(c.x, c.y, c.w, c.h);
+
+  /// Wraps [child] so a placed [c] can be dragged to a new grid position. The
+  /// feedback keeps the current zoom and the grab point under the finger.
+  Widget _draggable(Component c, Size size, Widget child) {
+    if (widget.onMoveDrop == null) return child;
+    final view = ComponentView(component: c);
+    return Draggable<Component>(
+      data: c,
+      dragAnchorStrategy: (draggable, context, position) {
+        final box = context.findRenderObject()! as RenderBox;
+        return box.globalToLocal(position) * _scale;
+      },
+      // Built when the drag starts, so it reads the zoom at that moment.
+      feedback: Builder(
+        builder: (_) {
+          final s = _scale;
+          return Material(
+            type: MaterialType.transparency,
+            child: SizedBox(
+              width: size.width * s,
+              height: size.height * s,
+              child: FittedBox(
+                child: SizedBox.fromSize(size: size, child: view),
+              ),
+            ),
+          );
+        },
+      ),
+      childWhenDragging: Opacity(opacity: 0.3, child: view),
+      child: child,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final components = widget.remote.components;
     final colors = RemoteColors.of(context);
-    final b = GridMath.gridBounds(
-      components.map((c) => (x: c.x, y: c.y, w: c.w, h: c.h)),
-      columns: gridColumns,
-    );
-    final columns = b.right - b.left;
-    final rows = b.bottom - b.top;
-    final dw = GridMath.spanToPx(columns);
-    final dh = GridMath.spanToPx(rows);
+    final fieldPx = GridMath.spanToPx(gridLimit);
     final h = widget.highlight;
 
     Offset toGrid(Offset global) {
       final box = _box.currentContext?.findRenderObject() as RenderBox?;
-      final local = box?.globalToLocal(global) ?? Offset.zero;
-      return local +
-          Offset(GridMath.cellToPx(b.left), GridMath.cellToPx(b.top));
+      return box?.globalToLocal(global) ?? Offset.zero;
     }
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        var s = math.min(widget.maxScale, constraints.maxWidth / dw);
-        if (constraints.hasBoundedHeight) {
-          s = math.min(s, constraints.maxHeight / dh);
+        final viewport = constraints.biggest;
+        if (!_initialised) {
+          _initialised = true;
+          _ctrl.value = _initialView(viewport);
         }
-        return SizedBox(
-          width: dw * s,
-          height: dh * s,
-          child: FittedBox(
-            child: DragTarget<ComponentType>(
-              onWillAcceptWithDetails: (_) => true,
-              onMove: (d) => widget.onDragOver?.call(d.data, toGrid(d.offset)),
-              onLeave: (_) => widget.onDragExit?.call(),
-              onAcceptWithDetails: (d) =>
-                  widget.onDrop?.call(d.data, toGrid(d.offset)),
-              builder: (context, _, _) => SizedBox(
-                key: _box,
-                width: dw,
-                height: dh,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned.fill(
+        return InteractiveViewer(
+          transformationController: _ctrl,
+          constrained: false,
+          boundaryMargin: EdgeInsets.zero,
+          minScale: _minScale(viewport),
+          maxScale: _viewerMaxScale,
+          clipBehavior: Clip.hardEdge,
+          child: DragTarget<Object>(
+            onWillAcceptWithDetails: (d) =>
+                d.data is ComponentType || d.data is Component,
+            onMove: (d) {
+              final data = d.data;
+              if (data is ComponentType) {
+                widget.onDragOver?.call(data, toGrid(d.offset));
+              } else if (data is Component) {
+                widget.onMoveOver?.call(data, toGrid(d.offset));
+              }
+            },
+            onLeave: (_) => widget.onDragExit?.call(),
+            onAcceptWithDetails: (d) {
+              final data = d.data;
+              if (data is ComponentType) {
+                widget.onDrop?.call(data, toGrid(d.offset));
+              } else if (data is Component) {
+                widget.onMoveDrop?.call(data, toGrid(d.offset));
+              }
+            },
+            builder: (context, _, _) => SizedBox(
+              key: _box,
+              width: fieldPx,
+              height: fieldPx,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: RepaintBoundary(
                       child: CustomPaint(
                         painter: DotGridPainter(
-                          columns: columns,
-                          rows: rows,
+                          columns: gridLimit,
+                          rows: gridLimit,
                           color: colors.gridDot,
                         ),
                       ),
                     ),
-                    // Two passes: badges live in a second pass so they paint
-                    // above neighbouring components (z-order). Each badge
-                    // layer is inflated by _overhang and shares the jiggle
-                    // pivot (same centre) with its component. The canvas has
-                    // a one-cell margin, so overhanging badges stay inside
-                    // the canvas and remain hit-testable.
-                    for (var i = 0; i < components.length; i++)
-                      Positioned.fromRect(
-                        rect: _rectOf(components[i], b),
-                        child: Jiggle(
-                          key: ValueKey(components[i].id),
-                          enabled: widget.deleting,
-                          degrees: 1.5,
-                          halfPhase: i.isOdd,
-                          child: widget.deleting
-                              ? IgnorePointer(
-                                  child: ComponentView(
-                                    component: components[i],
-                                  ),
-                                )
-                              : GestureDetector(
+                  ),
+                  // Two passes: badges live in a second pass so they paint
+                  // above neighbouring components (z-order). Each badge
+                  // layer is inflated by _overhang and shares the jiggle
+                  // pivot (same centre) with its component.
+                  for (var i = 0; i < components.length; i++)
+                    Positioned.fromRect(
+                      rect: _rectOf(components[i]),
+                      child: Jiggle(
+                        key: ValueKey(components[i].id),
+                        enabled: widget.deleting,
+                        degrees: 1.5,
+                        halfPhase: i.isOdd,
+                        child: widget.deleting
+                            ? IgnorePointer(
+                                child: ComponentView(component: components[i]),
+                              )
+                            : _draggable(
+                                components[i],
+                                _rectOf(components[i]).size,
+                                GestureDetector(
                                   onLongPress:
                                       widget.onComponentLongPress == null
                                       ? null
@@ -267,55 +436,50 @@ class _EditCanvasState extends State<_EditCanvas> {
                                     component: components[i],
                                   ),
                                 ),
-                        ),
+                              ),
                       ),
-                    if (widget.deleting)
-                      for (var i = 0; i < components.length; i++)
-                        Positioned.fromRect(
-                          rect: _rectOf(components[i], b).inflate(_overhang),
-                          child: Jiggle(
-                            key: ValueKey('del-${components[i].id}'),
-                            enabled: true,
-                            degrees: 1.5,
-                            halfPhase: i.isOdd,
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Positioned(
-                                  top: 0,
-                                  right: 0,
-                                  child: DeleteBadge(
-                                    semanticLabel:
-                                        'Delete ${ComponentView.semanticName(components[i])}',
-                                    onPressed: () => widget.onComponentDelete
-                                        ?.call(components[i]),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    if (h != null)
+                    ),
+                  if (widget.deleting)
+                    for (var i = 0; i < components.length; i++)
                       Positioned.fromRect(
-                        rect: GridMath.cellRect(
-                          h.x - b.left,
-                          h.y - b.top,
-                          h.w,
-                          h.h,
-                        ),
-                        child: IgnorePointer(
-                          child: CustomPaint(
-                            painter: DashedRRectPainter(
-                              color: widget.highlightValid
-                                  ? colors.dropOutline
-                                  : colors.dropOutlineInvalid,
-                              radius: 12,
-                            ),
+                        rect: _rectOf(components[i]).inflate(_overhang),
+                        child: Jiggle(
+                          key: ValueKey('del-${components[i].id}'),
+                          enabled: true,
+                          degrees: 1.5,
+                          halfPhase: i.isOdd,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned(
+                                top: 0,
+                                right: 0,
+                                child: DeleteBadge(
+                                  semanticLabel:
+                                      'Delete ${ComponentView.semanticName(components[i])}',
+                                  onPressed: () => widget.onComponentDelete
+                                      ?.call(components[i]),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                  ],
-                ),
+                  if (h != null)
+                    Positioned.fromRect(
+                      rect: GridMath.cellRect(h.x, h.y, h.w, h.h),
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: DashedRRectPainter(
+                            color: widget.highlightValid
+                                ? colors.dropOutline
+                                : colors.dropOutlineInvalid,
+                            radius: 12,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

@@ -120,7 +120,8 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                         ),
                         child: RemoteView(
                           remote: remote,
-                          maxScale: 0.86,
+                          // Grows to fill the space; also the max zoom for big remotes.
+                          maxScale: 1.2,
                           mode: unmapped
                               ? RemoteViewMode.unmapped
                               : RemoteViewMode.use,

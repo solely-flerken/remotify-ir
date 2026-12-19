@@ -21,35 +21,20 @@ abstract final class GridMath {
 
   static int pxToCell(double px) => (px / cellPitch).floor();
 
-  /// Bounds of the editing grid (right and bottom exclusive). Horizontally it
-  /// spans [columns] plus one cell on each side; vertically the boxes' extent
-  /// plus one row above and below. With no boxes, [emptyRows] rows plus one
-  /// on each side.
-  ///
-  /// Examples with columns 6: boxes spanning x 0..6, y 0..10 give
-  /// (-1, -1, 7, 11); a single 1x1 box at (2, 3) gives (-1, 2, 7, 5); no boxes
-  /// give (-1, -1, 7, 7).
-  static CellBounds gridBounds(
-    Iterable<CellBox> boxes, {
-    required int columns,
-    int emptyRows = 6,
-  }) {
-    // Horizontally the grid always spans the full remote width plus one
-    // cell on each side, so it never shrinks while components are placed.
-    var left = 0;
-    var right = columns;
-    if (boxes.isEmpty) {
-      return (left: left - 1, top: -1, right: right + 1, bottom: emptyRows + 1);
-    }
+  /// Bounding box of [boxes] (right and bottom exclusive); null when empty.
+  static CellBounds? extent(Iterable<CellBox> boxes) {
+    if (boxes.isEmpty) return null;
+    var left = boxes.first.x;
     var top = boxes.first.y;
-    var bottom = boxes.first.y + boxes.first.h;
+    var right = left + boxes.first.w;
+    var bottom = top + boxes.first.h;
     for (final b in boxes) {
       if (b.x < left) left = b.x;
       if (b.y < top) top = b.y;
       if (b.x + b.w > right) right = b.x + b.w;
       if (b.y + b.h > bottom) bottom = b.y + b.h;
     }
-    return (left: left - 1, top: top - 1, right: right + 1, bottom: bottom + 1);
+    return (left: left, top: top, right: right, bottom: bottom);
   }
 
   /// Top-left cell for a footprint of [span] cells centred at [centrePx]

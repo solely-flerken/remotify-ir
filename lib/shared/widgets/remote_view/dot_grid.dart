@@ -1,3 +1,5 @@
+import 'dart:ui' show PointMode;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/utils/grid_math.dart';
 
@@ -15,17 +17,20 @@ class DotGridPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
     const half = GridMath.cellGap / 2;
-    for (var i = 0; i <= columns; i++) {
-      for (var j = 0; j <= rows; j++) {
-        canvas.drawCircle(
+    final points = <Offset>[
+      for (var i = 0; i <= columns; i++)
+        for (var j = 0; j <= rows; j++)
           Offset(i * GridMath.cellPitch - half, j * GridMath.cellPitch - half),
-          2,
-          paint,
-        );
-      }
-    }
+    ];
+    canvas.drawPoints(
+      PointMode.points,
+      points,
+      Paint()
+        ..color = color
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
   @override

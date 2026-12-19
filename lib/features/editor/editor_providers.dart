@@ -2,6 +2,7 @@ import 'dart:ui' show Offset;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remotify_ir/features/editor/domain/placement.dart' as domain;
+import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
@@ -46,7 +47,8 @@ class EditorController extends AsyncNotifier<Remote?> {
       result = await repo.watch(id).first;
     }
     _initialName = result?.name;
-    return result;
+    if (result == null) return null;
+    return result.copyWith(components: domain.centerInField(result.components));
   }
 
   Future<Remote?> save() async {
@@ -56,8 +58,14 @@ class EditorController extends AsyncNotifier<Remote?> {
     if (name.isEmpty) name = _initialName ?? r.name;
     final saved = await ref
         .read(remoteRepositoryProvider)
-        .save(r.copyWith(name: name));
-    state = AsyncData(saved);
+        .save(
+          r.copyWith(
+            name: name,
+            components: domain.normalizeOrigin(r.components),
+          ),
+        );
+    // Stay in field coordinates so the view doesn't jump.
+    state = AsyncData(saved.copyWith(components: r.components));
     return saved;
   }
 
@@ -80,6 +88,23 @@ class EditorController extends AsyncNotifier<Remote?> {
     if (p == null || !p.valid) return;
     state = AsyncData(
       r.copyWith(components: domain.addAt(r.components, t, p.box)),
+    );
+  }
+
+  domain.Placement? movePlacementAt(Component c, Offset originPx) {
+    final r = state.value;
+    if (r == null) return null;
+    return domain.movePlacementAt(r.components, c, originPx);
+  }
+
+  void moveComponent(Component c, Offset originPx) {
+    final r = state.value;
+    if (r == null) return;
+    final p = movePlacementAt(c, originPx);
+    if (p == null || !p.valid) return;
+    if (p.box.x == c.x && p.box.y == c.y) return;
+    state = AsyncData(
+      r.copyWith(components: domain.moveTo(r.components, c.id, p.box)),
     );
   }
 

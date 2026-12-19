@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:remotify_ir/core/constants.dart';
 import 'package:remotify_ir/core/utils/grid_math.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
@@ -9,6 +8,10 @@ import 'package:remotify_ir/shared/widgets/remote_view/component_layout.dart';
 
 const Size _maxOutline = Size(60, 120);
 const Size _emptyOutline = Size(36, 76);
+
+/// Screen-px gap between the body outline and the buttons, independent of
+/// how far the remote is scaled down.
+const double _pad = 6;
 
 /// Small outline of a remote's body and buttons, for list tiles.
 class RemoteOutline extends StatelessWidget {
@@ -27,6 +30,7 @@ class RemoteOutline extends StatelessWidget {
           painter: _OutlinePainter(
             remote: remote,
             designSize: Size.zero,
+            minX: 0,
             minY: 0,
             line: cs.onInverseSurface,
             accent: cs.tertiary,
@@ -35,24 +39,26 @@ class RemoteOutline extends StatelessWidget {
         ),
       );
     }
+    final minX = components.map((c) => c.x).reduce(math.min);
+    final maxX = components.map((c) => c.x + c.w).reduce(math.max);
     final minY = components.map((c) => c.y).reduce(math.min);
     final maxY = components.map((c) => c.y + c.h).reduce(math.max);
-    const pad = GridMath.cellPitch * 0.5;
     final design = Size(
-      GridMath.spanToPx(gridColumns) + 2 * pad,
-      GridMath.spanToPx(maxY - minY) + 2 * pad,
+      GridMath.spanToPx(maxX - minX),
+      GridMath.spanToPx(maxY - minY),
     );
     final scale = math.min(
-      _maxOutline.width / design.width,
-      _maxOutline.height / design.height,
+      (_maxOutline.width - 2 * _pad) / design.width,
+      (_maxOutline.height - 2 * _pad) / design.height,
     );
     return SizedBox(
-      width: design.width * scale,
-      height: design.height * scale,
+      width: design.width * scale + 2 * _pad,
+      height: design.height * scale + 2 * _pad,
       child: CustomPaint(
         painter: _OutlinePainter(
           remote: remote,
           designSize: design,
+          minX: minX,
           minY: minY,
           line: cs.onInverseSurface,
           accent: cs.tertiary,
@@ -67,6 +73,7 @@ class _OutlinePainter extends CustomPainter {
   _OutlinePainter({
     required this.remote,
     required this.designSize,
+    required this.minX,
     required this.minY,
     required this.line,
     required this.accent,
@@ -75,6 +82,7 @@ class _OutlinePainter extends CustomPainter {
 
   final Remote remote;
   final Size designSize;
+  final int minX;
   final int minY;
   final Color line;
   final Color accent;
@@ -85,7 +93,8 @@ class _OutlinePainter extends CustomPainter {
     const stroke = 1.5;
     final body = RRect.fromRectAndRadius(
       (Offset.zero & size).deflate(stroke / 2),
-      Radius.circular(size.width * 0.15),
+      // Capped so the corners never cut into the padding on wide remotes.
+      Radius.circular(math.min(size.shortestSide * 0.15, 9)),
     );
     canvas.drawRRect(
       body,
@@ -96,12 +105,12 @@ class _OutlinePainter extends CustomPainter {
     );
     if (remote.components.isEmpty) return;
 
-    final scale = size.width / designSize.width;
+    final scale = (size.width - 2 * _pad) / designSize.width;
     canvas.save();
+    canvas.translate(_pad, _pad);
     canvas.scale(scale);
-    canvas.translate(GridMath.cellPitch * 0.5, GridMath.cellPitch * 0.5);
     for (final c in remote.components) {
-      final rect = GridMath.cellRect(c.x, c.y - minY, c.w, c.h);
+      final rect = GridMath.cellRect(c.x - minX, c.y - minY, c.w, c.h);
       final layouts = layoutComponent(c, rect.size);
       for (var i = 0; i < layouts.length; i++) {
         final l = layouts[i];

@@ -4,8 +4,13 @@ const int irCarrierHz = 38000;
 /// Use the simulated Receiver and IR Blaster (`--dart-define=FAKE_HARDWARE=true`).
 const bool fakeHardware = bool.fromEnvironment('FAKE_HARDWARE');
 
-/// Remote canvas width in cells; also passed to the AI prompt.
+/// Width in cells the AI generator lays remotes out in. Does not constrain
+/// the editor or rendering.
 const int gridColumns = 6;
+
+/// Max remote extent in cells along each axis; the editor's grid is this
+/// square.
+const int gridLimit = 100;
 
 /// Interval between repeated sends while a button is held.
 const Duration irRepeatInterval = Duration(milliseconds: 110);
