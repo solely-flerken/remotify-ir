@@ -6,12 +6,31 @@ import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
 
+/// An unsaved draft handed to the next new-remote editor (e.g. by the
+/// generating screen). A plain holder, not provider state: the editor takes
+/// it while its controller builds, where changing provider state isn't
+/// allowed. In memory only.
+class PendingDraft {
+  Remote? _draft;
+
+  void set(Remote draft) => _draft = draft;
+
+  /// Returns the draft and clears it, so it is used at most once.
+  Remote? take() {
+    final draft = _draft;
+    _draft = null;
+    return draft;
+  }
+}
+
+final pendingDraftProvider = Provider<PendingDraft>((ref) => PendingDraft());
+
 /// Working copy of a remote being edited. Loaded once; later repository
 /// emissions do not reset it.
 class EditorController extends AsyncNotifier<Remote?> {
   EditorController(this.remoteId);
 
-  /// Null means a new blank draft.
+  /// Null means a new unsaved draft: the pending one if any, else blank.
   final String? remoteId;
   String? _initialName;
 
@@ -19,9 +38,13 @@ class EditorController extends AsyncNotifier<Remote?> {
   Future<Remote?> build() async {
     final id = remoteId;
     final repo = ref.read(remoteRepositoryProvider);
-    final result = id == null
-        ? await repo.newDraft()
-        : await repo.watch(id).first;
+    final Remote? result;
+    if (id == null) {
+      // Always take, so a pending draft never outlives this editor.
+      result = ref.read(pendingDraftProvider).take() ?? await repo.newDraft();
+    } else {
+      result = await repo.watch(id).first;
+    }
     _initialName = result?.name;
     return result;
   }

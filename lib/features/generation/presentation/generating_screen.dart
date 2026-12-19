@@ -1,0 +1,138 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/core/utils/result.dart';
+import 'package:remotify_ir/features/editor/editor_providers.dart';
+import 'package:remotify_ir/features/editor/presentation/blank_remote_link.dart';
+import 'package:remotify_ir/features/generation/data/image_downscaler.dart';
+import 'package:remotify_ir/features/generation/domain/post_process.dart';
+import 'package:remotify_ir/features/generation/generation_providers.dart';
+import 'package:remotify_ir/features/remotes/domain/remote.dart';
+import 'package:remotify_ir/features/remotes/remotes_providers.dart';
+import 'package:remotify_ir/shared/widgets/app_header.dart';
+import 'package:remotify_ir/shared/widgets/inline_alert.dart';
+
+/// Remote Generation: turns the pending photo into an unsaved draft and
+/// hands it to the editor. On failure it stops and says so; there is no
+/// retry. Closing it while generating drops the result.
+class GeneratingScreen extends ConsumerStatefulWidget {
+  const GeneratingScreen({super.key});
+
+  @override
+  ConsumerState<GeneratingScreen> createState() => _GeneratingScreenState();
+}
+
+class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // take() changes provider state, which isn't allowed during initState.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+  }
+
+  Future<void> _run() async {
+    if (!mounted) return;
+    final photo = ref.read(pendingPhotoProvider.notifier).take();
+    final Result<Remote>? result;
+    try {
+      result = photo == null
+          ? const Err('no pending photo')
+          : await _generate(photo);
+    } on Exception catch (e) {
+      // e.g. the repository failing to load existing remotes for the name.
+      if (mounted) _fail(Err('$e'));
+      return;
+    }
+    // Null or unmounted: the user left; ignore the result, don't navigate.
+    if (result == null || !mounted) return;
+    switch (result) {
+      case Ok(:final value):
+        ref.read(pendingDraftProvider).set(value);
+        context.pushReplacementNamed('newRemoteEditor');
+      case Err():
+        _fail(result);
+    }
+  }
+
+  /// Photo -> unsaved draft. Returns null as soon as the screen is gone,
+  /// so a closed screen doesn't start the (paid) model call.
+  Future<Result<Remote>?> _generate(Uint8List photo) async {
+    final jpeg = await downscaleForGeneration(photo);
+    if (!mounted) return null;
+    final Uint8List bytes;
+    switch (jpeg) {
+      case Ok(:final value):
+        bytes = value;
+      case Err(:final message, :final reason):
+        return Err(message, reason: reason);
+    }
+
+    final generated = await ref.read(remoteGeneratorProvider).generate(bytes);
+    if (!mounted) return null;
+    switch (generated) {
+      case Ok(:final value):
+        switch (postProcessComponents(value.components)) {
+          case Ok(value: final components):
+            final draft = await ref
+                .read(remoteRepositoryProvider)
+                .newDraft(
+                  // Empty suggestion -> default "Remote N".
+                  name: value.name.isEmpty ? null : value.name,
+                  components: components,
+                );
+            return Ok(draft);
+          case Err(:final message, :final reason):
+            return Err(message, reason: reason);
+        }
+      case Err(:final message, :final reason):
+        return Err(message, reason: reason);
+    }
+  }
+
+  void _fail(Err<Object?> err) {
+    if (kDebugMode) {
+      debugPrint(
+        'generating_screen: failed '
+        '(${err.reason?.name ?? 'unknown'}): ${err.message}',
+      );
+    }
+    setState(() => _failed = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            AppHeader(
+              title: 'New remote',
+              leading: IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: 'Close',
+                onPressed: context.pop,
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: _failed
+                    ? const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 24),
+                        child: InlineAlert("Couldn't read this remote"),
+                      )
+                    : const CircularProgressIndicator(),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 0, 24, 32),
+              child: Center(child: BlankRemoteLink()),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
