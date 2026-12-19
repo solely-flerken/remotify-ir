@@ -6,6 +6,7 @@ import 'package:remotify_ir/features/capture/presentation/capture_screen.dart';
 import 'package:remotify_ir/features/debug/presentation/debug_screen.dart';
 import 'package:remotify_ir/features/editor/presentation/blank_remote_link.dart';
 import 'package:remotify_ir/features/editor/presentation/editor_screen.dart';
+import 'package:remotify_ir/features/generation/presentation/new_remote_screen.dart';
 import 'package:remotify_ir/features/remotes/presentation/remotes_list_screen.dart';
 import 'package:remotify_ir/features/remotes/presentation/remote_screen.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
@@ -51,10 +52,18 @@ final routerProvider = Provider<GoRouter>(
       GoRoute(
         path: '/new',
         name: 'new',
-        pageBuilder: (context, state) => MaterialPage(
-          key: state.pageKey,
-          child: const _ComingSoon(title: 'New remote'),
-        ),
+        pageBuilder: (context, state) =>
+            MaterialPage(key: state.pageKey, child: const NewRemoteScreen()),
+        routes: [
+          GoRoute(
+            path: 'generating',
+            name: 'generating',
+            pageBuilder: (context, state) => MaterialPage(
+              key: state.pageKey,
+              child: const _ComingSoon(title: 'New remote'),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: '/edit',
@@ -75,7 +84,7 @@ final routerProvider = Provider<GoRouter>(
   ),
 );
 
-// Placeholder; replaced in commit 24.
+// Placeholder for the generating screen; replaced in commit 25.
 class _ComingSoon extends StatelessWidget {
   const _ComingSoon({required this.title});
 
