@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remotify_ir/features/capture/domain/capture_session.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
@@ -48,6 +49,8 @@ class CaptureController extends AsyncNotifier<CaptureSession?> {
     final step = s.onPattern(p, DateTime.now());
     switch (step.outcome) {
       case CaptureOutcome.accepted:
+        // Felt, not seen: the user is looking at the physical remote.
+        unawaited(HapticFeedback.lightImpact());
         state = AsyncData(step.session);
         unawaited(
           ref
@@ -59,12 +62,20 @@ class CaptureController extends AsyncNotifier<CaptureSession?> {
               }),
         );
       case CaptureOutcome.conflict:
+        unawaited(_buzzTwice());
         state = AsyncData(step.session);
       case CaptureOutcome.inactive:
       case CaptureOutcome.invalid:
       case CaptureOutcome.debounced:
         break;
     }
+  }
+
+  /// A wrong press: two strong pulses, distinct from the single light one.
+  static Future<void> _buzzTwice() async {
+    await HapticFeedback.heavyImpact();
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    await HapticFeedback.heavyImpact();
   }
 
   void skip() {
