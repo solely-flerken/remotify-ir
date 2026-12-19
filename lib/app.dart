@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_theme.dart';
+import 'package:remotify_ir/features/hardware/receiver_provider.dart';
 import 'package:remotify_ir/router.dart';
 
 class RemotifyApp extends ConsumerWidget {
@@ -8,6 +9,9 @@ class RemotifyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Create the Receiver at launch so an attached one is connected before
+    // the first Save checks for it.
+    ref.watch(receiverProvider);
     return MaterialApp.router(
       title: 'Remotify IR',
       theme: AppTheme.light(),
