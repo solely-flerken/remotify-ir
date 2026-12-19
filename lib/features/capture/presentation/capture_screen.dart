@@ -97,6 +97,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                       buttonStateOf: (b) => b.id == conflict?.buttonId
                           ? ButtonVisualState.conflict
                           : switch (session.markOf(b.id)) {
+                              // Already has a signal (from an earlier
+                              // Capture, or kept when skipped): dark, as on
+                              // the Remote screen. Outlined = no signal yet.
+                              CaptureMark.waiting || CaptureMark.skipped
+                                  when b.isMapped =>
+                                ButtonVisualState.captured,
                               CaptureMark.waiting => ButtonVisualState.waiting,
                               CaptureMark.current => ButtonVisualState.current,
                               CaptureMark.captured =>
