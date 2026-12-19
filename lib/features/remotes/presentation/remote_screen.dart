@@ -11,6 +11,7 @@ import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/inline_alert.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
+import 'package:remotify_ir/shared/widgets/remote_view/remote_button_view.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_view.dart';
 
 class RemoteScreen extends ConsumerStatefulWidget {
@@ -56,6 +57,9 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         _noEmitter || ref.watch(irEmitterAvailableProvider).value == false;
 
     final unmapped = remote != null && remote.isFullyUnmapped;
+    // Some buttons without a signal: a hint only. All of them: the capture
+    // prompt.
+    final hasUnmapped = remote != null && remote.unmappedCount > 0;
     final connected =
         (ref.watch(receiverStateProvider).value ??
             ref.watch(receiverProvider).state) ==
@@ -109,6 +113,11 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                           mode: unmapped
                               ? RemoteViewMode.unmapped
                               : RemoteViewMode.use,
+                          // Unmapped buttons look as they do in Capture
+                          // (waiting), so it's clear they send nothing.
+                          buttonStateOf: (b) => b.isMapped
+                              ? ButtonVisualState.normal
+                              : ButtonVisualState.waiting,
                           onButtonPressStart: unmapped
                               ? null
                               : (b) {
@@ -123,6 +132,11 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                       ),
                     ),
             ),
+            if (hasUnmapped && !unmapped)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(24, 0, 24, 32),
+                child: HelperText('Outlined buttons are still unmapped'),
+              ),
             if (unmapped)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
