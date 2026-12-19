@@ -17,6 +17,15 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: cs.surface,
       textTheme: textTheme,
       extensions: [MonoTextTheme.from(cs), RemoteColors.from(cs)],
+      pageTransitionsTheme: const PageTransitionsTheme(
+        // Not PredictiveBackPageTransitionsBuilder (the Android default): after a
+        // back swipe it keeps the navigator in "user gesture" mode until the
+        // closing animation ends, and every route ignores taps meanwhile, so a
+        // quick tap on the list after going back would be dropped.
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
       inputDecorationTheme: const InputDecorationTheme(
         isDense: true,
         contentPadding: EdgeInsets.zero,
