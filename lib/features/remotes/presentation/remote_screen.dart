@@ -1,0 +1,115 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/features/hardware/domain/ir_blaster.dart';
+import 'package:remotify_ir/features/hardware/ir_blaster_provider.dart';
+import 'package:remotify_ir/features/remotes/presentation/hold_to_send.dart';
+import 'package:remotify_ir/features/remotes/remotes_providers.dart';
+import 'package:remotify_ir/shared/widgets/app_header.dart';
+import 'package:remotify_ir/shared/widgets/helper_text.dart';
+import 'package:remotify_ir/shared/widgets/inline_alert.dart';
+import 'package:remotify_ir/shared/widgets/remote_view/remote_view.dart';
+
+class RemoteScreen extends ConsumerStatefulWidget {
+  const RemoteScreen({super.key, required this.remoteId});
+
+  final String remoteId;
+
+  @override
+  ConsumerState<RemoteScreen> createState() => _RemoteScreenState();
+}
+
+class _RemoteScreenState extends ConsumerState<RemoteScreen> {
+  late final HoldToSend _sender;
+  late final AppLifecycleListener _lifecycle;
+  bool _noEmitter = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _sender = HoldToSend(
+      ref.read(irBlasterProvider),
+      onError: (e) {
+        if (e.error == IrBlasterError.noEmitter && mounted) {
+          setState(() => _noEmitter = true);
+        }
+      },
+    );
+    _lifecycle = AppLifecycleListener(onInactive: _sender.stop);
+  }
+
+  @override
+  void dispose() {
+    _sender.dispose();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(remoteProvider(widget.remoteId));
+    final remote = async.value;
+    final showBanner =
+        _noEmitter || ref.watch(irEmitterAvailableProvider).value == false;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            AppHeader(
+              title: remote?.name ?? '',
+              leading: IconButton(
+                icon: const Icon(Icons.chevron_left),
+                tooltip: 'Back to remotes',
+                onPressed: context.pop,
+              ),
+              actions: remote == null
+                  ? const []
+                  : [
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined),
+                        tooltip: 'Edit remote',
+                        onPressed: () => context.pushNamed(
+                          'editRemote',
+                          pathParameters: {'id': widget.remoteId},
+                        ),
+                      ),
+                    ],
+            ),
+            if (showBanner)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
+                child: InlineAlert(
+                  'This phone has no IR blaster, so sending is unavailable.',
+                ),
+              ),
+            Expanded(
+              child: async.isLoading && remote == null
+                  ? const SizedBox.shrink()
+                  : remote == null
+                  ? const Center(child: HelperText('Remote not found'))
+                  : Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 16,
+                        ),
+                        child: RemoteView(
+                          remote: remote,
+                          maxScale: 0.86,
+                          onButtonPressStart: (b) {
+                            if (b.pattern != null && !showBanner) {
+                              _sender.start(b.pattern!);
+                            }
+                          },
+                          onButtonPressEnd: (_) => _sender.stop(),
+                        ),
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

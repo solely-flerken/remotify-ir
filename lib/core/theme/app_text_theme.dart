@@ -33,6 +33,12 @@ TextTheme buildTextTheme(ColorScheme cs) {
       fontWeight: FontWeight.w400,
       color: cs.onSurfaceVariant,
     ),
+    labelMedium: TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+      height: 1.5,
+      color: cs.onSurface,
+    ),
     labelLarge: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
   );
 }

@@ -15,12 +15,16 @@ class RemoteButtonView extends StatefulWidget {
     required this.layout,
     this.state = ButtonVisualState.normal,
     this.onTap,
+    this.onPressStart,
+    this.onPressEnd,
   });
 
   final RemoteButton button;
   final ButtonLayout layout;
   final ButtonVisualState state;
   final VoidCallback? onTap;
+  final VoidCallback? onPressStart;
+  final VoidCallback? onPressEnd;
 
   @override
   State<RemoteButtonView> createState() => _RemoteButtonViewState();
@@ -31,6 +35,12 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
 
   void _setPressed(bool v) {
     if (_pressed != v) setState(() => _pressed = v);
+  }
+
+  @override
+  void dispose() {
+    if (_pressed) widget.onPressEnd?.call();
+    super.dispose();
   }
 
   @override
@@ -51,15 +61,31 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
       rect: layout.hitRect,
       child: Semantics(
         button: true,
-        enabled: widget.onTap != null,
+        enabled: widget.onTap != null || widget.onPressStart != null,
         label: LabelGlyph.semanticLabel(label),
-        onTap: widget.onTap,
+        onTap:
+            widget.onTap ??
+            (widget.onPressStart != null
+                ? () {
+                    widget.onPressStart!();
+                    widget.onPressEnd?.call();
+                  }
+                : null),
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (_) => _setPressed(true),
-          onTapUp: (_) => _setPressed(false),
-          onTapCancel: () => _setPressed(false),
+          onTapDown: (_) {
+            _setPressed(true);
+            widget.onPressStart?.call();
+          },
+          onTapUp: (_) {
+            _setPressed(false);
+            widget.onPressEnd?.call();
+          },
+          onTapCancel: () {
+            _setPressed(false);
+            widget.onPressEnd?.call();
+          },
           onTap: widget.onTap,
           child: AnimatedScale(
             scale: _pressed ? 0.96 : 1,

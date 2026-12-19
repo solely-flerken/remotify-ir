@@ -18,6 +18,8 @@ class RemoteView extends StatelessWidget {
     this.mode = RemoteViewMode.use,
     this.buttonStateOf,
     this.onButtonTap,
+    this.onButtonPressStart,
+    this.onButtonPressEnd,
     this.maxScale = 1,
   });
 
@@ -25,6 +27,8 @@ class RemoteView extends StatelessWidget {
   final RemoteViewMode mode;
   final ButtonVisualState Function(RemoteButton)? buttonStateOf;
   final ValueChanged<RemoteButton>? onButtonTap;
+  final ValueChanged<RemoteButton>? onButtonPressStart;
+  final ValueChanged<RemoteButton>? onButtonPressEnd;
   final double maxScale;
 
   @override
@@ -61,6 +65,8 @@ class RemoteView extends StatelessWidget {
                         component: c,
                         buttonStateOf: buttonStateOf,
                         onButtonTap: onButtonTap,
+                        onButtonPressStart: onButtonPressStart,
+                        onButtonPressEnd: onButtonPressEnd,
                       ),
                     ),
                 ],

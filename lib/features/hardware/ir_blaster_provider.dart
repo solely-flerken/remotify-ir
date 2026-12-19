@@ -15,3 +15,7 @@ final irBlasterProvider = Provider<IrBlaster>(
       ? ref.watch(fakeIrBlasterProvider)
       : MethodChannelIrBlaster(),
 );
+
+final irEmitterAvailableProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(irBlasterProvider).hasIrEmitter(),
+);

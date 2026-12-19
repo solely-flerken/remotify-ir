@@ -13,11 +13,15 @@ class ComponentView extends StatelessWidget {
     required this.component,
     this.buttonStateOf,
     this.onButtonTap,
+    this.onButtonPressStart,
+    this.onButtonPressEnd,
   });
 
   final Component component;
   final ButtonVisualState Function(RemoteButton)? buttonStateOf;
   final ValueChanged<RemoteButton>? onButtonTap;
+  final ValueChanged<RemoteButton>? onButtonPressStart;
+  final ValueChanged<RemoteButton>? onButtonPressEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +79,12 @@ class ComponentView extends StatelessWidget {
                 onTap: onButtonTap == null
                     ? null
                     : () => onButtonTap!(component.buttons[i]),
+                onPressStart: onButtonPressStart == null
+                    ? null
+                    : () => onButtonPressStart!(component.buttons[i]),
+                onPressEnd: onButtonPressEnd == null
+                    ? null
+                    : () => onButtonPressEnd!(component.buttons[i]),
               ),
           ],
         );

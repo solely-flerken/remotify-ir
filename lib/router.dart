@@ -3,9 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/features/debug/presentation/debug_screen.dart';
 import 'package:remotify_ir/features/remotes/presentation/remotes_list_screen.dart';
-import 'package:remotify_ir/features/remotes/remotes_providers.dart';
+import 'package:remotify_ir/features/remotes/presentation/remote_screen.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
-import 'package:remotify_ir/shared/widgets/remote_view/remote_view.dart';
 
 final routerProvider = Provider<GoRouter>(
   (ref) => GoRouter(
@@ -30,8 +29,19 @@ final routerProvider = Provider<GoRouter>(
         name: 'remote',
         pageBuilder: (context, state) => MaterialPage(
           key: state.pageKey,
-          child: _RemotePlaceholder(id: state.pathParameters['id']!),
+          child: RemoteScreen(remoteId: state.pathParameters['id']!),
         ),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            name: 'editRemote',
+            // Placeholder; replaced in commit 12.
+            pageBuilder: (context, state) => MaterialPage(
+              key: state.pageKey,
+              child: const _ComingSoon(title: 'Edit remote'),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: '/debug',
@@ -61,44 +71,6 @@ class _ComingSoon extends StatelessWidget {
                 icon: const Icon(Icons.close),
                 tooltip: 'Close',
                 onPressed: context.pop,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// Placeholder; replaced in commit 11.
-class _RemotePlaceholder extends ConsumerWidget {
-  const _RemotePlaceholder({required this.id});
-
-  final String id;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final remote = ref.watch(remoteProvider(id)).value;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            AppHeader(
-              title: remote?.name ?? '',
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                tooltip: 'Back',
-                onPressed: context.pop,
-              ),
-            ),
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: remote == null
-                      ? const Text('Remote not found')
-                      : RemoteView(remote: remote),
-                ),
               ),
             ),
           ],
