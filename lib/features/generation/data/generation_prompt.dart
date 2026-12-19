@@ -64,7 +64,8 @@ Rules:
 - Anything that isn't one of the multi-button types ($multi) becomes a ${ComponentType.single.name}: one component per physical button.
 - Pick each button's label only from this list: $labels. Use ${Label.none.name} if nothing fits the button's function.
 - shape is the button shape, one of: $shapes.
-- Keep the physical arrangement: the top of the remote is row 0, buttons side by side on the remote share a row, and relative sizes are kept. Spread the widest row of buttons across all $columns columns.
+- Keep the physical arrangement: the top of the remote is row 0, and buttons side by side on the remote share a row.
+- Keep button sizes true to the remote, never stretched to fill the width: a ${ComponentType.single.name} or ${ComponentType.power.name} is 1x1, or 2x1 only when it is clearly about twice as wide as an ordinary button. If a row has fewer buttons than columns, leave empty cells around them (centre the row) instead of making the buttons bigger.
 - Include every button you can see, and don't invent buttons that aren't there.
 - name: a short name from any brand or model text visible on the remote (for example "Samsung TV"), or else a generic one like "TV Remote".
 - If the photo doesn't show a remote control, return an empty components list.

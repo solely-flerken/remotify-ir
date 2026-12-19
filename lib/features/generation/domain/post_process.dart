@@ -14,7 +14,8 @@ import 'package:remotify_ir/features/remotes/domain/label.dart';
 
 /// Turns the model's raw components into valid [Component]s with fresh ids.
 /// Nothing the model returns is trusted as is:
-/// - w is clamped to [minW, columns], h raised to at least minH, then x is
+/// - w is clamped to [minW, columns], h raised to at least minH; a
+///   single-button type is held to at most 2x1. Then x is
 ///   clamped so the component lies inside the columns. A type whose minimum
 ///   width exceeds [columns] can't be placed and is dropped.
 /// - Overlaps are resolved by pushing later components (reading order: y,
@@ -66,8 +67,11 @@ Result<List<Component>> postProcessComponents(
 CellBox? _fit(GeneratedComponent g, int columns) {
   final spec = ComponentSpec.of(g.type);
   if (spec.minW > columns) return null;
-  final w = g.w.clamp(spec.minW, columns);
-  final h = math.max(g.h, spec.minH);
+  // A lone button is at most 2x1, so the model can't blow buttons up to fill
+  // the width (sizes then stay consistent across remotes).
+  final lone = spec.buttonCount == 1;
+  final w = g.w.clamp(spec.minW, lone ? math.min(2, columns) : columns).toInt();
+  final h = lone ? spec.minH : math.max(g.h, spec.minH);
   final x = g.x.clamp(0, columns - w);
   return (x: x, y: g.y, w: w, h: h);
 }
