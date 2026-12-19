@@ -7,11 +7,15 @@ class OutlineButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.height = 52,
+    this.icon,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final double height;
+
+  /// Optional leading icon.
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +34,16 @@ class OutlineButton extends StatelessWidget {
         elevation: 0,
       ),
       onPressed: onPressed,
-      child: Text(label),
+      child: icon == null
+          ? Text(label)
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 20),
+                const SizedBox(width: 8),
+                Text(label),
+              ],
+            ),
     );
   }
 }

@@ -96,6 +96,7 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
                   ],
                   PrimaryButton(
                     label: 'Take photo',
+                    icon: Icons.photo_camera_outlined,
                     onPressed: _picking
                         ? null
                         : () => _pick(ImageSource.camera),
@@ -103,6 +104,7 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
                   const SizedBox(height: 8),
                   OutlineButton(
                     label: 'Choose from gallery',
+                    icon: Icons.photo_library_outlined,
                     onPressed: _picking
                         ? null
                         : () => _pick(ImageSource.gallery),

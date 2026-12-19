@@ -7,6 +7,7 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.height = 52,
+    this.icon,
   }) : _compact = false;
 
   /// Header-sized variant.
@@ -15,11 +16,15 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
   }) : height = 52,
+       icon = null,
        _compact = true;
 
   final String label;
   final VoidCallback? onPressed;
   final double height;
+
+  /// Optional leading icon.
+  final IconData? icon;
   final bool _compact;
 
   @override
@@ -49,7 +54,16 @@ class PrimaryButton extends StatelessWidget {
             : text.titleSmall,
       ),
       onPressed: onPressed,
-      child: Text(label),
+      child: icon == null
+          ? Text(label)
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 20),
+                const SizedBox(width: 8),
+                Text(label),
+              ],
+            ),
     );
   }
 }
