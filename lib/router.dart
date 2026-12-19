@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/features/debug/presentation/debug_screen.dart';
+import 'package:remotify_ir/features/editor/presentation/editor_screen.dart';
 import 'package:remotify_ir/features/remotes/presentation/remotes_list_screen.dart';
 import 'package:remotify_ir/features/remotes/presentation/remote_screen.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
@@ -35,10 +36,9 @@ final routerProvider = Provider<GoRouter>(
           GoRoute(
             path: 'edit',
             name: 'editRemote',
-            // Placeholder; replaced in commit 12.
             pageBuilder: (context, state) => MaterialPage(
               key: state.pageKey,
-              child: const _ComingSoon(title: 'Edit remote'),
+              child: EditorScreen(remoteId: state.pathParameters['id']!),
             ),
           ),
         ],
