@@ -72,6 +72,11 @@ class CaptureController extends AsyncNotifier<CaptureSession?> {
     if (s != null) state = AsyncData(s.skip());
   }
 
+  void select(String buttonId) {
+    final s = state.value;
+    if (s != null) state = AsyncData(s.select(buttonId));
+  }
+
   void finish() {
     final s = state.value;
     if (s != null) state = AsyncData(s.finish());

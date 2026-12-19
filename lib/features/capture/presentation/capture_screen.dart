@@ -73,7 +73,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                   : CaptureProgressBar(
                       value: session.total == 0
                           ? 1
-                          : session.index / session.total,
+                          : session.doneCount / session.total,
                     ),
             ),
             if (session == null)
@@ -94,6 +94,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                           ? RemoteViewMode.capture
                           : RemoteViewMode.warning,
                       maxScale: 0.78,
+                      onButtonTap: (b) => notifier.select(b.id),
                       buttonStateOf: (b) => b.id == conflict?.buttonId
                           ? ButtonVisualState.conflict
                           : switch (session.markOf(b.id)) {

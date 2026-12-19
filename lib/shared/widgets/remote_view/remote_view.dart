@@ -20,9 +20,11 @@ enum RemoteViewMode {
 
   /// Every Button unmapped: all Buttons in the waiting style, not interactive.
   unmapped,
+
+  /// Interactive only through [RemoteView.onButtonTap].
   capture,
 
-  /// Capture with a wrong-press warning showing: same as capture (not interactive).
+  /// Capture with a wrong-press warning showing: same as capture.
   warning,
   edit,
 }
@@ -136,11 +138,11 @@ class RemoteView extends StatelessWidget {
         );
       },
     );
-    return mode == RemoteViewMode.capture ||
-            mode == RemoteViewMode.warning ||
-            mode == RemoteViewMode.unmapped
-        ? IgnorePointer(child: view)
-        : view;
+    final blocked =
+        mode == RemoteViewMode.unmapped ||
+        ((mode == RemoteViewMode.capture || mode == RemoteViewMode.warning) &&
+            onButtonTap == null);
+    return blocked ? IgnorePointer(child: view) : view;
   }
 }
 
