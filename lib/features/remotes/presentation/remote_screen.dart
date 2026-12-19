@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +9,7 @@ import 'package:remotify_ir/features/hardware/domain/receiver.dart';
 import 'package:remotify_ir/features/hardware/ir_blaster_provider.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
 import 'package:remotify_ir/features/remotes/presentation/hold_to_send.dart';
+import 'package:remotify_ir/features/remotes/presentation/send_indicator.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
@@ -26,6 +30,7 @@ class RemoteScreen extends ConsumerStatefulWidget {
 class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   late final HoldToSend _sender;
   late final AppLifecycleListener _lifecycle;
+  final _sent = ValueNotifier<int>(0);
   bool _noEmitter = false;
 
   @override
@@ -33,6 +38,10 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     super.initState();
     _sender = HoldToSend(
       ref.read(irBlasterProvider),
+      // A send can still be in flight when the screen closes.
+      onSent: () {
+        if (mounted) _sent.value++;
+      },
       onError: (e) {
         if (e.error == IrBlasterError.noEmitter && mounted) {
           setState(() => _noEmitter = true);
@@ -46,6 +55,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   void dispose() {
     _sender.dispose();
     _lifecycle.dispose();
+    _sent.dispose();
     super.dispose();
   }
 
@@ -79,6 +89,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
               actions: remote == null
                   ? const []
                   : [
+                      if (!unmapped) SendIndicator(listenable: _sent),
                       // Disabled without a Receiver: Capture can't start.
                       IconButton(
                         icon: const Icon(Icons.settings_remote_outlined),
@@ -133,6 +144,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                           onButtonPressStart: unmapped
                               ? null
                               : (b) {
+                                  unawaited(HapticFeedback.lightImpact());
                                   if (b.pattern != null && !showBanner) {
                                     _sender.start(b.pattern!);
                                   }

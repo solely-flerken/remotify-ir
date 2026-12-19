@@ -25,6 +25,9 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     required this.skippedOutlineOnRing,
     required this.conflictOutline,
     required this.illustrationBackground,
+    required this.pressOverlay,
+    required this.sendLight,
+    required this.sendLightIdle,
   });
 
   factory RemoteColors.from(ColorScheme cs) => RemoteColors(
@@ -50,6 +53,9 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     skippedOutlineOnRing: AppPalette.white,
     conflictOutline: cs.error,
     illustrationBackground: AppPalette.charcoal,
+    pressOverlay: AppPalette.white.withValues(alpha: 0.22),
+    sendLight: AppPalette.irLed,
+    sendLightIdle: cs.outlineVariant,
   );
 
   final Color buttonFill;
@@ -74,6 +80,9 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
   final Color skippedOutlineOnRing;
   final Color conflictOutline;
   final Color illustrationBackground;
+  final Color pressOverlay;
+  final Color sendLight;
+  final Color sendLightIdle;
 
   static RemoteColors of(BuildContext context) =>
       Theme.of(context).extension<RemoteColors>()!;
@@ -102,6 +111,9 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     Color? skippedOutlineOnRing,
     Color? conflictOutline,
     Color? illustrationBackground,
+    Color? pressOverlay,
+    Color? sendLight,
+    Color? sendLightIdle,
   }) => RemoteColors(
     buttonFill: buttonFill ?? this.buttonFill,
     onButton: onButton ?? this.onButton,
@@ -126,6 +138,9 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     conflictOutline: conflictOutline ?? this.conflictOutline,
     illustrationBackground:
         illustrationBackground ?? this.illustrationBackground,
+    pressOverlay: pressOverlay ?? this.pressOverlay,
+    sendLight: sendLight ?? this.sendLight,
+    sendLightIdle: sendLightIdle ?? this.sendLightIdle,
   );
 
   @override
@@ -166,6 +181,9 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
         other.illustrationBackground,
         t,
       )!,
+      pressOverlay: Color.lerp(pressOverlay, other.pressOverlay, t)!,
+      sendLight: Color.lerp(sendLight, other.sendLight, t)!,
+      sendLightIdle: Color.lerp(sendLightIdle, other.sendLightIdle, t)!,
     );
   }
 }

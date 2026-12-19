@@ -63,7 +63,10 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
       case ButtonVisualState.normal:
       case ButtonVisualState.captured:
         return _ButtonLook(
-          fill: normalFill,
+          // Pressed: a light wash over the fill (lightens the ring under ghosts).
+          fill: _pressed
+              ? Color.alphaBlend(colors.pressOverlay, normalFill)
+              : normalFill,
           shape: layout.shape,
           glyph: colors.onButton,
         );
@@ -165,7 +168,7 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
           },
           onTap: widget.onTap,
           child: AnimatedScale(
-            scale: _pressed ? 0.96 : 1,
+            scale: _pressed ? 0.92 : 1,
             duration: const Duration(milliseconds: 100),
             child: Stack(
               clipBehavior: Clip.none,

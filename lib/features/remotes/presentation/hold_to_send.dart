@@ -7,10 +7,13 @@ import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
 
 /// Sends a pattern once, then repeats it while held.
 class HoldToSend {
-  HoldToSend(this._blaster, {required this.onError});
+  HoldToSend(this._blaster, {required this.onError, this.onSent});
 
   final IrBlaster _blaster;
   final void Function(IrBlasterException) onError;
+
+  /// Called after each successful transmit.
+  final VoidCallback? onSent;
   Timer? _timer;
   bool _inFlight = false;
 
@@ -30,6 +33,7 @@ class HoldToSend {
     _inFlight = true;
     try {
       await _blaster.transmit(p.pulses);
+      onSent?.call();
     } on IrBlasterException catch (e) {
       stop();
       onError(e);
