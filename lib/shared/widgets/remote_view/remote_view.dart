@@ -15,7 +15,7 @@ import 'package:remotify_ir/shared/widgets/remote_view/component_view.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/dot_grid.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_button_view.dart';
 
-enum RemoteViewMode { use, edit }
+enum RemoteViewMode { use, capture, edit }
 
 /// Renders a [Remote] scaled uniformly to fit the available space.
 class RemoteView extends StatelessWidget {
@@ -85,7 +85,7 @@ class RemoteView extends StatelessWidget {
     final dw = GridMath.spanToPx(gridColumns);
     final dh = GridMath.spanToPx(rows);
 
-    return LayoutBuilder(
+    final view = LayoutBuilder(
       builder: (context, constraints) {
         var s = math.min(maxScale, constraints.maxWidth / dw);
         if (constraints.hasBoundedHeight) {
@@ -120,6 +120,7 @@ class RemoteView extends StatelessWidget {
         );
       },
     );
+    return mode == RemoteViewMode.capture ? IgnorePointer(child: view) : view;
   }
 }
 

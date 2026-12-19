@@ -2,18 +2,24 @@ import 'package:material_ui/material_ui.dart';
 
 /// Solid high-contrast button. Null [onPressed] disables it.
 class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({super.key, required this.label, required this.onPressed})
-    : _compact = false;
+  const PrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.height = 52,
+  }) : _compact = false;
 
   /// Header-sized variant.
   const PrimaryButton.compact({
     super.key,
     required this.label,
     required this.onPressed,
-  }) : _compact = true;
+  }) : height = 52,
+       _compact = true;
 
   final String label;
   final VoidCallback? onPressed;
+  final double height;
   final bool _compact;
 
   @override
@@ -33,7 +39,7 @@ class PrimaryButton extends StatelessWidget {
         padding: _compact
             ? const EdgeInsets.symmetric(horizontal: 16, vertical: 9)
             : null,
-        minimumSize: _compact ? Size.zero : const Size.fromHeight(52),
+        minimumSize: _compact ? Size.zero : Size.fromHeight(height),
         tapTargetSize: _compact ? MaterialTapTargetSize.shrinkWrap : null,
         textStyle: _compact
             ? text.labelMedium!.copyWith(

@@ -2,6 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 TextTheme buildTextTheme(ColorScheme cs) {
   return TextTheme(
+    headlineMedium: TextStyle(
+      fontSize: 26,
+      fontWeight: FontWeight.w600,
+      height: 1.15,
+      letterSpacing: -0.78,
+      color: cs.onSurface,
+    ),
     headlineSmall: TextStyle(
       fontSize: 24,
       fontWeight: FontWeight.w600,

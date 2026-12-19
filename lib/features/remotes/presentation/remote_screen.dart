@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,6 +67,16 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
               actions: remote == null
                   ? const []
                   : [
+                      // Temporary; commit 19 starts Capture from Save.
+                      if (kDebugMode)
+                        IconButton(
+                          icon: const Icon(Icons.settings_remote_outlined),
+                          tooltip: 'Capture',
+                          onPressed: () => context.pushNamed(
+                            'capture',
+                            pathParameters: {'id': widget.remoteId},
+                          ),
+                        ),
                       IconButton(
                         icon: const Icon(Icons.edit_outlined),
                         tooltip: 'Edit remote',

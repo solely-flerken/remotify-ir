@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/remote_colors.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
+import 'package:remotify_ir/shared/widgets/dashed_rrect_painter.dart';
 import 'package:remotify_ir/shared/widgets/label_glyph.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/component_layout.dart';
 
-/// Visual state of a button. Capture states come later.
-enum ButtonVisualState { normal }
+/// Visual state of a button. Conflict comes in commit 18.
+enum ButtonVisualState { normal, waiting, current, captured, skipped }
 
 class RemoteButtonView extends StatefulWidget {
   const RemoteButtonView({
@@ -14,6 +15,7 @@ class RemoteButtonView extends StatefulWidget {
     required this.button,
     required this.layout,
     this.state = ButtonVisualState.normal,
+    this.onRing = false,
     this.onTap,
     this.onPressStart,
     this.onPressEnd,
@@ -22,6 +24,9 @@ class RemoteButtonView extends StatefulWidget {
   final RemoteButton button;
   final ButtonLayout layout;
   final ButtonVisualState state;
+
+  /// Sits on a dark ring (d-pad, rocker), which changes capture styling.
+  final bool onRing;
   final VoidCallback? onTap;
   final VoidCallback? onPressStart;
   final VoidCallback? onPressEnd;
@@ -43,18 +48,73 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = RemoteColors.of(context);
+  _ButtonLook _resolve(RemoteColors colors) {
     final layout = widget.layout;
     final label = widget.button.label;
-    final fill = layout.face == ButtonFace.ghost
+    final ghost = layout.face == ButtonFace.ghost;
+    final normalFill = ghost
         ? Colors.transparent
         : switch (label) {
             Label.power => colors.powerFill,
             Label.ok => colors.okFill,
             _ => colors.buttonFill,
           };
+    switch (widget.state) {
+      case ButtonVisualState.normal:
+      case ButtonVisualState.captured:
+        return _ButtonLook(
+          fill: normalFill,
+          shape: layout.shape,
+          glyph: colors.onButton,
+        );
+      case ButtonVisualState.current:
+        return _ButtonLook(
+          fill: colors.currentFill,
+          shape: layout.shape,
+          glyph: colors.onCurrent,
+          halo: [
+            BoxShadow(color: colors.currentFill, spreadRadius: 3.5),
+            BoxShadow(color: colors.captureHaloGap, spreadRadius: 2),
+          ],
+        );
+      case ButtonVisualState.waiting:
+        final shape = layout.shape;
+        return _ButtonLook(
+          fill: colors.waitingFill,
+          shape: widget.onRing || shape is! OutlinedBorder
+              ? shape
+              : shape.copyWith(
+                  side: BorderSide(
+                    width: 1.5,
+                    color: colors.waitingOutline,
+                    strokeAlign: BorderSide.strokeAlignInside,
+                  ),
+                ),
+          glyph: colors.onWaiting,
+        );
+      case ButtonVisualState.skipped:
+        return widget.onRing
+            ? _ButtonLook(
+                fill: Colors.transparent,
+                shape: layout.shape,
+                glyph: colors.skippedOutlineOnRing,
+                dashColor: colors.skippedOutlineOnRing,
+              )
+            : _ButtonLook(
+                fill: colors.waitingFill,
+                shape: layout.shape,
+                glyph: colors.onWaiting,
+                dashColor: colors.waitingOutline,
+              );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = RemoteColors.of(context);
+    final layout = widget.layout;
+    final label = widget.button.label;
+    final look = _resolve(colors);
     final visual = layout.rect.shift(-layout.hitRect.topLeft);
 
     return Positioned.fromRect(
@@ -97,15 +157,24 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
                   rect: visual,
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
-                      color: fill,
-                      shape: layout.shape,
+                      color: look.fill,
+                      shape: look.shape,
+                      shadows: look.halo,
                     ),
-                    child: Center(
-                      child: IconTheme(
-                        data: IconThemeData(color: colors.onButton),
-                        child: DefaultTextStyle(
-                          style: TextStyle(color: colors.onButton),
-                          child: LabelGlyph(label: label),
+                    child: CustomPaint(
+                      foregroundPainter: look.dashColor == null
+                          ? null
+                          : DashedShapePainter(
+                              shape: layout.shape,
+                              color: look.dashColor!,
+                            ),
+                      child: Center(
+                        child: IconTheme(
+                          data: IconThemeData(color: look.glyph),
+                          child: DefaultTextStyle(
+                            style: TextStyle(color: look.glyph),
+                            child: LabelGlyph(label: label),
+                          ),
                         ),
                       ),
                     ),
@@ -118,4 +187,20 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
       ),
     );
   }
+}
+
+class _ButtonLook {
+  const _ButtonLook({
+    required this.fill,
+    required this.shape,
+    required this.glyph,
+    this.dashColor,
+    this.halo,
+  });
+
+  final Color fill;
+  final ShapeBorder shape;
+  final Color glyph;
+  final Color? dashColor;
+  final List<BoxShadow>? halo;
 }

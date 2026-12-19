@@ -16,6 +16,13 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     required this.gridDot,
     required this.dropOutline,
     required this.dropOutlineInvalid,
+    required this.currentFill,
+    required this.onCurrent,
+    required this.captureHaloGap,
+    required this.waitingFill,
+    required this.onWaiting,
+    required this.waitingOutline,
+    required this.skippedOutlineOnRing,
   });
 
   factory RemoteColors.from(ColorScheme cs) => RemoteColors(
@@ -32,6 +39,13 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     gridDot: cs.onSurface.withValues(alpha: 0.28),
     dropOutline: cs.primary,
     dropOutlineInvalid: cs.error,
+    currentFill: cs.tertiary,
+    onCurrent: cs.onTertiary,
+    captureHaloGap: cs.surface,
+    waitingFill: cs.surface,
+    onWaiting: AppPalette.charcoal,
+    waitingOutline: AppPalette.charcoal,
+    skippedOutlineOnRing: AppPalette.white,
   );
 
   final Color buttonFill;
@@ -47,6 +61,13 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
   final Color gridDot;
   final Color dropOutline;
   final Color dropOutlineInvalid;
+  final Color currentFill;
+  final Color onCurrent;
+  final Color captureHaloGap;
+  final Color waitingFill;
+  final Color onWaiting;
+  final Color waitingOutline;
+  final Color skippedOutlineOnRing;
 
   static RemoteColors of(BuildContext context) =>
       Theme.of(context).extension<RemoteColors>()!;
@@ -66,6 +87,13 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     Color? gridDot,
     Color? dropOutline,
     Color? dropOutlineInvalid,
+    Color? currentFill,
+    Color? onCurrent,
+    Color? captureHaloGap,
+    Color? waitingFill,
+    Color? onWaiting,
+    Color? waitingOutline,
+    Color? skippedOutlineOnRing,
   }) => RemoteColors(
     buttonFill: buttonFill ?? this.buttonFill,
     onButton: onButton ?? this.onButton,
@@ -80,6 +108,13 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     gridDot: gridDot ?? this.gridDot,
     dropOutline: dropOutline ?? this.dropOutline,
     dropOutlineInvalid: dropOutlineInvalid ?? this.dropOutlineInvalid,
+    currentFill: currentFill ?? this.currentFill,
+    onCurrent: onCurrent ?? this.onCurrent,
+    captureHaloGap: captureHaloGap ?? this.captureHaloGap,
+    waitingFill: waitingFill ?? this.waitingFill,
+    onWaiting: onWaiting ?? this.onWaiting,
+    waitingOutline: waitingOutline ?? this.waitingOutline,
+    skippedOutlineOnRing: skippedOutlineOnRing ?? this.skippedOutlineOnRing,
   );
 
   @override
@@ -101,6 +136,17 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
       dropOutlineInvalid: Color.lerp(
         dropOutlineInvalid,
         other.dropOutlineInvalid,
+        t,
+      )!,
+      currentFill: Color.lerp(currentFill, other.currentFill, t)!,
+      onCurrent: Color.lerp(onCurrent, other.onCurrent, t)!,
+      captureHaloGap: Color.lerp(captureHaloGap, other.captureHaloGap, t)!,
+      waitingFill: Color.lerp(waitingFill, other.waitingFill, t)!,
+      onWaiting: Color.lerp(onWaiting, other.onWaiting, t)!,
+      waitingOutline: Color.lerp(waitingOutline, other.waitingOutline, t)!,
+      skippedOutlineOnRing: Color.lerp(
+        skippedOutlineOnRing,
+        other.skippedOutlineOnRing,
         t,
       )!,
     );

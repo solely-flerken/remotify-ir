@@ -1,0 +1,145 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/core/constants.dart';
+import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
+import 'package:remotify_ir/features/capture/capture_providers.dart';
+import 'package:remotify_ir/features/capture/domain/capture_session.dart';
+import 'package:remotify_ir/features/debug/presentation/fake_capture_bar.dart';
+import 'package:remotify_ir/shared/widgets/app_header.dart';
+import 'package:remotify_ir/shared/widgets/capture_progress_bar.dart';
+import 'package:remotify_ir/shared/widgets/helper_text.dart';
+import 'package:remotify_ir/shared/widgets/outline_button.dart';
+import 'package:remotify_ir/shared/widgets/primary_button.dart';
+import 'package:remotify_ir/shared/widgets/remote_view/remote_button_view.dart';
+import 'package:remotify_ir/shared/widgets/remote_view/remote_view.dart';
+
+class CaptureScreen extends ConsumerStatefulWidget {
+  const CaptureScreen({super.key, required this.remoteId});
+
+  final String remoteId;
+
+  @override
+  ConsumerState<CaptureScreen> createState() => _CaptureScreenState();
+}
+
+class _CaptureScreenState extends ConsumerState<CaptureScreen> {
+  bool _left = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.remoteId;
+    final provider = captureControllerProvider(id);
+    ref.listen(provider, (_, next) {
+      final s = next.value;
+      if (s != null && s.status != CaptureStatus.capturing && !_left) {
+        _left = true;
+        context.pop();
+      }
+    });
+    final async = ref.watch(provider);
+    final notifier = ref.read(provider.notifier);
+    final session = async.value;
+    final cs = Theme.of(context).colorScheme;
+    final mono = MonoTextTheme.of(context);
+
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            AppHeader(
+              title: 'Capture',
+              showSeparator: false,
+              leading: IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: 'Stop capture',
+                onPressed: notifier.finish,
+              ),
+              actions: session == null
+                  ? const []
+                  : [
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 12),
+                        child: Text(
+                          '${session.position} / ${session.total}',
+                          style: mono.body.copyWith(color: cs.onSurfaceVariant),
+                        ),
+                      ),
+                    ],
+              bottom: session == null
+                  ? null
+                  : CaptureProgressBar(
+                      value: session.total == 0
+                          ? 1
+                          : session.index / session.total,
+                    ),
+            ),
+            if (session == null)
+              Expanded(
+                child: async.isLoading
+                    ? const SizedBox.shrink()
+                    : const Center(child: HelperText('Remote not found')),
+              )
+            else
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+                    child: RemoteView(
+                      remote: session.remote,
+                      mode: RemoteViewMode.capture,
+                      maxScale: 0.78,
+                      buttonStateOf: (b) => switch (session.markOf(b.id)) {
+                        CaptureMark.waiting => ButtonVisualState.waiting,
+                        CaptureMark.current => ButtonVisualState.current,
+                        CaptureMark.captured => ButtonVisualState.captured,
+                        CaptureMark.skipped => ButtonVisualState.skipped,
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Press the highlighted button',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlineButton(
+                          label: 'Skip',
+                          height: 48,
+                          onPressed: notifier.skip,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: PrimaryButton(
+                          label: 'Finish',
+                          height: 48,
+                          onPressed: notifier.finish,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (fakeHardware)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: FakeCaptureBar(remoteId: id),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

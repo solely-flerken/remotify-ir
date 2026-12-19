@@ -7,12 +7,16 @@ class AppHeader extends StatelessWidget {
     this.leading,
     this.actions = const [],
     this.showSeparator = true,
+    this.bottom,
   });
 
   final String title;
   final Widget? leading;
   final List<Widget> actions;
   final bool showSeparator;
+
+  /// Replaces the separator when set.
+  final Widget? bottom;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +46,7 @@ class AppHeader extends StatelessWidget {
             ),
           ),
         ),
-        if (showSeparator) const HeaderSeparator(),
+        ?(bottom ?? (showSeparator ? const HeaderSeparator() : null)),
       ],
     );
   }

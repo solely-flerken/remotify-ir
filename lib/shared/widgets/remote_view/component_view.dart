@@ -85,6 +85,9 @@ class ComponentView extends StatelessWidget {
                 key: ValueKey(component.buttons[i].id),
                 button: component.buttons[i],
                 layout: layouts[i],
+                onRing:
+                    component.type == ComponentType.dPad ||
+                    component.type == ComponentType.rocker,
                 state:
                     buttonStateOf?.call(component.buttons[i]) ??
                     ButtonVisualState.normal,
