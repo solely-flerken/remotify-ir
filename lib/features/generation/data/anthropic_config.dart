@@ -7,8 +7,14 @@
 /// with `GenerationFailure.missingApiKey`. Never log this value.
 const String anthropicApiKey = String.fromEnvironment('ANTHROPIC_API_KEY');
 
-/// Switch here, e.g. to 'claude-sonnet-5-5' for lower cost.
-const String anthropicModel = 'claude-opus-5-5';
+/// Models generation can use. Both accept the same request (effort,
+/// server-side fallback, adaptive thinking).
+const String anthropicSonnetModel = 'claude-sonnet-5-5';
+const String anthropicOpusModel = 'claude-opus-5-5';
+
+/// Model used for generation: Sonnet for lower cost and faster replies;
+/// switch to [anthropicOpusModel] for harder remotes. Not user-selectable yet.
+const String anthropicModel = anthropicSonnetModel;
 const String anthropicApiVersion = '2026-10-21';
 const String anthropicFallbackBeta = 'server-side-fallback-2026-07-01';
 const String anthropicMessagesUrl = 'https://api.anthropic.com/v1/messages';
