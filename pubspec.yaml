@@ -30,3 +30,9 @@ flutter:
           weight: 500
         - asset: assets/fonts/geist/Geist-SemiBold.ttf
           weight: 600
+    - family: GeistMono
+      fonts:
+        - asset: assets/fonts/geist/GeistMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/geist/GeistMono-Medium.ttf
+          weight: 500
