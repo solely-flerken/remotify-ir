@@ -132,9 +132,29 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                   const SizedBox(height: 20),
                   Row(
                     children: [
+                      // One slot: Clear while the current button has a signal,
+                      // Undo while it is the button just cleared.
+                      if (session?.lastCleared != null) ...[
+                        _SquareIconButton(
+                          icon: Icons.undo,
+                          tooltip: 'Undo clear',
+                          color: cs.onSurface,
+                          onPressed: notifier.undoClear,
+                        ),
+                        const SizedBox(width: 8),
+                      ] else if (session?.canClear ?? false) ...[
+                        _SquareIconButton(
+                          icon: Icons.delete_outline,
+                          tooltip: 'Clear signal',
+                          color: cs.error,
+                          onPressed: notifier.clear,
+                        ),
+                        const SizedBox(width: 8),
+                      ],
                       Expanded(
                         child: OutlineButton(
-                          label: 'Skip',
+                          // After a clear the button is dealt with: move on.
+                          label: session?.lastCleared != null ? 'Next' : 'Skip',
                           height: 48,
                           onPressed: notifier.skip,
                         ),
@@ -158,6 +178,48 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Square outlined icon button in [color], sized to the action row.
+class _SquareIconButton extends StatelessWidget {
+  const _SquareIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final Color color;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return SizedBox.square(
+      dimension: 48,
+      child: Tooltip(
+        message: tooltip,
+        child: OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: color,
+            backgroundColor: cs.surface,
+            side: BorderSide(color: color, width: 1.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
+            padding: EdgeInsets.zero,
+            minimumSize: const Size.square(48),
+            splashFactory: NoSplash.splashFactory,
+            elevation: 0,
+          ),
+          onPressed: onPressed,
+          child: Icon(icon, size: 22),
         ),
       ),
     );

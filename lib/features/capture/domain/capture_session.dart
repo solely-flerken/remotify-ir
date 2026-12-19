@@ -12,6 +12,13 @@ enum CaptureMark { waiting, current, captured, skipped }
 /// A pattern matched another button; [number] is its 1-based Button Number.
 typedef CaptureConflict = ({String buttonId, int number});
 
+/// The last cleared signal, kept so it can be put back.
+typedef ClearedSignal = ({
+  String buttonId,
+  IrPattern pattern,
+  bool wasCaptured,
+});
+
 typedef CaptureStep = ({CaptureSession session, CaptureOutcome outcome});
 
 /// Immutable state machine for capturing patterns button by button.
@@ -25,6 +32,9 @@ typedef CaptureStep = ({CaptureSession session, CaptureOutcome outcome});
 /// becomes the current button, the next accepted press (or skip) goes to it,
 /// and Capture then resumes at [index]. In-order advancing passes over buttons
 /// already captured this session.
+///
+/// [clear] removes the current button's signal and stays on it; until the
+/// next step, [undoClear] puts it back.
 class CaptureSession {
   const CaptureSession._({
     required this.remote,
@@ -35,6 +45,7 @@ class CaptureSession {
     required this.skipped,
     required this.conflict,
     required this.lastAcceptedAt,
+    required this.lastCleared,
     required this.status,
   });
 
@@ -51,6 +62,7 @@ class CaptureSession {
       skipped: const {},
       conflict: null,
       lastAcceptedAt: null,
+      lastCleared: null,
       status: order.isEmpty ? CaptureStatus.finished : CaptureStatus.capturing,
     );
   }
@@ -64,6 +76,9 @@ class CaptureSession {
   final Set<String> skipped;
   final CaptureConflict? conflict;
   final DateTime? lastAcceptedAt;
+
+  /// Set by [clear] until the next step; [undoClear] restores it.
+  final ClearedSignal? lastCleared;
   final CaptureStatus status;
 
   int get total => order.length;
@@ -95,9 +110,9 @@ class CaptureSession {
     if (!isActive || !order.contains(buttonId)) return this;
     if (buttonId == currentButtonId) return this;
     if (buttonId == _inOrderId) {
-      return _copy(clearJump: true, clearConflict: true);
+      return _copy(clearJump: true, clearConflict: true, clearUndo: true);
     }
-    return _copy(jumpTarget: buttonId, clearConflict: true);
+    return _copy(jumpTarget: buttonId, clearConflict: true, clearUndo: true);
   }
 
   CaptureStep onPattern(IrPattern p, DateTime now) {
@@ -122,12 +137,13 @@ class CaptureSession {
       }
     }
     final next = _copy(
-      remote: _applyPattern(current, p),
+      remote: _setPattern(current, p),
       captured: {...captured, current},
       skipped: {...skipped}..remove(current),
       clearConflict: true,
       clearJump: true,
       lastAcceptedAt: now,
+      clearUndo: true,
       index: jumpTarget != null ? index : index + 1,
     );
     return (session: next._advanced(), outcome: CaptureOutcome.accepted);
@@ -142,16 +158,57 @@ class CaptureSession {
         skipped: captured.contains(jump) ? skipped : {...skipped, jump},
         clearJump: true,
         clearConflict: true,
+        clearUndo: true,
       )._advanced();
     }
     return _copy(
       skipped: {...skipped, current},
       clearConflict: true,
       index: index + 1,
+      clearUndo: true,
     )._advanced();
   }
 
-  CaptureSession finish() => _copy(status: CaptureStatus.finished);
+  CaptureSession finish() =>
+      _copy(status: CaptureStatus.finished, clearUndo: true);
+
+  /// Whether the current button has a signal [clear] could remove.
+  bool get canClear {
+    final current = currentButtonId;
+    return current != null && _patternOf(current) != null;
+  }
+
+  /// Removes the current button's signal. The button stays current, so the
+  /// next press re-records it or [skip] leaves it empty; until then
+  /// [lastCleared] keeps the signal for [undoClear].
+  CaptureSession clear() {
+    final current = currentButtonId;
+    if (current == null) return this;
+    final pattern = _patternOf(current);
+    if (pattern == null) return this;
+    return _copy(
+      remote: _setPattern(current, null),
+      captured: {...captured}..remove(current),
+      clearConflict: true,
+      lastCleared: (
+        buttonId: current,
+        pattern: pattern,
+        wasCaptured: captured.contains(current),
+      ),
+    );
+  }
+
+  /// Puts the [lastCleared] signal back. Capture stays where it is.
+  CaptureSession undoClear() {
+    final c = lastCleared;
+    if (c == null || !isActive) return this;
+    return _copy(
+      remote: _setPattern(c.buttonId, c.pattern),
+      captured: c.wasCaptured ? {...captured, c.buttonId} : captured,
+      skipped: {...skipped}..remove(c.buttonId),
+      clearUndo: true,
+    );
+  }
 
   CaptureSession cancel() => _copy(status: CaptureStatus.cancelled);
 
@@ -165,15 +222,24 @@ class CaptureSession {
         : _copy(index: i);
   }
 
-  /// Does not touch `updatedAt`.
-  Remote _applyPattern(String buttonId, IrPattern p) {
+  IrPattern? _patternOf(String buttonId) {
+    for (final b in remote.allButtons) {
+      if (b.id == buttonId) return b.pattern;
+    }
+    return null;
+  }
+
+  /// Null clears the signal. Does not touch `updatedAt`.
+  Remote _setPattern(String buttonId, IrPattern? p) {
     return remote.copyWith(
       components: [
         for (final c in remote.components)
           c.copyWith(
             buttons: [
               for (final b in c.buttons)
-                b.id == buttonId ? b.copyWith(pattern: p) : b,
+                b.id == buttonId
+                    ? b.copyWith(pattern: p, clearPattern: p == null)
+                    : b,
             ],
           ),
       ],
@@ -190,6 +256,8 @@ class CaptureSession {
     CaptureConflict? conflict,
     bool clearConflict = false,
     DateTime? lastAcceptedAt,
+    ClearedSignal? lastCleared,
+    bool clearUndo = false,
     CaptureStatus? status,
   }) {
     return CaptureSession._(
@@ -201,6 +269,7 @@ class CaptureSession {
       skipped: Set.unmodifiable(skipped ?? this.skipped),
       conflict: clearConflict ? null : (conflict ?? this.conflict),
       lastAcceptedAt: lastAcceptedAt ?? this.lastAcceptedAt,
+      lastCleared: clearUndo ? null : (lastCleared ?? this.lastCleared),
       status: status ?? this.status,
     );
   }

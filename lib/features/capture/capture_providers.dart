@@ -51,16 +51,7 @@ class CaptureController extends AsyncNotifier<CaptureSession?> {
       case CaptureOutcome.accepted:
         // Felt, not seen: the user is looking at the physical remote.
         unawaited(HapticFeedback.lightImpact());
-        state = AsyncData(step.session);
-        unawaited(
-          ref
-              .read(remoteRepositoryProvider)
-              .save(step.session.remote)
-              .catchError((Object e) {
-                if (kDebugMode) debugPrint('capture save failed: $e');
-                return step.session.remote;
-              }),
-        );
+        _commit(step.session);
       case CaptureOutcome.conflict:
         unawaited(_buzzTwice());
         state = AsyncData(step.session);
@@ -76,6 +67,29 @@ class CaptureController extends AsyncNotifier<CaptureSession?> {
     await HapticFeedback.heavyImpact();
     await Future<void>.delayed(const Duration(milliseconds: 120));
     await HapticFeedback.heavyImpact();
+  }
+
+  /// Sets [next] and saves its remote.
+  void _commit(CaptureSession next) {
+    state = AsyncData(next);
+    unawaited(
+      ref.read(remoteRepositoryProvider).save(next.remote).catchError((
+        Object e,
+      ) {
+        if (kDebugMode) debugPrint('capture save failed: $e');
+        return next.remote;
+      }),
+    );
+  }
+
+  void clear() {
+    final s = state.value;
+    if (s != null && s.canClear) _commit(s.clear());
+  }
+
+  void undoClear() {
+    final s = state.value;
+    if (s != null && s.lastCleared != null) _commit(s.undoClear());
   }
 
   void skip() {
