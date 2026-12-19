@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_blaster.dart';
+import 'package:remotify_ir/features/hardware/domain/receiver.dart';
 import 'package:remotify_ir/features/hardware/ir_blaster_provider.dart';
+import 'package:remotify_ir/features/hardware/receiver_provider.dart';
 import 'package:remotify_ir/features/remotes/presentation/hold_to_send.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/inline_alert.dart';
+import 'package:remotify_ir/shared/widgets/primary_button.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_view.dart';
 
 class RemoteScreen extends ConsumerStatefulWidget {
@@ -51,6 +54,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     final remote = async.value;
     final showBanner =
         _noEmitter || ref.watch(irEmitterAvailableProvider).value == false;
+
+    final unmapped = remote != null && remote.isFullyUnmapped;
+    final connected =
+        (ref.watch(receiverStateProvider).value ??
+            ref.watch(receiverProvider).state) ==
+        ReceiverConnectionState.connected;
 
     return Scaffold(
       body: SafeArea(
@@ -97,16 +106,45 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                         child: RemoteView(
                           remote: remote,
                           maxScale: 0.86,
-                          onButtonPressStart: (b) {
-                            if (b.pattern != null && !showBanner) {
-                              _sender.start(b.pattern!);
-                            }
-                          },
-                          onButtonPressEnd: (_) => _sender.stop(),
+                          mode: unmapped
+                              ? RemoteViewMode.unmapped
+                              : RemoteViewMode.use,
+                          onButtonPressStart: unmapped
+                              ? null
+                              : (b) {
+                                  if (b.pattern != null && !showBanner) {
+                                    _sender.start(b.pattern!);
+                                  }
+                                },
+                          onButtonPressEnd: unmapped
+                              ? null
+                              : (_) => _sender.stop(),
                         ),
                       ),
                     ),
             ),
+            if (unmapped)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!connected) ...[
+                      const InlineAlert('No IR receiver connected.'),
+                      const SizedBox(height: 8),
+                    ],
+                    PrimaryButton(
+                      label: 'Capture buttons',
+                      onPressed: connected
+                          ? () => context.pushNamed(
+                              'capture',
+                              pathParameters: {'id': widget.remoteId},
+                            )
+                          : null,
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),

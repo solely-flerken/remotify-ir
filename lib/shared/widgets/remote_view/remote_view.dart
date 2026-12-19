@@ -17,6 +17,9 @@ import 'package:remotify_ir/shared/widgets/remote_view/remote_button_view.dart';
 
 enum RemoteViewMode {
   use,
+
+  /// Every Button unmapped: all Buttons in the waiting style, not interactive.
+  unmapped,
   capture,
 
   /// Capture with a wrong-press warning showing: same as capture (not interactive).
@@ -92,6 +95,12 @@ class RemoteView extends StatelessWidget {
     final dw = GridMath.spanToPx(gridColumns);
     final dh = GridMath.spanToPx(rows);
 
+    final stateOf =
+        buttonStateOf ??
+        (mode == RemoteViewMode.unmapped
+            ? (RemoteButton _) => ButtonVisualState.waiting
+            : null);
+
     final view = LayoutBuilder(
       builder: (context, constraints) {
         var s = math.min(maxScale, constraints.maxWidth / dw);
@@ -114,7 +123,7 @@ class RemoteView extends StatelessWidget {
                       child: ComponentView(
                         key: ValueKey(c.id),
                         component: c,
-                        buttonStateOf: buttonStateOf,
+                        buttonStateOf: stateOf,
                         onButtonTap: onButtonTap,
                         onButtonPressStart: onButtonPressStart,
                         onButtonPressEnd: onButtonPressEnd,
@@ -127,7 +136,9 @@ class RemoteView extends StatelessWidget {
         );
       },
     );
-    return mode == RemoteViewMode.capture || mode == RemoteViewMode.warning
+    return mode == RemoteViewMode.capture ||
+            mode == RemoteViewMode.warning ||
+            mode == RemoteViewMode.unmapped
         ? IgnorePointer(child: view)
         : view;
   }
