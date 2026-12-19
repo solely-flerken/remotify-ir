@@ -142,6 +142,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                             )
                           : null,
                     ),
+                    const SizedBox(height: 12),
+                    HelperText(
+                      connected
+                          ? 'Buttons do nothing until they have a signal'
+                          : 'Plug in the receiver to capture buttons',
+                    ),
                   ],
                 ),
               ),
