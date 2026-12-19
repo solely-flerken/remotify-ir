@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,12 +64,13 @@ final routerProvider = Provider<GoRouter>(
           child: const EditorScreen(remoteId: null),
         ),
       ),
-      GoRoute(
-        path: '/debug',
-        name: 'debug',
-        pageBuilder: (context, state) =>
-            MaterialPage(key: state.pageKey, child: const DebugScreen()),
-      ),
+      if (kDebugMode)
+        GoRoute(
+          path: '/debug',
+          name: 'debug',
+          pageBuilder: (context, state) =>
+              MaterialPage(key: state.pageKey, child: const DebugScreen()),
+        ),
     ],
   ),
 );
