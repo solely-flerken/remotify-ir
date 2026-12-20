@@ -27,6 +27,8 @@ import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 /// - Texts and colours are padded with null or truncated to the slot count;
 ///   a text is kept only on a [Label.none] button and cut to
 ///   [maxButtonTextLength].
+/// - Columns no component touches are removed and runs of empty rows shrink
+///   to one (the model tends to spread buttons out with gaps).
 /// - Rows are shifted so the topmost row is 0.
 ///
 /// Returns [GenerationFailure.emptyResult] if no component survives.
@@ -68,7 +70,43 @@ Result<List<Component>> postProcessComponents(
       reason: GenerationFailure.emptyResult,
     );
   }
-  return Ok(normalizeY(components));
+  return Ok(normalizeY(_compact(components)));
+}
+
+/// Removes columns no component touches and shrinks runs of empty rows to
+/// one, so a layout spread across the grid with gaps between neighbouring
+/// buttons becomes tight, while a deliberate gap between groups survives as
+/// a single empty row.
+List<Component> _compact(List<Component> cs) {
+  final usedCols = <int>{};
+  final usedRows = <int>{};
+  var maxX = 0;
+  var maxY = 0;
+  for (final c in cs) {
+    for (var x = c.x; x < c.x + c.w; x++) {
+      usedCols.add(x);
+    }
+    for (var y = c.y; y < c.y + c.h; y++) {
+      usedRows.add(y);
+    }
+    maxX = math.max(maxX, c.x + c.w);
+    maxY = math.max(maxY, c.y + c.h);
+  }
+  // New index of each old column/row: empty columns vanish; an empty row
+  // after another empty row vanishes.
+  final colAt = List<int>.filled(maxX + 1, 0);
+  for (var x = 0, n = 0; x <= maxX; x++) {
+    colAt[x] = n;
+    if (usedCols.contains(x)) n++;
+  }
+  final rowAt = List<int>.filled(maxY + 1, 0);
+  for (var y = 0, n = 0; y <= maxY; y++) {
+    rowAt[y] = n;
+    final empty = !usedRows.contains(y);
+    final prevEmpty = y > 0 && !usedRows.contains(y - 1);
+    if (!empty || !prevEmpty) n++;
+  }
+  return [for (final c in cs) c.copyWith(x: colAt[c.x], y: rowAt[c.y])];
 }
 
 /// Clamped footprint of [g], or null if its type can't fit [columns].

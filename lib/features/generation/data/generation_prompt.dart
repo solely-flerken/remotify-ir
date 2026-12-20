@@ -127,7 +127,7 @@ String _layoutRules(int columns) {
   final shapes = _names(ButtonShape.values).join(', ');
   final colors = _names(ButtonColor.values).join(', ');
   return '''
-The layout is a grid $columns columns wide, with as many rows as needed. Cells are square, and an ordinary button takes one cell. Each component has a top-left cell (x = column, y = row, both starting at 0) and a size (w columns by h rows), in whole cells. x + w must not be more than $columns, and components must not overlap.
+The layout is a grid of square cells, at most $columns columns wide, with as many rows as needed. Use only as many columns as the remote needs (usually the number of buttons in its widest row). An ordinary button takes one cell, and buttons next to each other on the remote go in neighbouring cells, with no empty cell between them. Each component has a top-left cell (x = column, y = row, both starting at 0) and a size (w columns by h rows), in whole cells. x + w must not be more than $columns, and components must not overlap.
 
 Use only these component types. Each has a fixed list of buttons, and its "labels" must give exactly one label per button, in this order:
 $types
@@ -139,7 +139,7 @@ Rules:
 - colors: one of $noButtonColor, $colors. Set a colour only when the button body itself is clearly coloured (for example a red power key, or coloured mode keys on an LED remote). Never for the standard red/green/yellow/blue key row; that is the ${ComponentType.colorRow.name} type. Use $noButtonColor otherwise.
 - shape is the button shape, one of: $shapes.
 - Keep the physical arrangement: the top of the remote is row 0, and buttons side by side on the remote share a row.
-- Keep button sizes true to the remote, never stretched to fill the width: a ${ComponentType.single.name} or ${ComponentType.power.name} is 1x1, or 2x1 only when it is clearly about twice as wide as an ordinary button. If a row has fewer buttons than columns, leave empty cells around them (centre the row) instead of making the buttons bigger.
+- Keep button sizes true to the remote, never stretched to fill the width: a ${ComponentType.single.name} or ${ComponentType.power.name} is 1x1, or 2x1 only when it is clearly about twice as wide as an ordinary button. Leave an empty cell only where the remote has a clear gap at least one button wide. A row with fewer buttons than the widest row may be centred under it.
 - Include every button you can see, and don't invent buttons that aren't there.''';
 }
 
