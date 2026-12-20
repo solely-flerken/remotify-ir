@@ -8,9 +8,13 @@ import 'package:remotify_ir/features/remotes/domain/label.dart';
 
 enum ButtonFace { solid, ghost }
 
+/// [rect] is where the button is drawn and [hitRect] where it takes taps.
+/// When [hitPath] is set (relative to [hitRect]), only taps inside it count,
+/// so hit areas of neighbouring buttons may overlap as rectangles.
 typedef ButtonLayout = ({
   Rect rect,
   Rect hitRect,
+  Path? hitPath,
   ShapeBorder shape,
   ButtonFace face,
 });
@@ -29,10 +33,20 @@ ShapeBorder _shapeBorder(ButtonShape shape) => switch (shape) {
 List<ButtonLayout> layoutComponent(Component c, Size s) {
   final w = s.width;
   final h = s.height;
-  ButtonLayout solid(Rect r, ShapeBorder shape, {Rect? hit}) =>
-      (rect: r, hitRect: hit ?? r, shape: shape, face: ButtonFace.solid);
-  ButtonLayout ghost(Rect r, ShapeBorder shape) =>
-      (rect: r, hitRect: r, shape: shape, face: ButtonFace.ghost);
+  ButtonLayout solid(Rect r, ShapeBorder shape, {Rect? hit, Path? path}) => (
+    rect: r,
+    hitRect: hit ?? r,
+    hitPath: path,
+    shape: shape,
+    face: ButtonFace.solid,
+  );
+  ButtonLayout ghost(Rect r, ShapeBorder shape, {Rect? hit, Path? path}) => (
+    rect: r,
+    hitRect: hit ?? r,
+    hitPath: path,
+    shape: shape,
+    face: ButtonFace.ghost,
+  );
 
   switch (c.type) {
     case ComponentType.single:
@@ -72,26 +86,56 @@ List<ButtonLayout> layoutComponent(Component c, Size s) {
       final k = d / 168;
       ShapeBorder arrow() =>
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(12 * k));
+      // OK takes taps a little past its edge (arrows start 34k out); each
+      // arrow takes the rest of its quarter of the component, split along
+      // the diagonals.
+      final okHit = Rect.fromCircle(center: Offset(cx, cy), radius: 30 * k);
+      final far = math.max(w, h);
+      ButtonLayout arrowButton(Rect r, Offset a, Offset b) {
+        final wedge = Path()
+          ..moveTo(cx, cy)
+          ..lineTo(cx + a.dx * far, cy + a.dy * far)
+          ..lineTo(cx + b.dx * far, cy + b.dy * far)
+          ..close();
+        final area = Path.combine(
+          PathOperation.difference,
+          Path.combine(
+            PathOperation.intersect,
+            wedge,
+            Path()..addRect(Offset.zero & s),
+          ),
+          Path()..addOval(okHit),
+        );
+        final hit = area.getBounds();
+        return ghost(r, arrow(), hit: hit, path: area.shift(-hit.topLeft));
+      }
+
       return [
-        ghost(
+        arrowButton(
           Rect.fromLTWH(cx - 24 * k, cy - r + 6 * k, 48 * k, 44 * k),
-          arrow(),
+          const Offset(-1, -1),
+          const Offset(1, -1),
         ),
-        ghost(
+        arrowButton(
           Rect.fromLTWH(cx - r + 6 * k, cy - 24 * k, 44 * k, 48 * k),
-          arrow(),
+          const Offset(-1, -1),
+          const Offset(-1, 1),
         ),
         solid(
           Rect.fromLTWH(cx - 24 * k, cy - 24 * k, 48 * k, 48 * k),
           const CircleBorder(),
+          hit: okHit,
+          path: Path()..addOval(Offset.zero & okHit.size),
         ),
-        ghost(
+        arrowButton(
           Rect.fromLTWH(cx + r - 50 * k, cy - 24 * k, 44 * k, 48 * k),
-          arrow(),
+          const Offset(1, -1),
+          const Offset(1, 1),
         ),
-        ghost(
+        arrowButton(
           Rect.fromLTWH(cx - 24 * k, cy + r - 50 * k, 48 * k, 44 * k),
-          arrow(),
+          const Offset(-1, 1),
+          const Offset(1, 1),
         ),
       ];
     case ComponentType.rocker:
@@ -107,6 +151,8 @@ List<ButtonLayout> layoutComponent(Component c, Size s) {
               bottomRight: Radius.circular(8),
             ),
           ),
+          // Each half of the body takes taps for its button.
+          hit: Rect.fromLTWH(0, 0, w, h / 2),
         ),
         ghost(
           Rect.fromLTWH(4, h - 4 - bh, w - 8, bh),
@@ -118,16 +164,24 @@ List<ButtonLayout> layoutComponent(Component c, Size s) {
               bottomRight: Radius.circular(22),
             ),
           ),
+          hit: Rect.fromLTWH(0, h / 2, w, h - h / 2),
         ),
       ];
     case ComponentType.colorRow:
-      final bw = (w - 24) / 4;
+      const gap = 8.0;
+      final bw = (w - 3 * gap) / 4;
       return [
         for (var i = 0; i < c.buttons.length; i++)
           solid(
-            Rect.fromLTWH(i * (bw + 8), (h - 24) / 2, bw, 24),
+            Rect.fromLTWH(i * (bw + gap), (h - 24) / 2, bw, 24),
             const StadiumBorder(),
-            hit: Rect.fromLTWH(i * (bw + 8), 0, bw, h),
+            // Full height, and the gaps split between neighbours.
+            hit: Rect.fromLTWH(
+              i * (bw + gap) - gap / 2,
+              0,
+              bw + gap,
+              h,
+            ).intersect(Offset.zero & s),
           ),
       ];
   }
