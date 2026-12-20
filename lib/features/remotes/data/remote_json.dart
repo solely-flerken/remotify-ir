@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:remotify_ir/core/utils/result.dart';
 import 'package:remotify_ir/core/utils/uuid.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
+import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
@@ -43,6 +44,9 @@ Map<String, Object?> _encodeButton(RemoteButton b) => {
   'slot': b.slot,
   'label': b.label.name,
   'pattern': b.pattern?.pulses,
+  // Optional additions: absent when unset, so no schemaVersion bump.
+  if (b.text != null) 'text': b.text,
+  if (b.color != null) 'color': b.color!.name,
 };
 
 /// Decodes a remote file. Lenient: unknown values are repaired, not rejected.
@@ -159,7 +163,18 @@ RemoteButton _decodeButton(Map<Object?, Object?> raw, String slot) {
     slot: slot,
     label: _byName(Label.values, raw['label']) ?? Label.none,
     pattern: _decodePattern(raw['pattern']),
+    text: _decodeText(raw['text']),
+    color: _byName(ButtonColor.values, raw['color']),
   );
+}
+
+String? _decodeText(Object? raw) {
+  if (raw is! String) return null;
+  final t = raw.trim();
+  if (t.isEmpty) return null;
+  return t.length > maxButtonTextLength
+      ? t.substring(0, maxButtonTextLength)
+      : t;
 }
 
 IrPattern? _decodePattern(Object? raw) {

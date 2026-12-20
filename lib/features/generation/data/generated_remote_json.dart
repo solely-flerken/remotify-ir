@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:remotify_ir/core/utils/result.dart';
 import 'package:remotify_ir/features/generation/domain/generated_remote.dart';
 import 'package:remotify_ir/features/generation/domain/generation_failure.dart';
+import 'package:remotify_ir/features/generation/data/generation_prompt.dart'
+    show noButtonColor;
+import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
@@ -13,7 +16,9 @@ void _log(String message) {
 /// Decodes the model's output. Repairs values where it can: enums match
 /// case-insensitively (casing isn't guaranteed by structured outputs), an
 /// unknown type becomes single, an unknown shape the spec default, an
-/// unknown label none. A component without usable coordinates is skipped.
+/// unknown label none. Texts and colours are optional: missing, invalid, ""
+/// and "default" entries become null. A component without usable
+/// coordinates is skipped.
 Result<GeneratedRemote> decodeGeneratedRemote(Object? json) {
   if (json is! Map) {
     return const Err(
@@ -76,7 +81,21 @@ GeneratedComponent? _decodeComponent(Object? raw) {
     h: h,
     shape: shape,
     labels: labels,
+    texts: _list(raw['texts'], _text),
+    colors: _list(
+      raw['colors'],
+      (v) => v == noButtonColor ? null : _byName(ButtonColor.values, v),
+    ),
   );
+}
+
+List<T?> _list<T>(Object? raw, T? Function(Object?) decode) =>
+    raw is List ? [for (final v in raw) decode(v)] : <T?>[];
+
+String? _text(Object? v) {
+  if (v is! String) return null;
+  final t = v.trim();
+  return t.isEmpty ? null : t;
 }
 
 int? _int(Object? v) => switch (v) {

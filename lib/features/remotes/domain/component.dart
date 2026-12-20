@@ -1,4 +1,5 @@
 import 'package:remotify_ir/core/utils/uuid.dart';
+import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
@@ -36,11 +37,21 @@ class Component {
     int? h,
     ButtonShape? shape,
     List<Label>? labels,
+    List<String?>? texts,
+    List<ButtonColor?>? colors,
   }) {
     final spec = ComponentSpec.of(type);
     assert(
       labels == null || labels.length == spec.buttonCount,
       'Labels length must match the component spec',
+    );
+    assert(
+      texts == null || texts.length == spec.buttonCount,
+      'Texts length must match the component spec',
+    );
+    assert(
+      colors == null || colors.length == spec.buttonCount,
+      'Colors length must match the component spec',
     );
     return Component(
       id: newId(),
@@ -56,6 +67,8 @@ class Component {
             id: newId(),
             slot: spec.slots[i],
             label: labels?[i] ?? spec.defaultLabels[i],
+            text: texts?[i],
+            color: colors?[i],
           ),
       ],
     );

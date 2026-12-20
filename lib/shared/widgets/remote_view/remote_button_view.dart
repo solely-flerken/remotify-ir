@@ -52,8 +52,11 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
     final layout = widget.layout;
     final label = widget.button.label;
     final ghost = layout.face == ButtonFace.ghost;
+    final tint = ghost ? null : widget.button.color;
     final normalFill = ghost
         ? Colors.transparent
+        : tint != null
+        ? colors.buttonColorFill(tint)
         : switch (label) {
             Label.power => colors.powerFill,
             Label.ok => colors.okFill,
@@ -68,7 +71,7 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
               ? Color.alphaBlend(colors.pressOverlay, normalFill)
               : normalFill,
           shape: layout.shape,
-          glyph: colors.onButton,
+          glyph: tint != null ? colors.onButtonColor(tint) : colors.onButton,
         );
       case ButtonVisualState.current:
         return _ButtonLook(
@@ -134,6 +137,7 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
     final colors = RemoteColors.of(context);
     final layout = widget.layout;
     final label = widget.button.label;
+    final text = label == Label.none ? widget.button.text : null;
     final look = _resolve(colors);
     final visual = layout.rect.shift(-layout.hitRect.topLeft);
 
@@ -142,7 +146,7 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
       child: Semantics(
         button: true,
         enabled: widget.onTap != null || widget.onPressStart != null,
-        label: LabelGlyph.semanticLabel(label),
+        label: text ?? LabelGlyph.semanticLabel(label),
         onTap:
             widget.onTap ??
             (widget.onPressStart != null
@@ -193,7 +197,17 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
                           data: IconThemeData(color: look.glyph),
                           child: DefaultTextStyle(
                             style: TextStyle(color: look.glyph),
-                            child: LabelGlyph(label: label),
+                            child: text == null
+                                ? LabelGlyph(label: label)
+                                : Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: LabelGlyph.text(text),
+                                    ),
+                                  ),
                           ),
                         ),
                       ),

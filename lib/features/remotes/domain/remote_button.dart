@@ -1,5 +1,9 @@
 import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
+import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
+
+/// Longest text a button can carry.
+const int maxButtonTextLength = 8;
 
 /// A single button of a component, optionally mapped to a captured IR pattern.
 class RemoteButton {
@@ -8,6 +12,8 @@ class RemoteButton {
     required this.slot,
     this.label = Label.none,
     this.pattern,
+    this.text,
+    this.color,
   });
 
   final String id;
@@ -15,19 +21,32 @@ class RemoteButton {
   final Label label;
   final IrPattern? pattern;
 
+  /// Short text printed on the button, shown when [label] is [Label.none]; at
+  /// most [maxButtonTextLength] characters.
+  final String? text;
+
+  /// Fill colour; null is the component's normal fill.
+  final ButtonColor? color;
+
   bool get isMapped => pattern != null;
 
-  /// [clearPattern] wins over [pattern].
+  /// [clearPattern], [clearText] and [clearColor] win over their values.
   RemoteButton copyWith({
     Label? label,
     IrPattern? pattern,
     bool clearPattern = false,
+    String? text,
+    bool clearText = false,
+    ButtonColor? color,
+    bool clearColor = false,
   }) {
     return RemoteButton(
       id: id,
       slot: slot,
       label: label ?? this.label,
       pattern: clearPattern ? null : (pattern ?? this.pattern),
+      text: clearText ? null : (text ?? this.text),
+      color: clearColor ? null : (color ?? this.color),
     );
   }
 
@@ -38,13 +57,16 @@ class RemoteButton {
         other.id == id &&
         other.slot == slot &&
         other.label == label &&
-        other.pattern == pattern;
+        other.pattern == pattern &&
+        other.text == text &&
+        other.color == color;
   }
 
   @override
-  int get hashCode => Object.hash(id, slot, label, pattern);
+  int get hashCode => Object.hash(id, slot, label, pattern, text, color);
 
   @override
   String toString() =>
-      'RemoteButton(id: $id, slot: $slot, label: $label, mapped: $isMapped)';
+      'RemoteButton(id: $id, slot: $slot, label: $label, text: $text, color: $color, '
+      'mapped: $isMapped)';
 }

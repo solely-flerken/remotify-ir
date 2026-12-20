@@ -8,9 +8,12 @@ import 'package:remotify_ir/features/editor/domain/placement.dart'
     show normalizeY;
 import 'package:remotify_ir/features/generation/domain/generated_remote.dart';
 import 'package:remotify_ir/features/generation/domain/generation_failure.dart';
+import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
+import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
+import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 
 /// Turns the model's raw components into valid [Component]s with fresh ids.
 /// Nothing the model returns is trusted as is:
@@ -21,6 +24,9 @@ import 'package:remotify_ir/features/remotes/domain/label.dart';
 /// - Overlaps are resolved by pushing later components (reading order: y,
 ///   then x, then input order) down until they overlap nothing placed before.
 /// - Labels are padded with [Label.none] or truncated to the slot count.
+/// - Texts and colours are padded with null or truncated to the slot count;
+///   a text is kept only on a [Label.none] button and cut to
+///   [maxButtonTextLength].
 /// - Rows are shifted so the topmost row is 0.
 ///
 /// Returns [GenerationFailure.emptyResult] if no component survives.
@@ -51,6 +57,8 @@ Result<List<Component>> postProcessComponents(
         h: box.h,
         shape: f.source.shape,
         labels: _fitLabels(f.source),
+        texts: _fitTexts(f.source),
+        colors: _fitColors(f.source),
       ),
     );
   }
@@ -97,5 +105,29 @@ List<Label> _fitLabels(GeneratedComponent g) {
   return [
     for (var i = 0; i < count; i++)
       i < g.labels.length ? g.labels[i] : Label.none,
+  ];
+}
+
+/// Texts in slot order: only on [Label.none] buttons, cut to the max length.
+List<String?> _fitTexts(GeneratedComponent g) {
+  final labels = _fitLabels(g);
+  return [
+    for (var i = 0; i < labels.length; i++)
+      if (labels[i] != Label.none || i >= g.texts.length || g.texts[i] == null)
+        null
+      else
+        g.texts[i]!.length > maxButtonTextLength
+            ? g.texts[i]!.substring(0, maxButtonTextLength)
+            : g.texts[i],
+  ];
+}
+
+/// Colours in slot order: extra ones dropped, missing ones null. None on a
+/// colour row, whose keys already show their colour.
+List<ButtonColor?> _fitColors(GeneratedComponent g) {
+  final count = ComponentSpec.of(g.type).buttonCount;
+  if (g.type == ComponentType.colorRow) return List.filled(count, null);
+  return [
+    for (var i = 0; i < count; i++) i < g.colors.length ? g.colors[i] : null,
   ];
 }

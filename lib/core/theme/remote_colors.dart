@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_palette.dart';
+import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 
 class RemoteColors extends ThemeExtension<RemoteColors> {
   const RemoteColors({
@@ -28,6 +29,8 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     required this.pressOverlay,
     required this.sendLight,
     required this.sendLightIdle,
+    required this.buttonColorFills,
+    required this.onButtonColors,
   });
 
   factory RemoteColors.from(ColorScheme cs) => RemoteColors(
@@ -56,6 +59,24 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     pressOverlay: AppPalette.white.withValues(alpha: 0.22),
     sendLight: AppPalette.irLed,
     sendLightIdle: cs.outlineVariant,
+    buttonColorFills: const {
+      ButtonColor.red: AppPalette.red,
+      ButtonColor.orange: AppPalette.buttonOrange,
+      ButtonColor.yellow: AppPalette.keyYellow,
+      ButtonColor.green: AppPalette.keyGreen,
+      ButtonColor.blue: AppPalette.keyBlue,
+      ButtonColor.purple: AppPalette.buttonPurple,
+      ButtonColor.white: AppPalette.white,
+    },
+    onButtonColors: {
+      ButtonColor.red: cs.onPrimary,
+      ButtonColor.orange: AppPalette.charcoal,
+      ButtonColor.yellow: AppPalette.charcoal,
+      ButtonColor.green: cs.onPrimary,
+      ButtonColor.blue: cs.onPrimary,
+      ButtonColor.purple: cs.onPrimary,
+      ButtonColor.white: AppPalette.charcoal,
+    },
   );
 
   final Color buttonFill;
@@ -83,6 +104,13 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
   final Color pressOverlay;
   final Color sendLight;
   final Color sendLightIdle;
+
+  /// Fill and glyph colour per [ButtonColor].
+  final Map<ButtonColor, Color> buttonColorFills;
+  final Map<ButtonColor, Color> onButtonColors;
+
+  Color buttonColorFill(ButtonColor c) => buttonColorFills[c]!;
+  Color onButtonColor(ButtonColor c) => onButtonColors[c]!;
 
   static RemoteColors of(BuildContext context) =>
       Theme.of(context).extension<RemoteColors>()!;
@@ -114,6 +142,8 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     Color? pressOverlay,
     Color? sendLight,
     Color? sendLightIdle,
+    Map<ButtonColor, Color>? buttonColorFills,
+    Map<ButtonColor, Color>? onButtonColors,
   }) => RemoteColors(
     buttonFill: buttonFill ?? this.buttonFill,
     onButton: onButton ?? this.onButton,
@@ -141,6 +171,8 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     pressOverlay: pressOverlay ?? this.pressOverlay,
     sendLight: sendLight ?? this.sendLight,
     sendLightIdle: sendLightIdle ?? this.sendLightIdle,
+    buttonColorFills: buttonColorFills ?? this.buttonColorFills,
+    onButtonColors: onButtonColors ?? this.onButtonColors,
   );
 
   @override
@@ -184,6 +216,14 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
       pressOverlay: Color.lerp(pressOverlay, other.pressOverlay, t)!,
       sendLight: Color.lerp(sendLight, other.sendLight, t)!,
       sendLightIdle: Color.lerp(sendLightIdle, other.sendLightIdle, t)!,
+      buttonColorFills: _lerpMap(buttonColorFills, other.buttonColorFills, t),
+      onButtonColors: _lerpMap(onButtonColors, other.onButtonColors, t),
     );
   }
 }
+
+Map<ButtonColor, Color> _lerpMap(
+  Map<ButtonColor, Color> a,
+  Map<ButtonColor, Color> b,
+  double t,
+) => {for (final c in ButtonColor.values) c: Color.lerp(a[c], b[c], t)!};

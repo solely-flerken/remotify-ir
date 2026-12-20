@@ -6,9 +6,13 @@ import 'package:remotify_ir/features/remotes/domain/label.dart';
 /// Renders the glyph for a [Label], coloured by the surrounding icon and text
 /// themes.
 class LabelGlyph extends StatelessWidget {
-  const LabelGlyph({super.key, required this.label});
+  const LabelGlyph({super.key, required this.label}) : text = null;
+
+  /// Renders [text] in the same caps style as the word labels (MENU, BACK).
+  const LabelGlyph.text(String this.text, {super.key}) : label = Label.none;
 
   final Label label;
+  final String? text;
 
   static String semanticLabel(Label label) => switch (label) {
     Label.none => 'Unlabelled',
@@ -57,6 +61,8 @@ class LabelGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = RemoteColors.of(context);
     final iconColor = IconTheme.of(context).color;
+    final text = this.text;
+    if (text != null) return _caps(context, text);
     switch (label) {
       case Label.none:
         return DecoratedBox(

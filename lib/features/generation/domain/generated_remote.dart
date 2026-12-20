@@ -1,3 +1,4 @@
+import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
 
@@ -31,7 +32,11 @@ class GeneratedComponent {
     required this.h,
     required this.shape,
     required List<Label> labels,
-  }) : labels = List.unmodifiable(labels);
+    List<String?> texts = const [],
+    List<ButtonColor?> colors = const [],
+  }) : labels = List.unmodifiable(labels),
+       texts = List.unmodifiable(texts),
+       colors = List.unmodifiable(colors);
 
   final ComponentType type;
   final int x;
@@ -42,6 +47,11 @@ class GeneratedComponent {
 
   /// In the type's slot order; length not yet checked against the spec.
   final List<Label> labels;
+
+  /// Printed button texts and fill colours (null = none), in slot order;
+  /// lengths not yet checked either.
+  final List<String?> texts;
+  final List<ButtonColor?> colors;
 
   @override
   String toString() =>

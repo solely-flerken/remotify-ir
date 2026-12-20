@@ -13,5 +13,7 @@ abstract final class AppPalette {
   static const Color keyBlue = Color(0xFF2F6FC0);
   static const Color underline = Color(0xFF8A8A8A);
   static const Color irLed = Color(0xFFFF3B30);
+  static const Color buttonOrange = Color(0xFFE8782A);
+  static const Color buttonPurple = Color(0xFF7A4FB5);
   static const Color redLight = Color(0xFFF2C4C0);
 }

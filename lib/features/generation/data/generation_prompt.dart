@@ -1,6 +1,11 @@
+import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
+import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
+
+/// Schema value of "no colour" in the `colors` array.
+const String noButtonColor = 'default';
 
 List<String> _names(List<Enum> values) => [for (final v in values) v.name];
 
@@ -17,7 +22,17 @@ Map<String, Object?> buildGenerationSchema() => {
       'items': {
         'type': 'object',
         'additionalProperties': false,
-        'required': ['type', 'x', 'y', 'w', 'h', 'shape', 'labels'],
+        'required': [
+          'type',
+          'x',
+          'y',
+          'w',
+          'h',
+          'shape',
+          'labels',
+          'texts',
+          'colors',
+        ],
         'properties': {
           'type': {'type': 'string', 'enum': _names(ComponentType.values)},
           'x': {
@@ -36,6 +51,25 @@ Map<String, Object?> buildGenerationSchema() => {
             'description': "One label per button, in the type's button order.",
             'items': {'type': 'string', 'enum': _names(Label.values)},
           },
+          'texts': {
+            'type': 'array',
+            'description':
+                'One per button, in order: the short text printed on the '
+                'button when its label is none (max $maxButtonTextLength '
+                'characters), otherwise "".',
+            'items': {'type': 'string'},
+          },
+          'colors': {
+            'type': 'array',
+            'description':
+                "One per button, in order: the button's fill colour if it is "
+                'clearly coloured on the remote, otherwise '
+                '"$noButtonColor".',
+            'items': {
+              'type': 'string',
+              'enum': [noButtonColor, ..._names(ButtonColor.values)],
+            },
+          },
         },
       },
     },
@@ -52,6 +86,7 @@ String buildGenerationPrompt({required int columns}) {
       .join(', ');
   final labels = _names(Label.values).join(', ');
   final shapes = _names(ButtonShape.values).join(', ');
+  final colors = _names(ButtonColor.values).join(', ');
   return '''
 You are looking at a photo of a TV-style IR remote control. Describe it as a layout for an on-screen copy of this remote.
 
@@ -63,6 +98,8 @@ $types
 Rules:
 - Anything that isn't one of the multi-button types ($multi) becomes a ${ComponentType.single.name}: one component per physical button.
 - Pick each button's label only from this list: $labels. Use ${Label.none.name} if nothing fits the button's function.
+- texts: only for buttons whose label is ${Label.none.name} and that show printed text or a clear abbreviation. Keep it as printed, up to $maxButtonTextLength characters (for example "DIM", "AUTO", "FLASH"). Use "" everywhere else.
+- colors: one of $noButtonColor, $colors. Set a colour only when the button body itself is clearly coloured (for example a red power key, or coloured mode keys on an LED remote). Never for the standard red/green/yellow/blue key row; that is the ${ComponentType.colorRow.name} type. Use $noButtonColor otherwise.
 - shape is the button shape, one of: $shapes.
 - Keep the physical arrangement: the top of the remote is row 0, and buttons side by side on the remote share a row.
 - Keep button sizes true to the remote, never stretched to fill the width: a ${ComponentType.single.name} or ${ComponentType.power.name} is 1x1, or 2x1 only when it is clearly about twice as wide as an ordinary button. If a row has fewer buttons than columns, leave empty cells around them (centre the row) instead of making the buttons bigger.
