@@ -24,3 +24,27 @@ const lightColorScheme = ColorScheme(
   onInverseSurface: AppPalette.white,
   surfaceTint: Colors.transparent,
 );
+
+final darkColorScheme = ColorScheme(
+  brightness: Brightness.dark,
+  primary: AppPalette.paper,
+  onPrimary: AppPalette.nearBlack,
+  secondary: AppPalette.silver,
+  onSecondary: AppPalette.nearBlack,
+  tertiary: AppPalette.redOnDark,
+  onTertiary: AppPalette.white,
+  tertiaryContainer: AppPalette.redDeep,
+  onTertiaryContainer: AppPalette.redLight,
+  error: AppPalette.redOnDark,
+  onError: AppPalette.white,
+  errorContainer: AppPalette.redDeep,
+  onErrorContainer: AppPalette.redLight,
+  surface: AppPalette.nearBlack,
+  onSurface: AppPalette.paper,
+  onSurfaceVariant: AppPalette.silver,
+  outline: AppPalette.slate,
+  outlineVariant: AppPalette.slate.withValues(alpha: 0.4),
+  inverseSurface: AppPalette.paper,
+  onInverseSurface: AppPalette.nearBlack,
+  surfaceTint: Colors.transparent,
+);

@@ -7,9 +7,16 @@ import 'package:remotify_ir/core/theme/remote_colors.dart';
 
 abstract final class AppTheme {
   static ThemeData light() => _build(lightColorScheme);
+  static ThemeData dark() => _build(darkColorScheme);
 
   static ThemeData _build(ColorScheme cs) {
     final textTheme = buildTextTheme(cs);
+    final underline = cs.brightness == Brightness.dark
+        ? cs.outline
+        : AppPalette.underline;
+    final underlineBorder = UnderlineInputBorder(
+      borderSide: BorderSide(color: underline),
+    );
     return ThemeData(
       useMaterial3: true,
       colorScheme: cs,
@@ -26,18 +33,12 @@ abstract final class AppTheme {
           TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
         },
       ),
-      inputDecorationTheme: const InputDecorationTheme(
+      inputDecorationTheme: InputDecorationTheme(
         isDense: true,
         contentPadding: EdgeInsets.zero,
-        border: UnderlineInputBorder(
-          borderSide: BorderSide(color: AppPalette.underline),
-        ),
-        enabledBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: AppPalette.underline),
-        ),
-        focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: AppPalette.underline),
-        ),
+        border: underlineBorder,
+        enabledBorder: underlineBorder,
+        focusedBorder: underlineBorder,
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(

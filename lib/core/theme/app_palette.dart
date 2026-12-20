@@ -16,4 +16,15 @@ abstract final class AppPalette {
   static const Color buttonOrange = Color(0xFFE8782A);
   static const Color buttonPurple = Color(0xFF7A4FB5);
   static const Color redLight = Color(0xFFF2C4C0);
+
+  // Dark theme.
+  static const Color nearBlack = Color(0xFF121212);
+  static const Color paper = Color(0xFFEDEDED);
+  static const Color silver = Color(0xFFA0A0A0);
+  static const Color slate = Color(0xFF6E6E6E);
+  static const Color darkRing = Color(0xFF242424);
+  static const Color darkButton = Color(0xFF2E2E2E);
+  static const Color darkOk = Color(0xFF3A3A3A);
+  static const Color redOnDark = Color(0xFFE04848);
+  static const Color redDeep = Color(0xFF4A1A1A);
 }

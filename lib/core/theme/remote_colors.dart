@@ -33,7 +33,11 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
     required this.onButtonColors,
   });
 
-  factory RemoteColors.from(ColorScheme cs) => RemoteColors(
+  factory RemoteColors.from(ColorScheme cs) => cs.brightness == Brightness.dark
+      ? RemoteColors.dark(cs)
+      : RemoteColors.light(cs);
+
+  factory RemoteColors.light(ColorScheme cs) => RemoteColors(
     buttonFill: cs.primary,
     onButton: cs.onPrimary,
     okFill: AppPalette.graphite,
@@ -75,6 +79,53 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
       ButtonColor.green: cs.onPrimary,
       ButtonColor.blue: cs.onPrimary,
       ButtonColor.purple: cs.onPrimary,
+      ButtonColor.white: AppPalette.charcoal,
+    },
+  );
+
+  /// A graphite remote on a near-black surface.
+  factory RemoteColors.dark(ColorScheme cs) => RemoteColors(
+    buttonFill: AppPalette.darkButton,
+    onButton: AppPalette.paper,
+    okFill: AppPalette.darkOk,
+    powerFill: cs.tertiary,
+    ringFill: AppPalette.darkRing,
+    ringLabel: cs.onSurfaceVariant,
+    keyRed: AppPalette.red,
+    keyGreen: AppPalette.keyGreen,
+    keyYellow: AppPalette.keyYellow,
+    keyBlue: AppPalette.keyBlue,
+    gridDot: cs.onSurface.withValues(alpha: 0.22),
+    dropOutline: cs.primary,
+    dropOutlineInvalid: cs.error,
+    currentFill: cs.tertiary,
+    onCurrent: cs.onTertiary,
+    captureHaloGap: cs.surface,
+    waitingFill: cs.surface,
+    onWaiting: cs.onSurface,
+    waitingOutline: cs.onSurface,
+    skippedOutlineOnRing: AppPalette.white,
+    conflictOutline: cs.error,
+    illustrationBackground: AppPalette.darkRing,
+    pressOverlay: AppPalette.white.withValues(alpha: 0.12),
+    sendLight: AppPalette.irLed,
+    sendLightIdle: cs.outlineVariant,
+    buttonColorFills: const {
+      ButtonColor.red: AppPalette.red,
+      ButtonColor.orange: AppPalette.buttonOrange,
+      ButtonColor.yellow: AppPalette.keyYellow,
+      ButtonColor.green: AppPalette.keyGreen,
+      ButtonColor.blue: AppPalette.keyBlue,
+      ButtonColor.purple: AppPalette.buttonPurple,
+      ButtonColor.white: AppPalette.white,
+    },
+    onButtonColors: const {
+      ButtonColor.red: AppPalette.white,
+      ButtonColor.orange: AppPalette.charcoal,
+      ButtonColor.yellow: AppPalette.charcoal,
+      ButtonColor.green: AppPalette.white,
+      ButtonColor.blue: AppPalette.white,
+      ButtonColor.purple: AppPalette.white,
       ButtonColor.white: AppPalette.charcoal,
     },
   );

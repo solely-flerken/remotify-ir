@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_theme.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
@@ -16,9 +17,21 @@ class RemotifyApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Remotify IR',
       theme: AppTheme.light(),
-      // A real dark theme follows; reuse the light one until it exists.
-      darkTheme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       themeMode: ref.watch(settingsProvider.select((s) => s.themeMode)),
+      builder: (context, child) {
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        final icons = dark ? Brightness.light : Brightness.dark;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            systemNavigationBarColor: Colors.transparent,
+            statusBarIconBrightness: icons,
+            systemNavigationBarIconBrightness: icons,
+          ),
+          child: child!,
+        );
+      },
       routerConfig: ref.watch(routerProvider),
     );
   }
