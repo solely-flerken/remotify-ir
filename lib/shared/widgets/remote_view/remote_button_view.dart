@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/remote_colors.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
@@ -36,14 +38,40 @@ class RemoteButtonView extends StatefulWidget {
 }
 
 class _RemoteButtonViewState extends State<RemoteButtonView> {
-  bool _pressed = false;
+  /// Shortest time the pressed look stays on screen. A quick tap can deliver
+  /// tap down and tap up together (the zoom viewer delays tap down until it
+  /// rules out a pan), which would otherwise never paint the pressed state.
+  static const _minPressedVisible = Duration(milliseconds: 150);
 
-  void _setPressed(bool v) {
-    if (_pressed != v) setState(() => _pressed = v);
+  bool _pressed = false;
+  final Stopwatch _pressedFor = Stopwatch();
+  Timer? _releaseTimer;
+
+  void _press() {
+    _releaseTimer?.cancel();
+    _pressedFor
+      ..reset()
+      ..start();
+    if (!_pressed) setState(() => _pressed = true);
+  }
+
+  void _release() {
+    final remaining = _minPressedVisible - _pressedFor.elapsed;
+    _releaseTimer?.cancel();
+    if (remaining > Duration.zero) {
+      _releaseTimer = Timer(remaining, _unpress);
+    } else {
+      _unpress();
+    }
+  }
+
+  void _unpress() {
+    if (mounted && _pressed) setState(() => _pressed = false);
   }
 
   @override
   void dispose() {
+    _releaseTimer?.cancel();
     if (_pressed) widget.onPressEnd?.call();
     super.dispose();
   }
@@ -159,15 +187,15 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: (_) {
-            _setPressed(true);
+            _press();
             widget.onPressStart?.call();
           },
           onTapUp: (_) {
-            _setPressed(false);
+            _release();
             widget.onPressEnd?.call();
           },
           onTapCancel: () {
-            _setPressed(false);
+            _release();
             widget.onPressEnd?.call();
           },
           onTap: widget.onTap,
