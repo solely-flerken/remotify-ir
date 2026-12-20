@@ -70,6 +70,15 @@ class _RemotesListScreenState extends ConsumerState<RemotesListScreen> {
                             ),
                             onPressed: () => context.pushNamed('debug'),
                           ),
+                        IconButton(
+                          icon: const Icon(Icons.settings_outlined),
+                          tooltip: 'Settings',
+                          constraints: const BoxConstraints.tightFor(
+                            width: 44,
+                            height: 44,
+                          ),
+                          onPressed: () => context.pushNamed('settings'),
+                        ),
                       ],
               ),
               Expanded(

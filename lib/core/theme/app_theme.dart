@@ -39,6 +39,23 @@ abstract final class AppTheme {
           borderSide: BorderSide(color: AppPalette.underline),
         ),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? cs.primary
+                : Colors.transparent,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? cs.onPrimary
+                : cs.onSurface,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: cs.outline)),
+          textStyle: WidgetStatePropertyAll(textTheme.labelMedium),
+          minimumSize: const WidgetStatePropertyAll(Size.fromHeight(48)),
+        ),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_theme.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
+import 'package:remotify_ir/features/settings/settings_providers.dart';
 import 'package:remotify_ir/router.dart';
 
 class RemotifyApp extends ConsumerWidget {
@@ -15,7 +16,9 @@ class RemotifyApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Remotify IR',
       theme: AppTheme.light(),
-      themeMode: ThemeMode.light,
+      // A real dark theme follows; reuse the light one until it exists.
+      darkTheme: AppTheme.light(),
+      themeMode: ref.watch(settingsProvider.select((s) => s.themeMode)),
       routerConfig: ref.watch(routerProvider),
     );
   }

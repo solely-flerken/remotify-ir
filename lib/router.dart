@@ -9,6 +9,7 @@ import 'package:remotify_ir/features/generation/presentation/generating_screen.d
 import 'package:remotify_ir/features/generation/presentation/new_remote_screen.dart';
 import 'package:remotify_ir/features/remotes/presentation/remotes_list_screen.dart';
 import 'package:remotify_ir/features/remotes/presentation/remote_screen.dart';
+import 'package:remotify_ir/features/settings/presentation/settings_screen.dart';
 
 final routerProvider = Provider<GoRouter>(
   (ref) => GoRouter(
@@ -20,6 +21,12 @@ final routerProvider = Provider<GoRouter>(
         pageBuilder: (context, state) =>
             MaterialPage(key: state.pageKey, child: const RemotesListScreen()),
         routes: [
+          GoRoute(
+            path: 'settings',
+            name: 'settings',
+            pageBuilder: (context, state) =>
+                MaterialPage(key: state.pageKey, child: const SettingsScreen()),
+          ),
           GoRoute(
             path: 'remote/:id',
             name: 'remote',
