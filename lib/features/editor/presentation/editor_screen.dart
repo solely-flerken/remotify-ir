@@ -1,9 +1,14 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/utils/grid_math.dart';
+import 'package:remotify_ir/core/utils/result.dart';
 import 'package:remotify_ir/features/editor/editor_providers.dart';
 import 'package:remotify_ir/features/editor/presentation/component_palette.dart';
+import 'package:remotify_ir/features/editor/presentation/refine_sheet.dart';
 import 'package:remotify_ir/features/hardware/domain/receiver.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
@@ -25,11 +30,19 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   bool _nameFilled = false;
   bool _deleting = false;
   bool _saving = false;
+
+  /// Waiting for Refine with AI.
+  bool _refining = false;
+
+  /// The last refine failed; the helper line says so for a while.
+  bool _refineFailed = false;
+  Timer? _failedTimer;
   CellBox? _preview;
   bool _previewValid = true;
 
   @override
   void dispose() {
+    _failedTimer?.cancel();
     _name.dispose();
     super.dispose();
   }
@@ -40,6 +53,84 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       _preview = box;
       _previewValid = valid;
     });
+  }
+
+  /// Shows or hides the refine failure on the helper line; it hides by
+  /// itself after a while.
+  void _setRefineFailed(bool failed) {
+    _failedTimer?.cancel();
+    if (failed) {
+      _failedTimer = Timer(
+        const Duration(seconds: 6),
+        () => _setRefineFailed(false),
+      );
+    }
+    if (failed != _refineFailed) setState(() => _refineFailed = failed);
+  }
+
+  /// Hides a shown failure once the user edits.
+  void _clearResult() => _setRefineFailed(false);
+
+  Future<void> _refine() async {
+    final controller = ref.read(
+      editorControllerProvider(widget.remoteId).notifier,
+    );
+    final note = await showRefineSheet(context);
+    if (note == null || !mounted) return;
+    _setRefineFailed(false);
+    setState(() {
+      _refining = true;
+      _preview = null;
+      _deleting = false;
+    });
+    final result = await controller.refine(note: note);
+    // The editor was closed or the refine cancelled meanwhile: drop it.
+    if (!mounted) return;
+    if (result case Err(message: refineCancelled)) return;
+    setState(() => _refining = false);
+    if (result case Err(:final message, :final reason)) {
+      if (kDebugMode) {
+        debugPrint(
+          'editor_screen: refine failed '
+          '(${reason?.name ?? 'unknown'}): $message',
+        );
+      }
+      _setRefineFailed(true);
+    }
+  }
+
+  /// Stops waiting for the refine; its result is ignored.
+  void _cancelRefine() {
+    ref.read(editorControllerProvider(widget.remoteId).notifier).cancelRefine();
+    setState(() => _refining = false);
+  }
+
+  /// The line under the palette: the hint, or the refine feedback.
+  Widget _helperLine(bool deleting, ThemeData theme) {
+    final cs = theme.colorScheme;
+    final child = _refineFailed
+        ? Text(
+            "Couldn't refine this remote",
+            key: const ValueKey('failed'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall!.copyWith(
+              height: 1.5,
+              color: cs.error,
+            ),
+          )
+        : HelperText(
+            deleting
+                ? 'Tap \u00d7 to delete a component'
+                : 'Drag to add or move \u00b7 pinch to zoom',
+            key: ValueKey(deleting),
+          );
+    return SizedBox(
+      height: 32,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        child: child,
+      ),
+    );
   }
 
   Future<void> _save() async {
@@ -74,7 +165,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     final cs = theme.colorScheme;
     final deleting = _deleting && (draft?.components.isNotEmpty ?? false);
 
-    final canSave = draft != null && draft.components.isNotEmpty && !_saving;
+    final refining = _refining;
+    final canSave =
+        draft != null && draft.components.isNotEmpty && !_saving && !refining;
+    final canRefine =
+        draft != null && ref.read(provider.notifier).canRefine && !_saving;
 
     if (draft != null && !_nameFilled) {
       _nameFilled = true;
@@ -108,9 +203,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     height: 44,
                     child: TextField(
                       controller: _name,
+                      enabled: !refining,
                       style: theme.textTheme.headlineSmall,
                       textCapitalization: TextCapitalization.words,
-                      onChanged: ref.read(provider.notifier).rename,
+                      onChanged: (name) {
+                        _clearResult();
+                        ref.read(provider.notifier).rename(name);
+                      },
                     ),
                   ),
                 ],
@@ -118,49 +217,73 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             ),
             const SizedBox(height: 20),
             Expanded(
-              child: RemoteView(
-                remote: draft,
-                mode: RemoteViewMode.edit,
-                maxScale: 0.72,
-                highlight: _preview,
-                highlightValid: _previewValid,
-                deleting: deleting,
-                onComponentLongPress: (_) => setState(() => _deleting = true),
-                onComponentDelete: (c) {
-                  if (draft.components.length == 1) {
-                    setState(() => _deleting = false);
-                  }
-                  ref.read(provider.notifier).removeComponent(c.id);
-                },
-                onDragOver: (t, px) {
-                  final p = ref.read(provider.notifier).placementAt(t, px);
-                  _setPreview(p?.box, p?.valid ?? false);
-                },
-                onMoveOver: (c, px) {
-                  final p = ref.read(provider.notifier).movePlacementAt(c, px);
-                  _setPreview(p?.box, p?.valid ?? false);
-                },
-                onMoveDrop: (c, px) {
-                  ref.read(provider.notifier).moveComponent(c, px);
-                  _setPreview(null, true);
-                },
-                onDragExit: () => _setPreview(null, true),
-                onDrop: (t, px) {
-                  ref.read(provider.notifier).addComponent(t, px);
-                  _setPreview(null, true);
-                },
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: _Dimmed(
+                      dimmed: refining,
+                      opacity: 0.35,
+                      child: RemoteView(
+                        remote: draft,
+                        mode: RemoteViewMode.edit,
+                        maxScale: 0.72,
+                        highlight: _preview,
+                        highlightValid: _previewValid,
+                        deleting: deleting,
+                        onComponentLongPress: (_) {
+                          _clearResult();
+                          setState(() => _deleting = true);
+                        },
+                        onComponentDelete: (c) {
+                          _clearResult();
+                          if (draft.components.length == 1) {
+                            setState(() => _deleting = false);
+                          }
+                          ref.read(provider.notifier).removeComponent(c.id);
+                        },
+                        onDragOver: (t, px) {
+                          final p = ref
+                              .read(provider.notifier)
+                              .placementAt(t, px);
+                          _setPreview(p?.box, p?.valid ?? false);
+                        },
+                        onMoveOver: (c, px) {
+                          final p = ref
+                              .read(provider.notifier)
+                              .movePlacementAt(c, px);
+                          _setPreview(p?.box, p?.valid ?? false);
+                        },
+                        onMoveDrop: (c, px) {
+                          _clearResult();
+                          ref.read(provider.notifier).moveComponent(c, px);
+                          _setPreview(null, true);
+                        },
+                        onDragExit: () => _setPreview(null, true),
+                        onDrop: (t, px) {
+                          _clearResult();
+                          ref.read(provider.notifier).addComponent(t, px);
+                          _setPreview(null, true);
+                        },
+                      ),
+                    ),
+                  ),
+                  if (refining) const Positioned.fill(child: _ScanSweep()),
+                ],
               ),
             ),
-            ComponentPalette(
-              onDragStarted: () => setState(() => _deleting = false),
+            _Dimmed(
+              dimmed: refining,
+              opacity: 0.4,
+              child: ComponentPalette(
+                onDragStarted: () {
+                  _clearResult();
+                  setState(() => _deleting = false);
+                },
+              ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-              child: HelperText(
-                deleting
-                    ? 'Tap × to delete a component'
-                    : 'Drag to add or move · pinch to zoom',
-              ),
+              padding: const EdgeInsets.fromLTRB(0, 6, 0, 26),
+              child: _helperLine(deleting, theme),
             ),
           ],
         ),
@@ -183,7 +306,33 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   tooltip: 'Back',
                   onPressed: context.pop,
                 ),
-                actions: deleting
+                actions: refining
+                    ? [
+                        const SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: cs.onSurface,
+                            textStyle: theme.textTheme.labelLarge,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                          ),
+                          onPressed: _cancelRefine,
+                          child: const Text('Cancel'),
+                        ),
+                      ]
+                    : deleting
                     ? [
                         TextButton(
                           style: TextButton.styleFrom(
@@ -199,6 +348,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                         ),
                       ]
                     : [
+                        if (canRefine)
+                          IconButton(
+                            icon: const Icon(Icons.auto_awesome),
+                            tooltip: 'Refine with AI',
+                            onPressed: _refine,
+                          ),
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 4),
                           child: PrimaryButton.compact(
@@ -212,6 +367,106 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Fades [child] to [opacity] and blocks its touches while [dimmed].
+class _Dimmed extends StatelessWidget {
+  const _Dimmed({
+    required this.dimmed,
+    required this.opacity,
+    required this.child,
+  });
+
+  final bool dimmed;
+  final double opacity;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AbsorbPointer(
+    absorbing: dimmed,
+    child: AnimatedOpacity(
+      opacity: dimmed ? opacity : 1,
+      duration: const Duration(milliseconds: 250),
+      child: child,
+    ),
+  );
+}
+
+/// A soft band that glides down the area and back up, to show work in
+/// progress. Doesn't take touches; hidden under reduced motion.
+class _ScanSweep extends StatefulWidget {
+  const _ScanSweep();
+
+  @override
+  State<_ScanSweep> createState() => _ScanSweepState();
+}
+
+class _ScanSweepState extends State<_ScanSweep>
+    with SingleTickerProviderStateMixin {
+  /// Band height as a share of the area.
+  static const _bandShare = 0.45;
+
+  // Glides down and back up with easing, so it never jumps or snaps.
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2200),
+  )..repeat(reverse: true);
+
+  late final Animation<double> _sweep = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeInOutSine,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return const SizedBox.shrink();
+    final primary = Theme.of(context).colorScheme.primary;
+    return IgnorePointer(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final h = constraints.maxHeight;
+          final band = h * _bandShare;
+          return ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.topCenter,
+              maxHeight: band,
+              minHeight: band,
+              child: AnimatedBuilder(
+                animation: _sweep,
+                builder: (context, child) => Transform.translate(
+                  // The band centre travels from the top edge to the bottom edge.
+                  offset: Offset(0, _sweep.value * h - band / 2),
+                  child: child,
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        primary.withValues(alpha: 0),
+                        primary.withValues(alpha: .04),
+                        primary.withValues(alpha: .10),
+                        primary.withValues(alpha: .04),
+                        primary.withValues(alpha: 0),
+                      ],
+                      stops: const [0, .3, .5, .7, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

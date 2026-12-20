@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:remotify_ir/core/utils/result.dart';
 import 'package:remotify_ir/features/generation/domain/generated_remote.dart';
@@ -5,9 +7,28 @@ import 'package:remotify_ir/features/generation/domain/generation_failure.dart';
 import 'package:remotify_ir/features/generation/data/generation_prompt.dart'
     show noButtonColor;
 import 'package:remotify_ir/features/remotes/domain/button_color.dart';
+import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
+
+/// Encodes [components] in the output schema's shape, for the refine prompt.
+String encodeLayoutForPrompt(List<Component> components) => jsonEncode({
+  'components': [
+    for (final c in components)
+      {
+        'type': c.type.name,
+        'x': c.x,
+        'y': c.y,
+        'w': c.w,
+        'h': c.h,
+        'shape': c.shape.name,
+        'labels': [for (final b in c.buttons) b.label.name],
+        'texts': [for (final b in c.buttons) b.text ?? ''],
+        'colors': [for (final b in c.buttons) b.color?.name ?? noButtonColor],
+      },
+  ],
+});
 
 void _log(String message) {
   if (kDebugMode) debugPrint('generated_remote_json: $message');

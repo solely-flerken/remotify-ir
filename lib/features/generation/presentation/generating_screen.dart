@@ -42,7 +42,7 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
     if (!mounted) return;
     final elapsed = Stopwatch()..start();
     final photo = ref.read(pendingPhotoProvider.notifier).take();
-    Result<Remote>? result;
+    Result<({Remote draft, Uint8List photo})>? result;
     try {
       result = photo == null
           ? const Err('no pending photo')
@@ -59,7 +59,7 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
     if (result == null || !mounted) return;
     switch (result) {
       case Ok(:final value):
-        ref.read(pendingDraftProvider).set(value);
+        ref.read(pendingDraftProvider).set(value.draft, photo: value.photo);
         context.pushReplacementNamed('newRemoteEditor');
       case Err():
         _fail(result);
@@ -67,8 +67,11 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
   }
 
   /// Photo -> unsaved draft. Returns null as soon as the screen is gone,
-  /// so a closed screen doesn't start the (paid) model call.
-  Future<Result<Remote>?> _generate(Uint8List photo) async {
+  /// so a closed screen doesn't start the (paid) model call. The draft comes
+  /// with the downscaled photo, for refining.
+  Future<Result<({Remote draft, Uint8List photo})>?> _generate(
+    Uint8List photo,
+  ) async {
     final jpeg = await downscaleForGeneration(photo);
     if (!mounted) return null;
     final Uint8List bytes;
@@ -92,7 +95,7 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
                   name: value.name.isEmpty ? null : value.name,
                   components: components,
                 );
-            return Ok(draft);
+            return Ok((draft: draft, photo: bytes));
           case Err(:final message, :final reason):
             return Err(message, reason: reason);
         }

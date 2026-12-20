@@ -78,6 +78,45 @@ Map<String, Object?> buildGenerationSchema() => {
 
 /// Instruction text sent after the image.
 String buildGenerationPrompt({required int columns}) {
+  return '''
+You are looking at a photo of a TV-style IR remote control. Describe it as a layout for an on-screen copy of this remote.
+
+${_layoutRules(columns)}
+- name: a short name from any brand or model text visible on the remote (for example "Samsung TV"), or else a generic one like "TV Remote".
+- If the photo doesn't show a remote control, return an empty components list.
+''';
+}
+
+/// Instruction text for refining an earlier layout against the photo.
+/// [currentLayoutJson] is the layout in the output schema's shape; a blank
+/// [note] means just re-check the layout.
+String buildRefinePrompt({
+  required int columns,
+  required String currentLayoutJson,
+  String? note,
+}) {
+  final trimmed = note?.trim() ?? '';
+  final task = trimmed.isEmpty
+      ? "Check every button's position, size, type, label, text and colour "
+            'against the photo. Fix what is wrong, add buttons you missed '
+            'and remove buttons that are not on the remote.'
+      : 'The user asks for this change; apply it while keeping the rest '
+            'correct: $trimmed';
+  return '''
+You are looking at a photo of a TV-style IR remote control. This is the current layout for it, in the output format (made from this photo earlier, possibly edited by the user since):
+$currentLayoutJson
+
+Compare the layout carefully with the photo and return the complete corrected layout: every component, not just the changes. Keep what is already right.
+
+$task
+
+${_layoutRules(columns)}
+- name: any short name; it is ignored.
+''';
+}
+
+/// The grid, component types and rules shared by generation and refinement.
+String _layoutRules(int columns) {
   final types = [for (final t in ComponentType.values) _describeType(t)]
       .join('\n');
   final multi = ComponentType.values
@@ -88,8 +127,6 @@ String buildGenerationPrompt({required int columns}) {
   final shapes = _names(ButtonShape.values).join(', ');
   final colors = _names(ButtonColor.values).join(', ');
   return '''
-You are looking at a photo of a TV-style IR remote control. Describe it as a layout for an on-screen copy of this remote.
-
 The layout is a grid $columns columns wide, with as many rows as needed. Cells are square, and an ordinary button takes one cell. Each component has a top-left cell (x = column, y = row, both starting at 0) and a size (w columns by h rows), in whole cells. x + w must not be more than $columns, and components must not overlap.
 
 Use only these component types. Each has a fixed list of buttons, and its "labels" must give exactly one label per button, in this order:
@@ -103,10 +140,7 @@ Rules:
 - shape is the button shape, one of: $shapes.
 - Keep the physical arrangement: the top of the remote is row 0, and buttons side by side on the remote share a row.
 - Keep button sizes true to the remote, never stretched to fill the width: a ${ComponentType.single.name} or ${ComponentType.power.name} is 1x1, or 2x1 only when it is clearly about twice as wide as an ordinary button. If a row has fewer buttons than columns, leave empty cells around them (centre the row) instead of making the buttons bigger.
-- Include every button you can see, and don't invent buttons that aren't there.
-- name: a short name from any brand or model text visible on the remote (for example "Samsung TV"), or else a generic one like "TV Remote".
-- If the photo doesn't show a remote control, return an empty components list.
-''';
+- Include every button you can see, and don't invent buttons that aren't there.''';
 }
 
 String _describeType(ComponentType type) {

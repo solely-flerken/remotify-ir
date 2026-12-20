@@ -11,6 +11,7 @@ import 'package:remotify_ir/features/generation/data/generation_prompt.dart';
 import 'package:remotify_ir/features/generation/domain/generated_remote.dart';
 import 'package:remotify_ir/features/generation/domain/generation_failure.dart';
 import 'package:remotify_ir/features/generation/domain/remote_generator.dart';
+import 'package:remotify_ir/features/remotes/domain/component.dart';
 
 /// [RemoteGenerator] backed by the Anthropic Messages API over raw HTTP
 /// (there is no official Dart SDK). Uses structured outputs for the JSON.
@@ -20,21 +21,41 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
   AnthropicRemoteGenerator({
     http.Client? client,
     this._apiKey = anthropicApiKey,
-    int columns = gridColumns,
-  }) : _client = client ?? http.Client(),
-       _prompt = buildGenerationPrompt(columns: columns);
+    this._columns = gridColumns,
+  }) : _client = client ?? http.Client();
 
   static final Uri _uri = Uri.parse(anthropicMessagesUrl);
   static final Map<String, Object?> _schema = buildGenerationSchema();
 
   final http.Client _client;
   final String _apiKey;
-  final String _prompt;
+  final int _columns;
 
   void dispose() => _client.close();
 
   @override
-  Future<Result<GeneratedRemote>> generate(Uint8List jpegBytes) async {
+  Future<Result<GeneratedRemote>> generate(Uint8List jpegBytes) =>
+      _request(jpegBytes, buildGenerationPrompt(columns: _columns));
+
+  @override
+  Future<Result<GeneratedRemote>> refine(
+    Uint8List jpegBytes,
+    List<Component> current, {
+    String? note,
+  }) => _request(
+    jpegBytes,
+    buildRefinePrompt(
+      columns: _columns,
+      currentLayoutJson: encodeLayoutForPrompt(current),
+      note: note,
+    ),
+  );
+
+  /// Sends the photo with [prompt] and reads the structured reply.
+  Future<Result<GeneratedRemote>> _request(
+    Uint8List jpegBytes,
+    String prompt,
+  ) async {
     if (_apiKey.isEmpty) {
       return _fail(
         GenerationFailure.missingApiKey,
@@ -52,7 +73,7 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
               'anthropic-version': anthropicApiVersion,
               'anthropic-beta': anthropicFallbackBeta,
             },
-            body: jsonEncode(_requestBody(jpegBytes)),
+            body: jsonEncode(_requestBody(jpegBytes, prompt)),
           )
           .timeout(anthropicTimeout);
     } on TimeoutException {
@@ -78,7 +99,7 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
   }
 
   // No temperature/top_p/top_k, no thinking field, no system, no prefill.
-  Map<String, Object?> _requestBody(Uint8List jpegBytes) => {
+  Map<String, Object?> _requestBody(Uint8List jpegBytes, String prompt) => {
     'model': anthropicModel,
     'max_tokens': anthropicMaxTokens,
     'fallbacks': 'default',
@@ -98,7 +119,7 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
               'data': base64Encode(jpegBytes),
             },
           },
-          {'type': 'text', 'text': _prompt},
+          {'type': 'text', 'text': prompt},
         ],
       },
     ],
