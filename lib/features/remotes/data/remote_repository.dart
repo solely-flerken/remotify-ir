@@ -1,14 +1,19 @@
 import 'dart:async';
 
+import 'package:remotify_ir/core/utils/uuid.dart';
 import 'package:remotify_ir/features/remotes/data/remote_store.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_naming.dart';
 
+/// How many imported remotes were added, replaced an older copy, or were
+/// skipped because the phone's copy is the same or newer.
+typedef ImportResult = ({int added, int updated, int unchanged});
+
 /// In-memory cache over [RemoteStore] with change streams.
 ///
-/// Higher-level operations (rename, updateLayout, savePattern) come as thin
-/// wrappers around [save] in later commits.
+/// Every change goes through [create], [save], [importAll] or [delete], which
+/// update the cache, notify watchers and write the remote's file.
 class RemoteRepository {
   RemoteRepository(this._store, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
@@ -84,6 +89,60 @@ class RemoteRepository {
     await _ensureLoaded();
     return _put(r.copyWith(updatedAt: _clock().toUtc()));
   }
+
+  /// Current remotes, oldest first.
+  Future<List<Remote>> all() async {
+    await _ensureLoaded();
+    return _sorted();
+  }
+
+  /// Saves imported [remotes], matching them to existing ones by id.
+  ///
+  /// A remote with a new id is added as it is. One whose id already exists
+  /// replaces it only when its [Remote.updatedAt] is later; otherwise the
+  /// existing remote is kept. Ids that are unsafe as file names get a fresh
+  /// id and are added.
+  Future<ImportResult> importAll(List<Remote> remotes) async {
+    await _ensureLoaded();
+    var added = 0;
+    var updated = 0;
+    var unchanged = 0;
+    final changed = <String, Remote>{};
+    for (final imported in remotes) {
+      final r = _safeId.hasMatch(imported.id)
+          ? imported
+          : Remote(
+              id: newId(),
+              name: imported.name,
+              components: imported.components,
+              createdAt: imported.createdAt,
+              updatedAt: imported.updatedAt,
+            );
+      final existing = _cache[r.id];
+      if (existing == null) {
+        added++;
+      } else if (r.updatedAt.isAfter(existing.updatedAt)) {
+        // A remote added earlier in this import counts once, as added.
+        if (!changed.containsKey(r.id)) updated++;
+      } else {
+        unchanged++;
+        continue;
+      }
+      _cache[r.id] = r;
+      changed[r.id] = r;
+    }
+    if (changed.isEmpty) {
+      return (added: added, updated: updated, unchanged: unchanged);
+    }
+    _emit();
+    for (final r in changed.values) {
+      await _store.write(r);
+    }
+    return (added: added, updated: updated, unchanged: unchanged);
+  }
+
+  /// Ids the store can use as a file name.
+  static final _safeId = RegExp(r'^[A-Za-z0-9-]{1,64}$');
 
   Future<void> delete(String id) async {
     await _ensureLoaded();
