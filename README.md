@@ -14,6 +14,14 @@ To test the app without any connected hardware run:
 flutter run --dart-define=FAKE_HARDWARE=true
 ```
 
+To import remote JSON files (export bundles or single remotes) into the app on a connected phone (PowerShell, needs `adb` and a debug build), run:
+
+```powershell
+./scripts/import-remotes.ps1 path\to\remote.json [more.json ...]
+```
+
+Remotes with the same id are replaced, and the app restarts to show them.
+
 ## Build
 
 ```sh
