@@ -10,7 +10,7 @@ typedef CellBox = ({int x, int y, int w, int h});
 abstract final class GridMath {
   static const double cellSize = 52;
   static const double cellGap = 6;
-  static const double cellPitch = 58;
+  static const double cellPitch = cellSize + cellGap;
 
   static double cellToPx(int c) => c * cellPitch;
 
@@ -18,8 +18,6 @@ abstract final class GridMath {
 
   static Rect cellRect(int x, int y, int w, int h) =>
       Rect.fromLTWH(cellToPx(x), cellToPx(y), spanToPx(w), spanToPx(h));
-
-  static int pxToCell(double px) => (px / cellPitch).floor();
 
   /// Bounding box of [boxes] (right and bottom exclusive); null when empty.
   static CellBounds? extent(Iterable<CellBox> boxes) {
@@ -44,7 +42,4 @@ abstract final class GridMath {
 
   static bool overlaps(CellBox a, CellBox b) =>
       a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-
-  static double scaleToFit(double width, int columns) =>
-      width / spanToPx(columns);
 }
