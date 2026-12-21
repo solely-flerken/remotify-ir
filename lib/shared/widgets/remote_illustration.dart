@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/core/theme/app_palette.dart';
 import 'package:remotify_ir/core/theme/remote_colors.dart';
 
 enum RemoteIllustrationVariant { cameraFrame, photo, scanning }
@@ -43,7 +44,7 @@ class RemoteIllustration extends StatelessWidget {
           size: isFrame ? const Size(200, 320) : const Size(156, 359),
           painter: _RemotePainter(
             variant: variant,
-            white: cs.onPrimary,
+            white: AppPalette.white,
             found: cs.error,
           ),
         ),
