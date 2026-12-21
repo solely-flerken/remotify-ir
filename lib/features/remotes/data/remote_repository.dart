@@ -15,10 +15,16 @@ typedef ImportResult = ({int added, int updated, int unchanged});
 /// Every change goes through [create], [save], [importAll] or [delete], which
 /// update the cache, notify watchers and write the remote's file.
 class RemoteRepository {
-  RemoteRepository(this._store, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  RemoteRepository(
+    this._store, {
+    required this._defaultNameBase,
+    required this._defaultNameBases,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final RemoteStore _store;
+  final String Function() _defaultNameBase;
+  final Iterable<String> _defaultNameBases;
   final DateTime Function() _clock;
   final _cache = <String, Remote>{};
   final _changes = StreamController<void>.broadcast();
@@ -74,7 +80,11 @@ class RemoteRepository {
     return Remote.create(
       name:
           name ??
-          RemoteNaming.nextDefaultName(_cache.values.map((r) => r.name)),
+          RemoteNaming.nextDefaultName(
+            _cache.values.map((r) => r.name),
+            base: _defaultNameBase(),
+            bases: _defaultNameBases,
+          ),
       components: components,
       now: _clock().toUtc(),
     );

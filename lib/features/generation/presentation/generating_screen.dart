@@ -10,6 +10,7 @@ import 'package:remotify_ir/features/generation/domain/post_process.dart';
 import 'package:remotify_ir/features/generation/generation_providers.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/remote_illustration.dart';
 import 'package:remotify_ir/shared/widgets/status_line.dart';
@@ -117,15 +118,16 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             AppHeader(
-              title: 'New remote',
+              title: l10n.commonNewRemote,
               leading: IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: 'Close',
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: context.pop,
               ),
             ),
@@ -143,14 +145,14 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
                     const SizedBox(height: 24),
                     if (_failed)
                       StatusLine(
-                        text: "Couldn't read this remote",
+                        text: l10n.generatingReadFailed,
                         color: theme.colorScheme.error,
                         textColor: theme.colorScheme.error,
                         announce: true,
                       )
                     else
                       StatusLine(
-                        text: 'Finding buttons\u2026',
+                        text: l10n.generatingFindingButtons,
                         color: theme.colorScheme.error,
                         pulse: true,
                       ),

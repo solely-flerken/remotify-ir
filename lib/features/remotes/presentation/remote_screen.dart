@@ -11,6 +11,7 @@ import 'package:remotify_ir/features/hardware/receiver_provider.dart';
 import 'package:remotify_ir/features/remotes/presentation/hold_to_send.dart';
 import 'package:remotify_ir/features/remotes/presentation/send_indicator.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/inline_alert.dart';
@@ -61,6 +62,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final async = ref.watch(remoteProvider(widget.remoteId));
     final remote = async.value;
     final showBanner =
@@ -83,7 +85,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
               title: remote?.name ?? '',
               leading: IconButton(
                 icon: const Icon(Icons.chevron_left),
-                tooltip: 'Back to remotes',
+                tooltip: l10n.remoteBack,
                 onPressed: context.pop,
               ),
               actions: remote == null
@@ -93,7 +95,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                       // Disabled without a Receiver: Capture can't start.
                       IconButton(
                         icon: const Icon(Icons.settings_remote_outlined),
-                        tooltip: 'Capture buttons',
+                        tooltip: l10n.remoteCaptureButtons,
                         onPressed: connected
                             ? () => context.pushNamed(
                                 'capture',
@@ -103,7 +105,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.edit_outlined),
-                        tooltip: 'Edit remote',
+                        tooltip: l10n.remoteEdit,
                         onPressed: () => context.pushNamed(
                           'editRemote',
                           pathParameters: {'id': widget.remoteId},
@@ -112,17 +114,15 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                     ],
             ),
             if (showBanner)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
-                child: InlineAlert(
-                  'This phone has no IR blaster, so sending is unavailable.',
-                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                child: InlineAlert(l10n.remoteNoBlaster),
               ),
             Expanded(
               child: async.isLoading && remote == null
                   ? const SizedBox.shrink()
                   : remote == null
-                  ? const Center(child: HelperText('Remote not found'))
+                  ? Center(child: HelperText(l10n.commonRemoteNotFound))
                   : Center(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -157,9 +157,9 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                     ),
             ),
             if (hasUnmapped && !unmapped)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 0, 24, 32),
-                child: HelperText('Outlined buttons are still unmapped'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                child: HelperText(l10n.remoteUnmappedHint),
               ),
             if (unmapped)
               Padding(
@@ -168,11 +168,11 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (!connected) ...[
-                      const InlineAlert('No IR receiver connected.'),
+                      InlineAlert(l10n.remoteNoReceiver),
                       const SizedBox(height: 8),
                     ],
                     PrimaryButton(
-                      label: 'Capture buttons',
+                      label: l10n.remoteCaptureButtons,
                       onPressed: connected
                           ? () => context.pushNamed(
                               'capture',
@@ -183,8 +183,8 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                     const SizedBox(height: 12),
                     HelperText(
                       connected
-                          ? 'Buttons do nothing until they have a signal'
-                          : 'Plug in the receiver to capture buttons',
+                          ? l10n.remoteNoSignalHint
+                          : l10n.remotePlugInReceiver,
                     ),
                   ],
                 ),

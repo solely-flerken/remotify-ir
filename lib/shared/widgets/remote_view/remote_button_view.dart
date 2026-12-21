@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/remote_colors.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/dashed_rrect_painter.dart';
 import 'package:remotify_ir/shared/widgets/label_glyph.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/component_layout.dart';
@@ -173,7 +174,7 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
     final button = Semantics(
       button: true,
       enabled: widget.onTap != null || widget.onPressStart != null,
-      label: text ?? LabelGlyph.semanticLabel(label),
+      label: text ?? LabelGlyph.localizedLabel(context.l10n, label),
       onTap:
           widget.onTap ??
           (widget.onPressStart != null

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/features/remotes/presentation/new_remote_tile.dart';
 import 'package:remotify_ir/features/remotes/presentation/remote_tile.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/delete_badge.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
@@ -30,6 +31,7 @@ class _RemotesListScreenState extends ConsumerState<RemotesListScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final cs = theme.colorScheme;
     final remotes = ref.watch(remotesProvider);
     final deleting = _deleting && (remotes.value?.isNotEmpty ?? false);
@@ -43,7 +45,7 @@ class _RemotesListScreenState extends ConsumerState<RemotesListScreen> {
           child: Column(
             children: [
               AppHeader(
-                title: 'Remotes',
+                title: l10n.homeTitle,
                 actions: deleting
                     ? [
                         TextButton(
@@ -56,7 +58,7 @@ class _RemotesListScreenState extends ConsumerState<RemotesListScreen> {
                             ),
                           ),
                           onPressed: () => setState(() => _deleting = false),
-                          child: const Text('Done'),
+                          child: Text(l10n.commonDone),
                         ),
                       ]
                     : [
@@ -72,7 +74,7 @@ class _RemotesListScreenState extends ConsumerState<RemotesListScreen> {
                           ),
                         IconButton(
                           icon: const Icon(Icons.settings_outlined),
-                          tooltip: 'Settings',
+                          tooltip: l10n.settingsTitle,
                           constraints: const BoxConstraints.tightFor(
                             width: 44,
                             height: 44,
@@ -135,7 +137,8 @@ class _RemotesListScreenState extends ConsumerState<RemotesListScreen> {
                                   top: -10,
                                   right: -10,
                                   child: DeleteBadge(
-                                    semanticLabel: 'Delete ${r.name}',
+                                    semanticLabel: context.l10n
+                                        .commonDeleteLabel(r.name),
                                     onPressed: () => _delete(r.id, list.length),
                                   ),
                                 ),
@@ -151,12 +154,12 @@ class _RemotesListScreenState extends ConsumerState<RemotesListScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          "Couldn't load remotes",
+                          l10n.homeLoadFailed,
                           style: theme.textTheme.bodySmall,
                         ),
                         TextButton(
                           onPressed: () => ref.invalidate(remotesProvider),
-                          child: const Text('Retry'),
+                          child: Text(l10n.commonRetry),
                         ),
                       ],
                     ),
@@ -164,9 +167,13 @@ class _RemotesListScreenState extends ConsumerState<RemotesListScreen> {
                 ),
               ),
               if (deleting)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 32, left: 24, right: 24),
-                  child: HelperText('Tap × to delete a remote'),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: 32,
+                    left: 24,
+                    right: 24,
+                  ),
+                  child: HelperText(l10n.homeDeleteHint),
                 ),
             ],
           ),

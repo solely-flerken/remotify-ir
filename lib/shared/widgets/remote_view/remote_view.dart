@@ -8,6 +8,7 @@ import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_template.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/dashed_rrect_painter.dart';
 import 'package:remotify_ir/shared/widgets/delete_badge.dart';
 import 'package:remotify_ir/shared/widgets/jiggle.dart';
@@ -453,6 +454,7 @@ class _EditCanvasState extends State<_EditCanvas>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final components = widget.remote.components;
     final colors = RemoteColors.of(context);
     final fieldPx = GridMath.spanToPx(gridLimit);
@@ -570,8 +572,12 @@ class _EditCanvasState extends State<_EditCanvas>
                                 top: 0,
                                 right: 0,
                                 child: DeleteBadge(
-                                  semanticLabel:
-                                      'Delete ${ComponentView.semanticName(components[i])}',
+                                  semanticLabel: l10n.commonDeleteLabel(
+                                    ComponentView.semanticName(
+                                      l10n,
+                                      components[i],
+                                    ),
+                                  ),
                                   onPressed: () => widget.onComponentDelete
                                       ?.call(components[i]),
                                 ),

@@ -3,11 +3,22 @@ import 'package:remotify_ir/features/remotes/data/remote_repository.dart';
 import 'package:remotify_ir/features/remotes/data/remote_store.dart';
 import 'package:remotify_ir/features/remotes/data/remote_transfer.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
+import 'package:remotify_ir/features/settings/settings_providers.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 
 final remoteStoreProvider = Provider<RemoteStore>((ref) => RemoteStore());
 
 final remoteRepositoryProvider = Provider<RemoteRepository>((ref) {
-  final repo = RemoteRepository(ref.watch(remoteStoreProvider));
+  final repo = RemoteRepository(
+    ref.watch(remoteStoreProvider),
+    defaultNameBase: () =>
+        appLocalizationsFor(ref.read(settingsProvider).locale)
+            .commonDefaultRemoteName,
+    defaultNameBases: {
+      for (final locale in AppLocalizations.supportedLocales)
+        lookupAppLocalizations(locale).commonDefaultRemoteName,
+    },
+  );
   ref.onDispose(repo.dispose);
   return repo;
 });

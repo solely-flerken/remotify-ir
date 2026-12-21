@@ -4,6 +4,7 @@ import 'package:remotify_ir/core/theme/remote_colors.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/label_glyph.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/component_layout.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_button_view.dart';
@@ -25,18 +26,20 @@ class ComponentView extends StatelessWidget {
   final ValueChanged<RemoteButton>? onButtonPressEnd;
 
   /// Spoken name of a component, e.g. for delete labels.
-  static String semanticName(Component c) => switch (c.type) {
-    ComponentType.single =>
-      '${LabelGlyph.semanticLabel(c.buttons.first.label)} button',
-    ComponentType.power => 'power button',
-    ComponentType.numberPad => 'number pad',
-    ComponentType.dPad => 'd-pad',
-    ComponentType.rocker => 'rocker',
-    ComponentType.mediaRow => 'media row',
-    ComponentType.transportRow => 'transport row',
-    ComponentType.navRow => 'nav row',
-    ComponentType.colorRow => 'colour row',
-  };
+  static String semanticName(AppLocalizations l10n, Component c) =>
+      switch (c.type) {
+        ComponentType.single => l10n.componentSingle(
+          LabelGlyph.localizedLabel(l10n, c.buttons.first.label),
+        ),
+        ComponentType.power => l10n.componentPower,
+        ComponentType.numberPad => l10n.componentNumberPad,
+        ComponentType.dPad => l10n.componentDPad,
+        ComponentType.rocker => l10n.componentRocker,
+        ComponentType.mediaRow => l10n.componentMediaRow,
+        ComponentType.transportRow => l10n.componentTransportRow,
+        ComponentType.navRow => l10n.componentNavRow,
+        ComponentType.colorRow => l10n.componentColorRow,
+      };
 
   @override
   Widget build(BuildContext context) {

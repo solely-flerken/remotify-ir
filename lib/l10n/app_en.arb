@@ -1,0 +1,250 @@
+{
+  "@@locale": "en",
+
+  "@_LANGUAGE": {},
+  "languageName": "English",
+  "@languageName": {
+    "description": "The name of this language, written in this language. Shown in the language picker."
+  },
+
+  "@_COMMON": {},
+  "commonDefaultRemoteName": "Remote",
+  "commonDone": "Done",
+  "commonDismiss": "Dismiss",
+  "commonDeleteLabel": "Delete {name}",
+  "@commonDeleteLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commonRetry": "Retry",
+  "commonNewRemote": "New remote",
+  "commonRemoteNotFound": "Remote not found",
+
+  "@_HOME": {},
+  "homeTitle": "Remotes",
+  "homeLoadFailed": "Couldn't load remotes",
+  "homeDeleteHint": "Tap × to delete a remote",
+  "homeButtonCount": "{count, plural, =1{1 button} other{{count} buttons}}",
+  "@homeButtonCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTileLabel": "{name}, {count}",
+  "@homeTileLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+
+  "@_REMOTE": {},
+  "remoteBack": "Back to remotes",
+  "remoteEdit": "Edit remote",
+  "remoteCaptureButtons": "Capture buttons",
+  "remoteNoBlaster": "This phone has no IR blaster, so sending is unavailable.",
+  "remoteUnmappedHint": "Outlined buttons are still unmapped",
+  "remoteNoReceiver": "No IR receiver connected.",
+  "remoteNoSignalHint": "Buttons do nothing until they have a signal",
+  "remotePlugInReceiver": "Plug in the receiver to capture buttons",
+
+  "@_NEW_REMOTE": {},
+  "newRemotePhotographTitle": "Photograph your remote",
+  "newRemotePhotographHint": "Lay it flat with the buttons facing up, in good light.",
+  "newRemoteTakePhoto": "Take photo",
+  "newRemoteChooseGallery": "Choose from gallery",
+  "newRemoteCameraFailed": "Couldn't open the camera.",
+  "newRemoteGalleryFailed": "Couldn't open the gallery.",
+
+  "@_GENERATING": {},
+  "generatingReadFailed": "Couldn't read this remote",
+  "generatingFindingButtons": "Finding buttons…",
+
+  "@_EDITOR": {},
+  "editorTitle": "Edit remote",
+  "editorBlankRemote": "Start with a blank remote",
+  "editorRefineTitle": "Refine with AI",
+  "editorRefineNoteHint": "What should change? (optional)",
+  "editorRefineHelper": "Leave empty to re-check against the photo.",
+  "editorRefineAction": "Refine",
+  "editorRefineFailed": "Couldn't refine this remote",
+  "editorHintDelete": "Tap × to delete a component",
+  "editorHintDrag": "Drag to add or move · pinch to zoom",
+  "editorNameLabel": "Name",
+  "editorPaletteButton": "Button",
+  "editorPaletteWide": "Wide",
+  "editorPaletteNumbers": "Numbers",
+  "editorPaletteDpad": "D-pad",
+  "editorPaletteVolume": "Volume",
+  "editorPaletteChannel": "Channel",
+  "editorPaletteMediaRow": "Playback",
+  "editorPaletteTransportRow": "Media",
+  "editorPaletteNav": "Nav",
+  "editorPaletteColours": "Colours",
+  "editorPaletteSettings": "Settings",
+
+  "@_CAPTURE": {},
+  "captureProgress": "Capture progress",
+  "captureTitle": "Capture",
+  "captureStopTooltip": "Stop capture",
+  "captureConflict": "That signal is already on Button {number}.",
+  "@captureConflict": {
+    "description": "Shown when the pressed signal is already assigned to another button.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "capturePressHighlighted": "Press the highlighted button",
+  "captureUndoClearTooltip": "Undo clear",
+  "captureClearSignalTooltip": "Clear signal",
+  "captureNext": "Next",
+  "captureSkip": "Skip",
+  "captureFinish": "Finish",
+
+  "@_SETTINGS": {},
+  "settingsTitle": "Settings",
+  "settingsAppearanceHeader": "APPEARANCE",
+  "settingsThemeLabel": "Theme",
+  "settingsThemeSystem": "System",
+  "settingsThemeSystemTooltip": "Follow the phone setting",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsLanguageLabel": "Language",
+  "settingsLanguageSystem": "System default",
+  "settingsDataHeader": "DATA",
+
+  "@_TRANSFER": {},
+  "transferExport": "Export remotes",
+  "transferImport": "Import remotes",
+  "transferHint": "Remotes already on this phone are only replaced by a newer copy.",
+  "transferExportDone": "Export done",
+  "transferExported": "{count, plural, =1{Exported 1 remote} other{Exported {count} remotes}}",
+  "@transferExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferExportNothing": "No remotes to export",
+  "transferExportFailed": "Export failed",
+  "transferExportFailedText": "Couldn't save the file. Try again or pick another place.",
+  "transferImportDone": "Import done",
+  "transferImportTitle": "Import",
+  "transferImportFailed": "Import failed",
+  "transferImportFailedText": "Couldn't read this file. Pick a JSON file exported from this app.",
+  "transferAllPresent": "{count, plural, =1{This remote is already on this phone} other{All {count} remotes are already on this phone}}",
+  "@transferAllPresent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferImportedPart": "{count, plural, =1{Imported 1 remote} other{Imported {count} remotes}}",
+  "@transferImportedPart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferUpdatedPart": "updated {count}",
+  "@transferUpdatedPart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferUpdatedFirstPart": "{count, plural, =1{Updated 1 remote} other{Updated {count} remotes}}",
+  "@transferUpdatedFirstPart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferUnchangedPart": "{count} already on this phone",
+  "@transferUnchangedPart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "@_COMPONENT_NAMES": {},
+  "componentSingle": "{label} button",
+  "@componentSingle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "componentPower": "power button",
+  "componentNumberPad": "number pad",
+  "componentDPad": "d-pad",
+  "componentRocker": "rocker",
+  "componentMediaRow": "playback row",
+  "componentTransportRow": "media row",
+  "componentNavRow": "nav row",
+  "componentColorRow": "colour row",
+
+  "@_BUTTON_LABELS": {},
+  "labelNone": "Unlabelled",
+  "labelPower": "Power",
+  "labelMute": "Mute",
+  "labelVolUp": "Volume up",
+  "labelVolDown": "Volume down",
+  "labelChUp": "Channel up",
+  "labelChDown": "Channel down",
+  "labelUp": "Up",
+  "labelDown": "Down",
+  "labelLeft": "Left",
+  "labelRight": "Right",
+  "labelOk": "OK",
+  "labelBack": "Back",
+  "labelHome": "Home",
+  "labelMenu": "Menu",
+  "labelExit": "Exit",
+  "labelSettings": "Settings",
+  "labelPlay": "Play",
+  "labelPause": "Pause",
+  "labelPlayPause": "Play/pause",
+  "labelStop": "Stop",
+  "labelRewind": "Rewind",
+  "labelFastForward": "Fast forward",
+  "labelPrevious": "Previous",
+  "labelNext": "Next",
+  "labelRecord": "Record",
+  "labelRed": "Red",
+  "labelGreen": "Green",
+  "labelYellow": "Yellow",
+  "labelBlue": "Blue",
+  "labelDigit": "Digit {digit}",
+  "@labelDigit": {
+    "placeholders": {
+      "digit": {
+        "type": "int"
+      }
+    }
+  },
+
+  "@_ILLUSTRATIONS": {},
+  "illustrationFrame": "A remote lying flat inside a camera frame",
+  "illustrationPhoto": "Photo of the remote",
+  "illustrationScanning": "Photo of the remote with the button groups found so far outlined"
+}

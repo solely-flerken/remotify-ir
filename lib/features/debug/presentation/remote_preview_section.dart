@@ -6,7 +6,6 @@ import 'package:remotify_ir/features/remotes/domain/label.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
-import 'package:remotify_ir/shared/widgets/label_glyph.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_view.dart';
 
 final _designSample = Remote.create(
@@ -56,7 +55,7 @@ class RemotePreviewSection extends ConsumerWidget {
     final first = (stored == null || stored.isEmpty) ? null : stored.first;
 
     void onTap(RemoteButton b) {
-      final name = LabelGlyph.semanticLabel(b.label);
+      final name = b.label.name;
       final detail = b.pattern == null
           ? 'unmapped'
           : '${b.pattern!.pulses.length} entries';

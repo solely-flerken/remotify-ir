@@ -17,6 +17,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
     state = state.copyWith(themeMode: mode);
     unawaited(ref.read(settingsStoreProvider).save(state));
   }
+
+  void setLocale(Locale? locale) {
+    state = state.copyWith(locale: () => locale);
+    unawaited(ref.read(settingsStoreProvider).save(state));
+  }
 }
 
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(

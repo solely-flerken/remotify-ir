@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_palette.dart';
 import 'package:remotify_ir/core/theme/remote_colors.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 
 enum RemoteIllustrationVariant { cameraFrame, photo, scanning }
 
@@ -15,12 +16,10 @@ class RemoteIllustration extends StatelessWidget {
 
   static const double height = 380;
 
-  String get _label => switch (variant) {
-    RemoteIllustrationVariant.cameraFrame =>
-      'A remote lying flat inside a camera frame',
-    RemoteIllustrationVariant.photo => 'Photo of the remote',
-    RemoteIllustrationVariant.scanning =>
-      'Photo of the remote with the button groups found so far outlined',
+  String _label(AppLocalizations l10n) => switch (variant) {
+    RemoteIllustrationVariant.cameraFrame => l10n.illustrationFrame,
+    RemoteIllustrationVariant.photo => l10n.illustrationPhoto,
+    RemoteIllustrationVariant.scanning => l10n.illustrationScanning,
   };
 
   @override
@@ -29,7 +28,7 @@ class RemoteIllustration extends StatelessWidget {
     final colors = RemoteColors.of(context);
     final isFrame = variant == RemoteIllustrationVariant.cameraFrame;
     return Semantics(
-      label: _label,
+      label: _label(context.l10n),
       image: true,
       excludeSemantics: true,
       child: Container(

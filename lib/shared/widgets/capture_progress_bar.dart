@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 
 /// Thin full-width progress bar; [value] is 0..1.
 class CaptureProgressBar extends StatelessWidget {
@@ -10,7 +11,7 @@ class CaptureProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Semantics(
-      label: 'Capture progress',
+      label: context.l10n.captureProgress,
       value: '${(value * 100).round()} %',
       child: SizedBox(
         height: 4,

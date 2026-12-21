@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/dashed_tile.dart';
 
 class NewRemoteTile extends StatelessWidget {
@@ -27,7 +28,10 @@ class NewRemoteTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            Text('New remote', style: theme.textTheme.titleSmall),
+            Text(
+              context.l10n.commonNewRemote,
+              style: theme.textTheme.titleSmall,
+            ),
           ],
         ),
       ),

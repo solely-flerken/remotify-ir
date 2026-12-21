@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/presentation/remote_outline.dart';
-
-String buttonCountLabel(int n) => n == 1 ? '1 button' : '$n buttons';
+import 'package:remotify_ir/l10n/l10n.dart';
 
 class RemoteTile extends StatelessWidget {
   const RemoteTile({
@@ -20,10 +19,10 @@ class RemoteTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final count = buttonCountLabel(remote.buttonCount);
+    final count = context.l10n.homeButtonCount(remote.buttonCount);
     return Semantics(
       button: onTap != null,
-      label: '${remote.name}, $count',
+      label: context.l10n.homeTileLabel(remote.name, count),
       excludeSemantics: true,
       child: Material(
         color: cs.inverseSurface,

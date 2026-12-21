@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 
 enum StatusTone { done, info, error }
 
@@ -188,7 +189,7 @@ class _NoticeBox extends StatelessWidget {
             offset: const Offset(0, -10),
             child: IconButton(
               onPressed: onDismiss,
-              tooltip: 'Dismiss',
+              tooltip: context.l10n.commonDismiss,
               icon: const Icon(Icons.close, size: 18),
               color: cs.onSurfaceVariant,
               style: IconButton.styleFrom(

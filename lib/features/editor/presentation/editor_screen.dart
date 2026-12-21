@@ -11,6 +11,7 @@ import 'package:remotify_ir/features/editor/presentation/component_palette.dart'
 import 'package:remotify_ir/features/editor/presentation/refine_sheet.dart';
 import 'package:remotify_ir/features/hardware/domain/receiver.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
@@ -107,10 +108,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   /// The line under the palette: the hint, or the refine feedback.
   Widget _helperLine(bool deleting, ThemeData theme) {
+    final l10n = context.l10n;
     final cs = theme.colorScheme;
     final child = _refineFailed
         ? Text(
-            "Couldn't refine this remote",
+            l10n.editorRefineFailed,
             key: const ValueKey('failed'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall!.copyWith(
@@ -119,9 +121,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             ),
           )
         : HelperText(
-            deleting
-                ? 'Tap \u00d7 to delete a component'
-                : 'Drag to add or move \u00b7 pinch to zoom',
+            deleting ? l10n.editorHintDelete : l10n.editorHintDrag,
             key: ValueKey(deleting),
           );
     return SizedBox(
@@ -158,6 +158,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final provider = editorControllerProvider(widget.remoteId);
     final async = ref.watch(provider);
     final draft = async.value;
@@ -181,7 +182,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       body = Expanded(
         child: async.isLoading
             ? const SizedBox.shrink()
-            : const Center(child: HelperText('Remote not found')),
+            : Center(child: HelperText(l10n.commonRemoteNotFound)),
       );
     } else {
       body = Expanded(
@@ -193,7 +194,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Name',
+                    l10n.editorNameLabel,
                     style: theme.textTheme.labelSmall!.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
@@ -300,10 +301,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           child: Column(
             children: [
               AppHeader(
-                title: 'Edit remote',
+                title: l10n.editorTitle,
                 leading: IconButton(
                   icon: const Icon(Icons.chevron_left),
-                  tooltip: 'Back',
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   onPressed: context.pop,
                 ),
                 actions: refining
@@ -329,7 +330,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             ),
                           ),
                           onPressed: _cancelRefine,
-                          child: const Text('Cancel'),
+                          child: Text(
+                            MaterialLocalizations.of(context).cancelButtonLabel,
+                          ),
                         ),
                       ]
                     : deleting
@@ -344,20 +347,21 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             ),
                           ),
                           onPressed: () => setState(() => _deleting = false),
-                          child: const Text('Done'),
+                          child: Text(l10n.commonDone),
                         ),
                       ]
                     : [
                         if (canRefine)
                           IconButton(
                             icon: const Icon(Icons.auto_awesome),
-                            tooltip: 'Refine with AI',
+                            tooltip: l10n.editorRefineTitle,
                             onPressed: _refine,
                           ),
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 4),
                           child: PrimaryButton.compact(
-                            label: 'Save',
+                            label: MaterialLocalizations.of(context)
+                                .saveButtonLabel,
                             onPressed: canSave ? _save : null,
                           ),
                         ),

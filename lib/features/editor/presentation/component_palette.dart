@@ -5,6 +5,7 @@ import 'package:remotify_ir/core/theme/remote_colors.dart';
 import 'package:remotify_ir/features/remotes/domain/component_template.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/label_glyph.dart';
 
 typedef PaletteEntry = ({String name, ComponentTemplate template});
@@ -17,20 +18,28 @@ PaletteEntry _entry(
   int? h,
 }) => (name: name, template: (type: type, labels: labels, w: w, h: h));
 
-final _paletteEntries = [
-  _entry('Button', ComponentType.single),
-  _entry('Wide', ComponentType.single, w: 2, h: 1),
-  _entry('Power', ComponentType.power),
-  _entry('Numbers', ComponentType.numberPad),
-  _entry('D-pad', ComponentType.dPad),
-  _entry('Volume', ComponentType.rocker),
-  _entry('Channel', ComponentType.rocker, labels: [Label.chUp, Label.chDown]),
-  _entry('Media', ComponentType.mediaRow),
-  _entry('Playback', ComponentType.transportRow),
-  _entry('Nav', ComponentType.navRow),
-  _entry('Colours', ComponentType.colorRow),
-  _entry('Mute', ComponentType.single, labels: [Label.mute]),
-  _entry('Settings', ComponentType.single, labels: [Label.settings]),
+List<PaletteEntry> _paletteEntries(AppLocalizations l) => [
+  _entry(l.editorPaletteButton, ComponentType.single),
+  _entry(l.editorPaletteWide, ComponentType.single, w: 2, h: 1),
+  _entry(l.labelPower, ComponentType.power),
+  _entry(l.editorPaletteNumbers, ComponentType.numberPad),
+  _entry(l.editorPaletteDpad, ComponentType.dPad),
+  _entry(l.editorPaletteVolume, ComponentType.rocker),
+  _entry(
+    l.editorPaletteChannel,
+    ComponentType.rocker,
+    labels: [Label.chUp, Label.chDown],
+  ),
+  _entry(l.editorPaletteMediaRow, ComponentType.mediaRow),
+  _entry(l.editorPaletteTransportRow, ComponentType.transportRow),
+  _entry(l.editorPaletteNav, ComponentType.navRow),
+  _entry(l.editorPaletteColours, ComponentType.colorRow),
+  _entry(l.labelMute, ComponentType.single, labels: [Label.mute]),
+  _entry(
+    l.editorPaletteSettings,
+    ComponentType.single,
+    labels: [Label.settings],
+  ),
 ];
 
 /// Horizontal strip of component types that can be added to the grid.
@@ -41,15 +50,16 @@ class ComponentPalette extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final entries = _paletteEntries(context.l10n);
     return SizedBox(
       height: 80,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        itemCount: _paletteEntries.length,
+        itemCount: entries.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
-          final e = _paletteEntries[i];
+          final e = entries[i];
           return Draggable<ComponentTemplate>(
             data: e.template,
             affinity: Axis.vertical,

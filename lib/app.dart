@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_theme.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
 import 'package:remotify_ir/features/settings/settings_providers.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/router.dart';
 
 class RemotifyApp extends ConsumerWidget {
@@ -16,6 +17,9 @@ class RemotifyApp extends ConsumerWidget {
     ref.watch(receiverProvider);
     return MaterialApp.router(
       title: 'Remotify IR',
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: ref.watch(settingsProvider.select((s) => s.locale)),
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ref.watch(settingsProvider.select((s) => s.themeMode)),

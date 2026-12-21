@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/features/editor/presentation/blank_remote_link.dart';
 import 'package:remotify_ir/features/generation/data/image_downscaler.dart';
 import 'package:remotify_ir/features/generation/generation_providers.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/inline_alert.dart';
 import 'package:remotify_ir/shared/widgets/outline_button.dart';
@@ -54,8 +55,8 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
       if (mounted) {
         setState(
           () => _error = source == ImageSource.camera
-              ? "Couldn't open the camera."
-              : "Couldn't open the gallery.",
+              ? context.l10n.newRemoteCameraFailed
+              : context.l10n.newRemoteGalleryFailed,
         );
       }
     } finally {
@@ -74,15 +75,16 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             AppHeader(
-              title: 'New remote',
+              title: l10n.commonNewRemote,
               leading: IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: 'Close',
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: context.pop,
               ),
             ),
@@ -104,14 +106,14 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
                             ),
                             const SizedBox(height: 24),
                             Text(
-                              "Photograph your remote",
+                              l10n.newRemotePhotographTitle,
                               style: theme.textTheme.titleMedium!.copyWith(
                                 fontSize: 16,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              "Lay it flat with the buttons facing up, in good light.",
+                              l10n.newRemotePhotographHint,
                               style: theme.textTheme.bodySmall!.copyWith(
                                 fontSize: 14,
                                 height: 1.5,
@@ -123,7 +125,7 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
                               const SizedBox(height: 8),
                             ],
                             PrimaryButton(
-                              label: 'Take photo',
+                              label: l10n.newRemoteTakePhoto,
                               icon: Icons.photo_camera_outlined,
                               onPressed: _picking
                                   ? null
@@ -131,7 +133,7 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
                             ),
                             const SizedBox(height: 10),
                             OutlineButton(
-                              label: 'Choose from gallery',
+                              label: l10n.newRemoteChooseGallery,
                               icon: Icons.photo_library_outlined,
                               onPressed: _picking
                                   ? null

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
 import 'package:remotify_ir/core/theme/remote_colors.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 
 /// Renders the glyph for a [Label], coloured by the surrounding icon and text
 /// themes.
@@ -14,48 +15,49 @@ class LabelGlyph extends StatelessWidget {
   final Label label;
   final String? text;
 
-  static String semanticLabel(Label label) => switch (label) {
-    Label.none => 'Unlabelled',
-    Label.power => 'Power',
-    Label.mute => 'Mute',
-    Label.volUp => 'Volume up',
-    Label.volDown => 'Volume down',
-    Label.chUp => 'Channel up',
-    Label.chDown => 'Channel down',
-    Label.up => 'Up',
-    Label.down => 'Down',
-    Label.left => 'Left',
-    Label.right => 'Right',
-    Label.ok => 'OK',
-    Label.back => 'Back',
-    Label.home => 'Home',
-    Label.menu => 'Menu',
-    Label.exit => 'Exit',
-    Label.settings => 'Settings',
-    Label.play => 'Play',
-    Label.pause => 'Pause',
-    Label.playPause => 'Play/pause',
-    Label.stop => 'Stop',
-    Label.rewind => 'Rewind',
-    Label.fastForward => 'Fast forward',
-    Label.previous => 'Previous',
-    Label.next => 'Next',
-    Label.record => 'Record',
-    Label.d0 => 'Digit 0',
-    Label.d1 => 'Digit 1',
-    Label.d2 => 'Digit 2',
-    Label.d3 => 'Digit 3',
-    Label.d4 => 'Digit 4',
-    Label.d5 => 'Digit 5',
-    Label.d6 => 'Digit 6',
-    Label.d7 => 'Digit 7',
-    Label.d8 => 'Digit 8',
-    Label.d9 => 'Digit 9',
-    Label.red => 'Red',
-    Label.green => 'Green',
-    Label.yellow => 'Yellow',
-    Label.blue => 'Blue',
-  };
+  static String localizedLabel(AppLocalizations l10n, Label label) =>
+      switch (label) {
+        Label.none => l10n.labelNone,
+        Label.power => l10n.labelPower,
+        Label.mute => l10n.labelMute,
+        Label.volUp => l10n.labelVolUp,
+        Label.volDown => l10n.labelVolDown,
+        Label.chUp => l10n.labelChUp,
+        Label.chDown => l10n.labelChDown,
+        Label.up => l10n.labelUp,
+        Label.down => l10n.labelDown,
+        Label.left => l10n.labelLeft,
+        Label.right => l10n.labelRight,
+        Label.ok => l10n.labelOk,
+        Label.back => l10n.labelBack,
+        Label.home => l10n.labelHome,
+        Label.menu => l10n.labelMenu,
+        Label.exit => l10n.labelExit,
+        Label.settings => l10n.labelSettings,
+        Label.play => l10n.labelPlay,
+        Label.pause => l10n.labelPause,
+        Label.playPause => l10n.labelPlayPause,
+        Label.stop => l10n.labelStop,
+        Label.rewind => l10n.labelRewind,
+        Label.fastForward => l10n.labelFastForward,
+        Label.previous => l10n.labelPrevious,
+        Label.next => l10n.labelNext,
+        Label.record => l10n.labelRecord,
+        Label.d0 ||
+        Label.d1 ||
+        Label.d2 ||
+        Label.d3 ||
+        Label.d4 ||
+        Label.d5 ||
+        Label.d6 ||
+        Label.d7 ||
+        Label.d8 ||
+        Label.d9 => l10n.labelDigit(label.index - Label.d0.index),
+        Label.red => l10n.labelRed,
+        Label.green => l10n.labelGreen,
+        Label.yellow => l10n.labelYellow,
+        Label.blue => l10n.labelBlue,
+      };
 
   @override
   Widget build(BuildContext context) {

@@ -6,7 +6,6 @@ import 'package:remotify_ir/features/capture/domain/capture_session.dart';
 import 'package:remotify_ir/features/hardware/data/nec_frame.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
-import 'package:remotify_ir/shared/widgets/label_glyph.dart';
 
 /// Debug-only controls to drive Capture without a Receiver.
 ///
@@ -62,7 +61,7 @@ class FakeCaptureBar extends ConsumerWidget {
                     ),
                     child: Text(
                       'Button ${s.numberOf(b.id)} · '
-                      '${LabelGlyph.semanticLabel(b.label)}',
+                      '${b.label.name}',
                     ),
                   ),
               ],

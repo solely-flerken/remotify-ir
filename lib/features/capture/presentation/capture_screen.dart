@@ -6,6 +6,7 @@ import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
 import 'package:remotify_ir/features/capture/capture_providers.dart';
 import 'package:remotify_ir/features/capture/domain/capture_session.dart';
 import 'package:remotify_ir/features/debug/presentation/fake_capture_bar.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/capture_progress_bar.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
@@ -29,6 +30,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final id = widget.remoteId;
     final provider = captureControllerProvider(id);
     ref.listen(provider, (_, next) {
@@ -50,11 +52,11 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         child: Column(
           children: [
             AppHeader(
-              title: 'Capture',
+              title: l10n.captureTitle,
               showSeparator: false,
               leading: IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: 'Stop capture',
+                tooltip: l10n.captureStopTooltip,
                 onPressed: notifier.finish,
               ),
               actions: session == null
@@ -80,7 +82,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
               Expanded(
                 child: async.isLoading
                     ? const SizedBox.shrink()
-                    : const Center(child: HelperText('Remote not found')),
+                    : Center(child: HelperText(l10n.commonRemoteNotFound)),
               )
             else
               Expanded(
@@ -120,13 +122,11 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (conflict != null) ...[
-                    InlineAlert(
-                      'That signal is already on Button ${conflict.number}.',
-                    ),
+                    InlineAlert(l10n.captureConflict(conflict.number)),
                     const SizedBox(height: 8),
                   ],
                   Text(
-                    'Press the highlighted button',
+                    l10n.capturePressHighlighted,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 20),
@@ -137,7 +137,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                       if (session?.lastCleared != null) ...[
                         _SquareIconButton(
                           icon: Icons.undo,
-                          tooltip: 'Undo clear',
+                          tooltip: l10n.captureUndoClearTooltip,
                           color: cs.onSurface,
                           onPressed: notifier.undoClear,
                         ),
@@ -145,7 +145,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                       ] else if (session?.canClear ?? false) ...[
                         _SquareIconButton(
                           icon: Icons.delete_outline,
-                          tooltip: 'Clear signal',
+                          tooltip: l10n.captureClearSignalTooltip,
                           color: cs.error,
                           onPressed: notifier.clear,
                         ),
@@ -154,7 +154,9 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                       Expanded(
                         child: OutlineButton(
                           // After a clear the button is dealt with: move on.
-                          label: session?.lastCleared != null ? 'Next' : 'Skip',
+                          label: session?.lastCleared != null
+                              ? l10n.captureNext
+                              : l10n.captureSkip,
                           height: 48,
                           onPressed: notifier.skip,
                         ),
@@ -162,7 +164,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: PrimaryButton(
-                          label: 'Finish',
+                          label: l10n.captureFinish,
                           height: 48,
                           onPressed: notifier.finish,
                         ),

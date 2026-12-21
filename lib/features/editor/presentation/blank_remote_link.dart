@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 
 class BlankRemoteLink extends StatelessWidget {
   const BlankRemoteLink({super.key});
@@ -17,7 +18,7 @@ class BlankRemoteLink extends StatelessWidget {
         ),
       ),
       onPressed: () => context.pushReplacementNamed('newRemoteEditor'),
-      child: const Text('Start with a blank remote'),
+      child: Text(context.l10n.editorBlankRemote),
     );
   }
 }

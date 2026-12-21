@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
 import 'package:remotify_ir/features/remotes/presentation/remote_transfer_section.dart';
+import 'package:remotify_ir/features/settings/presentation/language_picker.dart';
 import 'package:remotify_ir/features/settings/settings_providers.dart';
+import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/status_notice.dart';
 
@@ -26,16 +28,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             AppHeader(
-              title: 'Settings',
+              title: l10n.settingsTitle,
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back),
-                tooltip: 'Back',
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: context.pop,
               ),
             ),
@@ -47,7 +50,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Text(
-                      'APPEARANCE',
+                      l10n.settingsAppearanceHeader,
                       style: MonoTextTheme.of(context).caps
                           .copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
@@ -58,26 +61,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Theme', style: theme.textTheme.titleMedium),
+                        Text(
+                          l10n.settingsThemeLabel,
+                          style: theme.textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 12),
                         SegmentedButton<ThemeMode>(
                           expandedInsets: EdgeInsets.zero,
-                          segments: const [
+                          segments: [
                             ButtonSegment(
                               value: ThemeMode.system,
-                              icon: Icon(Icons.brightness_auto_outlined),
-                              label: Text('System'),
-                              tooltip: 'Follow the phone setting',
+                              icon: const Icon(Icons.brightness_auto_outlined),
+                              label: Text(l10n.settingsThemeSystem),
+                              tooltip: l10n.settingsThemeSystemTooltip,
                             ),
                             ButtonSegment(
                               value: ThemeMode.light,
-                              icon: Icon(Icons.light_mode_outlined),
-                              label: Text('Light'),
+                              icon: const Icon(Icons.light_mode_outlined),
+                              label: Text(l10n.settingsThemeLight),
                             ),
                             ButtonSegment(
                               value: ThemeMode.dark,
-                              icon: Icon(Icons.dark_mode_outlined),
-                              label: Text('Dark'),
+                              icon: const Icon(Icons.dark_mode_outlined),
+                              label: Text(l10n.settingsThemeDark),
                             ),
                           ],
                           selected: {themeMode},
@@ -85,6 +91,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               .read(settingsProvider.notifier)
                               .setThemeMode(s.single),
                         ),
+                        const SizedBox(height: 24),
+                        Text(
+                          l10n.settingsLanguageLabel,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 12),
+                        const LanguagePicker(),
                       ],
                     ),
                   ),
@@ -92,7 +105,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Text(
-                      'DATA',
+                      l10n.settingsDataHeader,
                       style: MonoTextTheme.of(context).caps
                           .copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
