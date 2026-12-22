@@ -196,6 +196,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buttonSheetGroupNavigation => 'NAVIGATION';
 
   @override
+  String get buttonSheetGroupTv => 'TV';
+
+  @override
+  String get buttonSheetGroupPicture => 'PICTURE';
+
+  @override
   String get buttonSheetGroupPlayback => 'PLAYBACK';
 
   @override
@@ -492,6 +498,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelBlue => 'Blue';
+
+  @override
+  String get labelInput => 'Input';
+
+  @override
+  String get labelInfo => 'Info';
+
+  @override
+  String get labelGuide => 'Guide';
+
+  @override
+  String get labelChannelList => 'Channel list';
+
+  @override
+  String get labelRecall => 'Last channel';
+
+  @override
+  String get labelTeletext => 'Teletext';
+
+  @override
+  String get labelSubtitles => 'Subtitles';
+
+  @override
+  String get labelSleep => 'Sleep timer';
+
+  @override
+  String get labelFavourite => 'Favourites';
+
+  @override
+  String get labelAspect => 'Aspect ratio';
+
+  @override
+  String get labelPictureMode => 'Picture mode';
+
+  @override
+  String get labelPip => 'Picture in picture';
+
+  @override
+  String get labelTv => 'TV';
+
+  @override
+  String get labelApps => 'Apps';
+
+  @override
+  String get labelOptions => 'Options';
+
+  @override
+  String get labelSearch => 'Search';
+
+  @override
+  String get labelPageUp => 'Page up';
+
+  @override
+  String get labelPageDown => 'Page down';
+
+  @override
+  String get labelRepeat => 'Repeat';
+
+  @override
+  String get labelLive => 'Live';
+
+  @override
+  String get labelBluetooth => 'Bluetooth';
+
+  @override
+  String get labelBrighter => 'Brighter';
+
+  @override
+  String get labelDimmer => 'Dimmer';
+
+  @override
+  String get labelTimer => 'Timer';
 
   @override
   String labelDigit(int digit) {

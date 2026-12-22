@@ -437,6 +437,18 @@ abstract class AppLocalizations {
   /// **'NAVIGATION'**
   String get buttonSheetGroupNavigation;
 
+  /// No description provided for @buttonSheetGroupTv.
+  ///
+  /// In en, this message translates to:
+  /// **'TV'**
+  String get buttonSheetGroupTv;
+
+  /// No description provided for @buttonSheetGroupPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'PICTURE'**
+  String get buttonSheetGroupPicture;
+
   /// No description provided for @buttonSheetGroupPlayback.
   ///
   /// In en, this message translates to:
@@ -946,6 +958,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Blue'**
   String get labelBlue;
+
+  /// No description provided for @labelInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get labelInput;
+
+  /// No description provided for @labelInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get labelInfo;
+
+  /// No description provided for @labelGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide'**
+  String get labelGuide;
+
+  /// No description provided for @labelChannelList.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel list'**
+  String get labelChannelList;
+
+  /// No description provided for @labelRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'Last channel'**
+  String get labelRecall;
+
+  /// No description provided for @labelTeletext.
+  ///
+  /// In en, this message translates to:
+  /// **'Teletext'**
+  String get labelTeletext;
+
+  /// No description provided for @labelSubtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get labelSubtitles;
+
+  /// No description provided for @labelSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get labelSleep;
+
+  /// No description provided for @labelFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get labelFavourite;
+
+  /// No description provided for @labelAspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Aspect ratio'**
+  String get labelAspect;
+
+  /// No description provided for @labelPictureMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture mode'**
+  String get labelPictureMode;
+
+  /// No description provided for @labelPip.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture in picture'**
+  String get labelPip;
+
+  /// No description provided for @labelTv.
+  ///
+  /// In en, this message translates to:
+  /// **'TV'**
+  String get labelTv;
+
+  /// No description provided for @labelApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get labelApps;
+
+  /// No description provided for @labelOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get labelOptions;
+
+  /// No description provided for @labelSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get labelSearch;
+
+  /// No description provided for @labelPageUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Page up'**
+  String get labelPageUp;
+
+  /// No description provided for @labelPageDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Page down'**
+  String get labelPageDown;
+
+  /// No description provided for @labelRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get labelRepeat;
+
+  /// No description provided for @labelLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get labelLive;
+
+  /// No description provided for @labelBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth'**
+  String get labelBluetooth;
+
+  /// No description provided for @labelBrighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Brighter'**
+  String get labelBrighter;
+
+  /// No description provided for @labelDimmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimmer'**
+  String get labelDimmer;
+
+  /// No description provided for @labelTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get labelTimer;
 
   /// No description provided for @labelDigit.
   ///

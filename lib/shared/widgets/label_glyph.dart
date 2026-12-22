@@ -91,6 +91,30 @@ class LabelGlyph extends StatelessWidget {
         Label.green => l10n.labelGreen,
         Label.yellow => l10n.labelYellow,
         Label.blue => l10n.labelBlue,
+        Label.input => l10n.labelInput,
+        Label.info => l10n.labelInfo,
+        Label.guide => l10n.labelGuide,
+        Label.channelList => l10n.labelChannelList,
+        Label.recall => l10n.labelRecall,
+        Label.teletext => l10n.labelTeletext,
+        Label.subtitles => l10n.labelSubtitles,
+        Label.sleep => l10n.labelSleep,
+        Label.favourite => l10n.labelFavourite,
+        Label.aspect => l10n.labelAspect,
+        Label.pictureMode => l10n.labelPictureMode,
+        Label.pip => l10n.labelPip,
+        Label.tv => l10n.labelTv,
+        Label.apps => l10n.labelApps,
+        Label.options => l10n.labelOptions,
+        Label.search => l10n.labelSearch,
+        Label.pageUp => l10n.labelPageUp,
+        Label.pageDown => l10n.labelPageDown,
+        Label.repeat => l10n.labelRepeat,
+        Label.live => l10n.labelLive,
+        Label.bluetooth => l10n.labelBluetooth,
+        Label.brighter => l10n.labelBrighter,
+        Label.dimmer => l10n.labelDimmer,
+        Label.timer => l10n.labelTimer,
       };
 
   @override
@@ -191,6 +215,54 @@ class LabelGlyph extends StatelessWidget {
         return _dot(colors.keyYellow);
       case Label.blue:
         return _dot(colors.keyBlue);
+      case Label.input:
+        return const Icon(Icons.input, size: 18);
+      case Label.info:
+        return const Icon(Icons.info_outline, size: 18);
+      case Label.guide:
+        return const Icon(Icons.view_list, size: 18);
+      case Label.channelList:
+        return const Icon(Icons.list, size: 18);
+      case Label.recall:
+        return const Icon(Icons.history, size: 18);
+      case Label.teletext:
+        return const Icon(Icons.article, size: 18);
+      case Label.subtitles:
+        return const Icon(Icons.subtitles, size: 18);
+      case Label.sleep:
+        return const Icon(Icons.bedtime, size: 18);
+      case Label.favourite:
+        return const Icon(Icons.star_border, size: 18);
+      case Label.aspect:
+        return const Icon(Icons.aspect_ratio, size: 18);
+      case Label.pictureMode:
+        return const Icon(Icons.image, size: 18);
+      case Label.pip:
+        return const Icon(Icons.picture_in_picture, size: 18);
+      case Label.tv:
+        return const Icon(Icons.tv, size: 18);
+      case Label.apps:
+        return const Icon(Icons.apps, size: 18);
+      case Label.options:
+        return const Icon(Icons.more_horiz, size: 18);
+      case Label.search:
+        return const Icon(Icons.search, size: 18);
+      case Label.pageUp:
+        return const Icon(Icons.keyboard_double_arrow_up, size: 20);
+      case Label.pageDown:
+        return const Icon(Icons.keyboard_double_arrow_down, size: 20);
+      case Label.repeat:
+        return const Icon(Icons.repeat, size: 18);
+      case Label.live:
+        return const Icon(Icons.live_tv, size: 18);
+      case Label.bluetooth:
+        return const Icon(Icons.bluetooth, size: 18);
+      case Label.brighter:
+        return const Icon(Icons.brightness_high, size: 18);
+      case Label.dimmer:
+        return const Icon(Icons.brightness_low, size: 18);
+      case Label.timer:
+        return const Icon(Icons.timer, size: 18);
     }
   }
 
