@@ -1,9 +1,7 @@
-import 'dart:async';
-
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/core/utils/haptics.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_blaster.dart';
 import 'package:remotify_ir/features/hardware/domain/receiver.dart';
 import 'package:remotify_ir/features/hardware/ir_blaster_provider.dart';
@@ -144,10 +142,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                           onButtonPressStart: unmapped
                               ? null
                               : (b) {
-                                  unawaited(HapticFeedback.lightImpact());
-                                  if (b.pattern != null && !showBanner) {
-                                    _sender.start(b.pattern!);
+                                  if (b.pattern == null) {
+                                    Haptics.failure();
+                                    return;
                                   }
+                                  Haptics.success();
+                                  if (!showBanner) _sender.start(b.pattern!);
                                 },
                           onButtonPressEnd: unmapped
                               ? null
