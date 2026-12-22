@@ -8,6 +8,14 @@ import 'package:remotify_ir/features/remotes/domain/label.dart';
 
 enum ButtonFace { solid, ghost }
 
+/// Whether the button in [slot] of a [type] component is drawn as a ghost on
+/// its ring (d-pad arrows, rocker halves), which ignores its colour.
+bool isGhostButton(ComponentType type, String slot) => switch (type) {
+  ComponentType.dPad => slot != 'ok',
+  ComponentType.rocker => true,
+  _ => false,
+};
+
 /// [rect] is where the button is drawn and [hitRect] where it takes taps.
 /// When [hitPath] is set (relative to [hitRect]), only taps inside it count,
 /// so hit areas of neighbouring buttons may overlap as rectangles.
@@ -33,25 +41,27 @@ ShapeBorder _shapeBorder(ButtonShape shape) => switch (shape) {
 List<ButtonLayout> layoutComponent(Component c, Size s) {
   final w = s.width;
   final h = s.height;
-  ButtonLayout solid(Rect r, ShapeBorder shape, {Rect? hit, Path? path}) => (
+  // [i] is the button's index in [c].
+  ButtonLayout button(
+    int i,
+    Rect r,
+    ShapeBorder shape, {
+    Rect? hit,
+    Path? path,
+  }) => (
     rect: r,
     hitRect: hit ?? r,
     hitPath: path,
     shape: shape,
-    face: ButtonFace.solid,
-  );
-  ButtonLayout ghost(Rect r, ShapeBorder shape, {Rect? hit, Path? path}) => (
-    rect: r,
-    hitRect: hit ?? r,
-    hitPath: path,
-    shape: shape,
-    face: ButtonFace.ghost,
+    face: isGhostButton(c.type, c.buttons[i].slot)
+        ? ButtonFace.ghost
+        : ButtonFace.solid,
   );
 
   switch (c.type) {
     case ComponentType.single:
     case ComponentType.power:
-      return [solid(Offset.zero & s, _shapeBorder(c.shape))];
+      return [button(0, Offset.zero & s, _shapeBorder(c.shape))];
     case ComponentType.mediaRow:
     case ComponentType.transportRow:
     case ComponentType.navRow:
@@ -59,7 +69,8 @@ List<ButtonLayout> layoutComponent(Component c, Size s) {
       final bw = (w - (n - 1) * GridMath.cellGap) / n;
       return [
         for (var i = 0; i < n; i++)
-          solid(
+          button(
+            i,
             Rect.fromLTWH(i * (bw + GridMath.cellGap), 0, bw, h),
             _shapeBorder(c.shape),
           ),
@@ -72,7 +83,8 @@ List<ButtonLayout> layoutComponent(Component c, Size s) {
           () {
             final col = i == 9 ? 1 : i % 3;
             final row = i == 9 ? 3 : i ~/ 3;
-            return solid(
+            return button(
+              i,
               Rect.fromLTWH(col * (cw + 8), row * (rh + 6), cw, rh),
               const StadiumBorder(),
             );
@@ -91,7 +103,7 @@ List<ButtonLayout> layoutComponent(Component c, Size s) {
       // the diagonals.
       final okHit = Rect.fromCircle(center: Offset(cx, cy), radius: 30 * k);
       final far = math.max(w, h);
-      ButtonLayout arrowButton(Rect r, Offset a, Offset b) {
+      ButtonLayout arrowButton(int i, Rect r, Offset a, Offset b) {
         final wedge = Path()
           ..moveTo(cx, cy)
           ..lineTo(cx + a.dx * far, cy + a.dy * far)
@@ -107,32 +119,37 @@ List<ButtonLayout> layoutComponent(Component c, Size s) {
           Path()..addOval(okHit),
         );
         final hit = area.getBounds();
-        return ghost(r, arrow(), hit: hit, path: area.shift(-hit.topLeft));
+        return button(i, r, arrow(), hit: hit, path: area.shift(-hit.topLeft));
       }
 
       return [
         arrowButton(
+          0,
           Rect.fromLTWH(cx - 24 * k, cy - r + 6 * k, 48 * k, 44 * k),
           const Offset(-1, -1),
           const Offset(1, -1),
         ),
         arrowButton(
+          1,
           Rect.fromLTWH(cx - r + 6 * k, cy - 24 * k, 44 * k, 48 * k),
           const Offset(-1, -1),
           const Offset(-1, 1),
         ),
-        solid(
+        button(
+          2,
           Rect.fromLTWH(cx - 24 * k, cy - 24 * k, 48 * k, 48 * k),
           const CircleBorder(),
           hit: okHit,
           path: Path()..addOval(Offset.zero & okHit.size),
         ),
         arrowButton(
+          3,
           Rect.fromLTWH(cx + r - 50 * k, cy - 24 * k, 44 * k, 48 * k),
           const Offset(1, -1),
           const Offset(1, 1),
         ),
         arrowButton(
+          4,
           Rect.fromLTWH(cx - 24 * k, cy + r - 50 * k, 48 * k, 44 * k),
           const Offset(-1, 1),
           const Offset(1, 1),
@@ -141,7 +158,8 @@ List<ButtonLayout> layoutComponent(Component c, Size s) {
     case ComponentType.rocker:
       final bh = rockerButtonHeight(s);
       return [
-        ghost(
+        button(
+          0,
           Rect.fromLTWH(4, 4, w - 8, bh),
           const RoundedRectangleBorder(
             borderRadius: BorderRadius.only(
@@ -154,7 +172,8 @@ List<ButtonLayout> layoutComponent(Component c, Size s) {
           // Each half of the body takes taps for its button.
           hit: Rect.fromLTWH(0, 0, w, h / 2),
         ),
-        ghost(
+        button(
+          1,
           Rect.fromLTWH(4, h - 4 - bh, w - 8, bh),
           const RoundedRectangleBorder(
             borderRadius: BorderRadius.only(
@@ -172,7 +191,8 @@ List<ButtonLayout> layoutComponent(Component c, Size s) {
       final bw = (w - 3 * gap) / 4;
       return [
         for (var i = 0; i < c.buttons.length; i++)
-          solid(
+          button(
+            i,
             Rect.fromLTWH(i * (bw + gap), (h - 24) / 2, bw, 24),
             const StadiumBorder(),
             // Full height, and the gaps split between neighbours.

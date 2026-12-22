@@ -29,7 +29,8 @@ class ComponentView extends StatelessWidget {
   static String semanticName(AppLocalizations l10n, Component c) =>
       switch (c.type) {
         ComponentType.single => l10n.componentSingle(
-          LabelGlyph.localizedLabel(l10n, c.buttons.first.label),
+          c.buttons.first.displayText ??
+              LabelGlyph.localizedLabel(l10n, c.buttons.first.label),
         ),
         ComponentType.power => l10n.componentPower,
         ComponentType.numberPad => l10n.componentNumberPad,

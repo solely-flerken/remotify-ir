@@ -30,6 +30,9 @@ class RemoteButton {
 
   bool get isMapped => pattern != null;
 
+  /// The [text] to print, or null where [label] is shown instead.
+  String? get displayText => label == Label.none ? text : null;
+
   /// [clearPattern], [clearText] and [clearColor] win over their values.
   RemoteButton copyWith({
     Label? label,

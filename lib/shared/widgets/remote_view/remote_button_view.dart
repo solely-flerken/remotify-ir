@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/remote_colors.dart';
-import 'package:remotify_ir/features/remotes/domain/label.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/dashed_rrect_painter.dart';
@@ -83,15 +82,8 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
     final label = widget.button.label;
     final ghost = layout.face == ButtonFace.ghost;
     final tint = ghost ? null : widget.button.color;
-    final normalFill = ghost
-        ? Colors.transparent
-        : tint != null
-        ? colors.buttonColorFill(tint)
-        : switch (label) {
-            Label.power => colors.powerFill,
-            Label.ok => colors.okFill,
-            _ => colors.buttonFill,
-          };
+    final (solidFill, normalGlyph) = colors.buttonColors(label, tint);
+    final normalFill = ghost ? Colors.transparent : solidFill;
     switch (widget.state) {
       case ButtonVisualState.normal:
       case ButtonVisualState.captured:
@@ -101,7 +93,7 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
               ? Color.alphaBlend(colors.pressOverlay, normalFill)
               : normalFill,
           shape: layout.shape,
-          glyph: tint != null ? colors.onButtonColor(tint) : colors.onButton,
+          glyph: normalGlyph,
         );
       case ButtonVisualState.current:
         return _ButtonLook(
@@ -167,7 +159,7 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
     final colors = RemoteColors.of(context);
     final layout = widget.layout;
     final label = widget.button.label;
-    final text = label == Label.none ? widget.button.text : null;
+    final text = widget.button.displayText;
     final look = _resolve(colors);
     final visual = layout.rect.shift(-layout.hitRect.topLeft);
 
@@ -223,22 +215,10 @@ class _RemoteButtonViewState extends State<RemoteButtonView> {
                             color: look.dashColor!,
                           ),
                     child: Center(
-                      child: IconTheme(
-                        data: IconThemeData(color: look.glyph),
-                        child: DefaultTextStyle(
-                          style: TextStyle(color: look.glyph),
-                          child: text == null
-                              ? LabelGlyph(label: label)
-                              : Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: LabelGlyph.text(text),
-                                  ),
-                                ),
-                        ),
+                      child: ButtonGlyph(
+                        label: label,
+                        text: text,
+                        color: look.glyph,
                       ),
                     ),
                   ),

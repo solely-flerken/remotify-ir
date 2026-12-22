@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_palette.dart';
 import 'package:remotify_ir/features/remotes/domain/button_color.dart';
+import 'package:remotify_ir/features/remotes/domain/label.dart';
 
 class RemoteColors extends ThemeExtension<RemoteColors> {
   const RemoteColors({
@@ -162,6 +163,17 @@ class RemoteColors extends ThemeExtension<RemoteColors> {
 
   Color buttonColorFill(ButtonColor c) => buttonColorFills[c]!;
   Color onButtonColor(ButtonColor c) => onButtonColors[c]!;
+
+  /// Fill and glyph colour of a solid button; [tint] wins over [label].
+  (Color, Color) buttonColors(Label label, ButtonColor? tint) {
+    if (tint != null) return (buttonColorFill(tint), onButtonColor(tint));
+    final fill = switch (label) {
+      Label.power => powerFill,
+      Label.ok => okFill,
+      _ => buttonFill,
+    };
+    return (fill, onButton);
+  }
 
   static RemoteColors of(BuildContext context) =>
       Theme.of(context).extension<RemoteColors>()!;

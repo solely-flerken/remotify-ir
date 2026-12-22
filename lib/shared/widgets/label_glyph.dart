@@ -4,6 +4,40 @@ import 'package:remotify_ir/core/theme/remote_colors.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 
+/// What is printed on a button: [text] if given, else the glyph of [label].
+class ButtonGlyph extends StatelessWidget {
+  const ButtonGlyph({
+    super.key,
+    required this.label,
+    required this.color,
+    this.text,
+  });
+
+  final Label label;
+  final String? text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = this.text;
+    return IconTheme(
+      data: IconThemeData(color: color),
+      child: DefaultTextStyle(
+        style: TextStyle(color: color),
+        child: text == null
+            ? LabelGlyph(label: label)
+            : Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: LabelGlyph.text(text),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
 /// Renders the glyph for a [Label], coloured by the surrounding icon and text
 /// themes.
 class LabelGlyph extends StatelessWidget {
