@@ -320,7 +320,7 @@ abstract class AppLocalizations {
   /// No description provided for @editorHintDrag.
   ///
   /// In en, this message translates to:
-  /// **'Drag to add or move · pinch to zoom'**
+  /// **'Drag to add or move · tap a button to edit'**
   String get editorHintDrag;
 
   /// No description provided for @editorNameLabel.
@@ -394,6 +394,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get editorPaletteSettings;
+
+  /// No description provided for @buttonSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit button'**
+  String get buttonSheetTitle;
+
+  /// No description provided for @buttonSheetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get buttonSheetLabel;
+
+  /// No description provided for @buttonSheetText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get buttonSheetText;
+
+  /// No description provided for @buttonSheetTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom text'**
+  String get buttonSheetTextHint;
+
+  /// No description provided for @buttonSheetColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get buttonSheetColour;
+
+  /// No description provided for @buttonSheetGroupCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'COMMON'**
+  String get buttonSheetGroupCommon;
+
+  /// No description provided for @buttonSheetGroupNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'NAVIGATION'**
+  String get buttonSheetGroupNavigation;
+
+  /// No description provided for @buttonSheetGroupPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'PLAYBACK'**
+  String get buttonSheetGroupPlayback;
+
+  /// No description provided for @buttonSheetGroupNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'NUMBERS'**
+  String get buttonSheetGroupNumbers;
+
+  /// No description provided for @buttonSheetGroupColours.
+  ///
+  /// In en, this message translates to:
+  /// **'COLOURS'**
+  String get buttonSheetGroupColours;
+
+  /// No description provided for @buttonSheetCaptionVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'VOL'**
+  String get buttonSheetCaptionVolume;
+
+  /// No description provided for @buttonSheetCaptionChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'CH'**
+  String get buttonSheetCaptionChannel;
+
+  /// No description provided for @buttonColorDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get buttonColorDefault;
+
+  /// No description provided for @buttonColorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get buttonColorOrange;
+
+  /// No description provided for @buttonColorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get buttonColorPurple;
+
+  /// No description provided for @buttonColorWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get buttonColorWhite;
 
   /// No description provided for @captureProgress.
   ///

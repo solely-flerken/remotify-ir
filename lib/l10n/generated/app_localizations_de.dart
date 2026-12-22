@@ -140,7 +140,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editorHintDelete => 'Tippe auf ×, um ein Element zu löschen';
 
   @override
-  String get editorHintDrag => 'Ziehe zum Platzieren · Spreize zum Zoomen';
+  String get editorHintDrag => 'Ziehe zum Platzieren · Tippe zum Bearbeiten';
 
   @override
   String get editorNameLabel => 'Name';
@@ -177,6 +177,54 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get editorPaletteSettings => 'Setup';
+
+  @override
+  String get buttonSheetTitle => 'Taste bearbeiten';
+
+  @override
+  String get buttonSheetLabel => 'Beschriftung';
+
+  @override
+  String get buttonSheetText => 'Text';
+
+  @override
+  String get buttonSheetTextHint => 'Eigener Text';
+
+  @override
+  String get buttonSheetColour => 'Farbe';
+
+  @override
+  String get buttonSheetGroupCommon => 'ALLGEMEIN';
+
+  @override
+  String get buttonSheetGroupNavigation => 'NAVIGATION';
+
+  @override
+  String get buttonSheetGroupPlayback => 'WIEDERGABE';
+
+  @override
+  String get buttonSheetGroupNumbers => 'ZAHLEN';
+
+  @override
+  String get buttonSheetGroupColours => 'FARBEN';
+
+  @override
+  String get buttonSheetCaptionVolume => 'VOL';
+
+  @override
+  String get buttonSheetCaptionChannel => 'CH';
+
+  @override
+  String get buttonColorDefault => 'Standard';
+
+  @override
+  String get buttonColorOrange => 'Orange';
+
+  @override
+  String get buttonColorPurple => 'Lila';
+
+  @override
+  String get buttonColorWhite => 'Weiß';
 
   @override
   String get captureProgress => 'Fortschritt beim Anlernen';

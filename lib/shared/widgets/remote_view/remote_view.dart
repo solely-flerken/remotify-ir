@@ -51,6 +51,7 @@ class RemoteView extends StatelessWidget {
     this.deleting = false,
     this.onComponentLongPress,
     this.onComponentDelete,
+    this.onButtonEdit,
   });
 
   final Remote remote;
@@ -81,6 +82,10 @@ class RemoteView extends StatelessWidget {
   final ValueChanged<Component>? onComponentLongPress;
   final ValueChanged<Component>? onComponentDelete;
 
+  /// Edit mode only: a button of a placed [Component] is tapped. Not called
+  /// while [deleting].
+  final void Function(Component, RemoteButton)? onButtonEdit;
+
   @override
   Widget build(BuildContext context) {
     if (mode == RemoteViewMode.edit) {
@@ -97,6 +102,7 @@ class RemoteView extends StatelessWidget {
         deleting: deleting,
         onComponentLongPress: onComponentLongPress,
         onComponentDelete: onComponentDelete,
+        onButtonEdit: onButtonEdit,
       );
     }
     final components = remote.components;
@@ -234,6 +240,7 @@ class _EditCanvas extends StatefulWidget {
     this.deleting = false,
     this.onComponentLongPress,
     this.onComponentDelete,
+    this.onButtonEdit,
   });
 
   final Remote remote;
@@ -250,6 +257,7 @@ class _EditCanvas extends StatefulWidget {
   final bool deleting;
   final ValueChanged<Component>? onComponentLongPress;
   final ValueChanged<Component>? onComponentDelete;
+  final void Function(Component, RemoteButton)? onButtonEdit;
 
   @override
   State<_EditCanvas> createState() => _EditCanvasState();
@@ -551,6 +559,12 @@ class _EditCanvasState extends State<_EditCanvas>
                                         ),
                                   child: ComponentView(
                                     component: components[i],
+                                    onButtonTap: widget.onButtonEdit == null
+                                        ? null
+                                        : (b) => widget.onButtonEdit!(
+                                            components[i],
+                                            b,
+                                          ),
                                   ),
                                 ),
                               ),

@@ -9,6 +9,7 @@ import 'package:remotify_ir/features/generation/generation_providers.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_template.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
+import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
 
 /// An unsaved draft handed to the next new-remote editor (e.g. by the
@@ -176,6 +177,16 @@ class EditorController extends AsyncNotifier<Remote?> {
     state = AsyncData(
       r.copyWith(components: domain.moveTo(r.components, c.id, p.box)),
     );
+  }
+
+  /// Replaces the button with [button]'s id; does nothing if it is unchanged
+  /// or not found.
+  void updateButton(RemoteButton button) {
+    final r = state.value;
+    if (r == null) return;
+    final next = r.replaceButton(button);
+    if (next == r) return;
+    state = AsyncData(next);
   }
 
   void removeComponent(String id) {

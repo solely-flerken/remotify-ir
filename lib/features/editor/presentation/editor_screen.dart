@@ -7,14 +7,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/utils/grid_math.dart';
 import 'package:remotify_ir/core/utils/result.dart';
 import 'package:remotify_ir/features/editor/editor_providers.dart';
+import 'package:remotify_ir/features/editor/presentation/button_sheet.dart';
 import 'package:remotify_ir/features/editor/presentation/component_palette.dart';
 import 'package:remotify_ir/features/editor/presentation/refine_sheet.dart';
 import 'package:remotify_ir/features/hardware/domain/receiver.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
+import 'package:remotify_ir/features/remotes/domain/component.dart';
+import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
+import 'package:remotify_ir/shared/widgets/remote_view/component_layout.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_view.dart';
 
 class EditorScreen extends ConsumerStatefulWidget {
@@ -98,6 +102,20 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       }
       _setRefineFailed(true);
     }
+  }
+
+  Future<void> _editButton(Component c, RemoteButton b) async {
+    final controller = ref.read(
+      editorControllerProvider(widget.remoteId).notifier,
+    );
+    _clearResult();
+    final updated = await showButtonSheet(
+      context,
+      b,
+      showColor: !isGhostButton(c.type, b.slot),
+    );
+    if (updated == null || !mounted) return;
+    controller.updateButton(updated);
   }
 
   /// Stops waiting for the refine; its result is ignored.
@@ -242,6 +260,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                           }
                           ref.read(provider.notifier).removeComponent(c.id);
                         },
+                        onButtonEdit: _editButton,
                         onDragOver: (t, px) {
                           final p = ref
                               .read(provider.notifier)

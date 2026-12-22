@@ -136,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorHintDelete => 'Tap × to delete a component';
 
   @override
-  String get editorHintDrag => 'Drag to add or move · pinch to zoom';
+  String get editorHintDrag => 'Drag to add or move · tap a button to edit';
 
   @override
   String get editorNameLabel => 'Name';
@@ -173,6 +173,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorPaletteSettings => 'Settings';
+
+  @override
+  String get buttonSheetTitle => 'Edit button';
+
+  @override
+  String get buttonSheetLabel => 'Label';
+
+  @override
+  String get buttonSheetText => 'Text';
+
+  @override
+  String get buttonSheetTextHint => 'Custom text';
+
+  @override
+  String get buttonSheetColour => 'Colour';
+
+  @override
+  String get buttonSheetGroupCommon => 'COMMON';
+
+  @override
+  String get buttonSheetGroupNavigation => 'NAVIGATION';
+
+  @override
+  String get buttonSheetGroupPlayback => 'PLAYBACK';
+
+  @override
+  String get buttonSheetGroupNumbers => 'NUMBERS';
+
+  @override
+  String get buttonSheetGroupColours => 'COLOURS';
+
+  @override
+  String get buttonSheetCaptionVolume => 'VOL';
+
+  @override
+  String get buttonSheetCaptionChannel => 'CH';
+
+  @override
+  String get buttonColorDefault => 'Default';
+
+  @override
+  String get buttonColorOrange => 'Orange';
+
+  @override
+  String get buttonColorPurple => 'Purple';
+
+  @override
+  String get buttonColorWhite => 'White';
 
   @override
   String get captureProgress => 'Capture progress';
