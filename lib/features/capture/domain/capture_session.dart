@@ -231,18 +231,10 @@ class CaptureSession {
 
   /// Null clears the signal. Does not touch `updatedAt`.
   Remote _setPattern(String buttonId, IrPattern? p) {
-    return remote.copyWith(
-      components: [
-        for (final c in remote.components)
-          c.copyWith(
-            buttons: [
-              for (final b in c.buttons)
-                b.id == buttonId
-                    ? b.copyWith(pattern: p, clearPattern: p == null)
-                    : b,
-            ],
-          ),
-      ],
+    final button = remote.allButtons.where((b) => b.id == buttonId).firstOrNull;
+    if (button == null) return remote;
+    return remote.replaceButton(
+      button.copyWith(pattern: p, clearPattern: p == null),
     );
   }
 

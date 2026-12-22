@@ -58,6 +58,20 @@ class Remote {
     );
   }
 
+  /// A copy with the button that has [button]'s id replaced by it.
+  Remote replaceButton(RemoteButton button) => copyWith(
+    components: [
+      for (final c in components)
+        c.buttons.any((b) => b.id == button.id)
+            ? c.copyWith(
+                buttons: [
+                  for (final b in c.buttons) b.id == button.id ? button : b,
+                ],
+              )
+            : c,
+    ],
+  );
+
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
