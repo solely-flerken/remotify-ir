@@ -8,6 +8,14 @@ After cloning, enable the repo's git hooks (they check commit messages against [
 git config core.hooksPath .githooks
 ```
 
+Remote generation needs an Anthropic API key. Create a git-ignored `secrets.json` in the project root:
+
+```json
+{"ANTHROPIC_API_KEY": "sk-ant-..."}
+```
+
+and pass it to `flutter run` and `flutter build` with `--dart-define-from-file=secrets.json`. Without it the app runs, but generation fails with a missing-key error.
+
 To test the app without any connected hardware run:
 
 ```sh
@@ -33,13 +41,13 @@ Remotes with the same id are replaced, and the app restarts to show them.
 ## Build
 
 ```sh
-flutter build apk --release
+flutter build apk --release --dart-define-from-file=secrets.json
 ```
 
 Signed app bundle:
 
 ```sh
-flutter build appbundle --release
+flutter build appbundle --release --dart-define-from-file=secrets.json
 ```
 
 Release builds are signed with the upload key from `android/key.properties` and `android/app/remotify_ir_upload_keystore.jks`.
@@ -75,3 +83,4 @@ The tag starts `.github/workflows/release.yml`, which builds the signed APK and 
 | `KEY_ALIAS`            | `keyAlias` from `key.properties`                  |
 | `KEY_PASSWORD`         | `keyPassword` from `key.properties`               |
 | `SERVICE_ACCOUNT_JSON` | Google Play service account key (JSON)            |
+| `ANTHROPIC_API_KEY`    | Anthropic API key, compiled into release builds   |

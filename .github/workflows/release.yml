@@ -20,6 +20,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check Anthropic API key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::ANTHROPIC_API_KEY repository secret is missing"
+            exit 1
+          fi
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -48,10 +57,14 @@ jobs:
           echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Build APK
-        run: flutter build apk --release
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: flutter build apk --release --dart-define=ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY"
 
       - name: Build App Bundle
-        run: flutter build appbundle --release
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: flutter build appbundle --release --dart-define=ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY"
 
       - name: Rename release notes
         run: cp whatsnew/whatsnew-en-US release-notes.txt
