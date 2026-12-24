@@ -14,6 +14,14 @@ To test the app without any connected hardware run:
 flutter run --dart-define=FAKE_HARDWARE=true
 ```
 
+## Debug
+
+Debug builds use the application ID `com.solely.remotify_ir.debug`, so they install next to the release build. To read the app's shared preferences from a debug build:
+
+```sh
+adb shell "run-as com.solely.remotify_ir.debug cat shared_prefs/FlutterSharedPreferences.xml"
+```
+
 To import remote JSON files (export bundles or single remotes) into the app on a connected phone (PowerShell, needs `adb` and a debug build), run:
 
 ```powershell
@@ -34,6 +42,8 @@ Signed app bundle:
 flutter build appbundle --release
 ```
 
+Release builds are signed with the upload key from `android/key.properties` and `android/app/remotify_ir_upload_keystore.jks`.
+
 Install on a connected device:
 
 ```sh
@@ -47,9 +57,21 @@ Releases are fully automated via GitHub Actions. To deploy a new version:
 1. **Update version** — Bump the version in `pubspec.yaml`
     - The **build number** must **always increase** and never reset across any version change
 2. **Release notes** — Optionally update the `whatsnew/` directory
-3. **Commit, tag & push** — Use the commit message format `🔖 vX.Y.Z+N`, create a matching tag (without the build number), and push:
+3. **Commit, tag & push** — Use the commit message format `chore(release): vX.Y.Z+N`, create a matching tag (without the build number), and push:
 
 ```sh
 git tag v1.0.0
 git push origin v1.0.0
 ```
+
+The tag starts `.github/workflows/release.yml`, which builds the signed APK and app bundle, creates a GitHub release and uploads the bundle to the Play Store internal track.
+
+### Required GitHub secrets
+
+| Secret                 | Value                                             |
+|------------------------|---------------------------------------------------|
+| `KEYSTORE_BASE64`      | `remotify_ir_upload_keystore.jks`, base64-encoded |
+| `KEYSTORE_PASSWORD`    | `storePassword` from `key.properties`             |
+| `KEY_ALIAS`            | `keyAlias` from `key.properties`                  |
+| `KEY_PASSWORD`         | `keyPassword` from `key.properties`               |
+| `SERVICE_ACCOUNT_JSON` | Google Play service account key (JSON)            |
