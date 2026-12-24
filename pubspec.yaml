@@ -1,5 +1,5 @@
 name: remotify_ir
-description: "A new Flutter project."
+description: "Turn a photo of any IR remote into a working remote on your phone."
 publish_to: 'none'
 version: 1.0.0+1
 
