@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M29.3,42.3V37.3A8,8 0 0 1 37.3,29.3" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M78.7,42.3V37.3A8,8 0 0 0 70.7,29.3" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M78.7,65.7V70.7A8,8 0 0 1 70.7,78.7" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M29.3,65.7V70.7A8,8 0 0 0 37.3,78.7" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M51.36,26.72H56.64A6.6,6.6 0 0 1 63.24,33.32V74.68A6.6,6.6 0 0 1 56.64,81.28H51.36A6.6,6.6 0 0 1 44.76,74.68V33.32A6.6,6.6 0 0 1 51.36,26.72ZM51.45,34.02A2.55,2.55 0 1 1 56.55,34.02A2.55,2.55 0 1 1 51.45,34.02ZM47.66,47.66A6.34,6.34 0 1 1 60.34,47.66A6.34,6.34 0 1 1 47.66,47.66ZM50.83,47.66A3.17,3.17 0 1 1 57.17,47.66A3.17,3.17 0 1 1 50.83,47.66ZM49.34,58.84H50.74A1.85,1.85 0 0 1 52.59,60.69V62.1A1.85,1.85 0 0 1 50.74,63.94H49.34A1.85,1.85 0 0 1 47.49,62.1V60.69A1.85,1.85 0 0 1 49.34,58.84ZM57.26,58.84H58.66A1.85,1.85 0 0 1 60.51,60.69V62.1A1.85,1.85 0 0 1 58.66,63.94H57.26A1.85,1.85 0 0 1 55.41,62.1V60.69A1.85,1.85 0 0 1 57.26,58.84ZM50.04,66.85H50.04A2.55,2.55 0 0 1 52.59,69.4V72.57A2.55,2.55 0 0 1 50.04,75.12H50.04A2.55,2.55 0 0 1 47.49,72.57V69.4A2.55,2.55 0 0 1 50.04,66.85ZM57.96,66.85H57.96A2.55,2.55 0 0 1 60.51,69.4V72.57A2.55,2.55 0 0 1 57.96,75.12H57.96A2.55,2.55 0 0 1 55.41,72.57V69.4A2.55,2.55 0 0 1 57.96,66.85Z" />
+</vector>
