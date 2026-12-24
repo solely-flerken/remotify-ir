@@ -108,6 +108,8 @@
   "settingsLanguageLabel": "Sprache",
   "settingsLanguageSystem": "Systemsprache",
   "settingsDataHeader": "DATEN",
+  "settingsAboutHeader": "INFO",
+  "settingsVersionLabel": "Version",
 
   "@_TRANSFER": {},
   "transferExport": "Exportieren",

@@ -2,10 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remotify_ir/features/settings/data/settings_store.dart';
 import 'package:remotify_ir/features/settings/domain/app_settings.dart';
 
 final settingsStoreProvider = Provider<SettingsStore>(
+  (ref) => throw UnimplementedError('overridden in main'),
+);
+
+final packageInfoProvider = Provider<PackageInfo>(
   (ref) => throw UnimplementedError('overridden in main'),
 );
 

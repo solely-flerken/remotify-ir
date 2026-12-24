@@ -30,6 +30,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
+    final packageInfo = ref.watch(packageInfoProvider);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -114,6 +115,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: RemoteTransferSection(status: _status),
+                  ),
+                  const SizedBox(height: 32),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      l10n.settingsAboutHeader,
+                      style: MonoTextTheme.of(context).caps
+                          .copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.settingsVersionLabel,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                        Text(
+                          '${packageInfo.version} (${packageInfo.buildNumber})',
+                          style: MonoTextTheme.of(context).body.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

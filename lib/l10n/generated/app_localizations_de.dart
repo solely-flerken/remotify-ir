@@ -295,6 +295,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsDataHeader => 'DATEN';
 
   @override
+  String get settingsAboutHeader => 'INFO';
+
+  @override
+  String get settingsVersionLabel => 'Version';
+
+  @override
   String get transferExport => 'Exportieren';
 
   @override

@@ -143,6 +143,8 @@
   "settingsLanguageLabel": "Language",
   "settingsLanguageSystem": "System default",
   "settingsDataHeader": "DATA",
+  "settingsAboutHeader": "ABOUT",
+  "settingsVersionLabel": "Version",
 
   "@_TRANSFER": {},
   "transferExport": "Export remotes",

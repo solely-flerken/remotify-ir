@@ -623,6 +623,18 @@ abstract class AppLocalizations {
   /// **'DATA'**
   String get settingsDataHeader;
 
+  /// No description provided for @settingsAboutHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'ABOUT'**
+  String get settingsAboutHeader;
+
+  /// No description provided for @settingsVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersionLabel;
+
   /// No description provided for @transferExport.
   ///
   /// In en, this message translates to:

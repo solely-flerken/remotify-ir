@@ -291,6 +291,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDataHeader => 'DATA';
 
   @override
+  String get settingsAboutHeader => 'ABOUT';
+
+  @override
+  String get settingsVersionLabel => 'Version';
+
+  @override
   String get transferExport => 'Export remotes';
 
   @override
