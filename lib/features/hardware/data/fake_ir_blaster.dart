@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:remotify_ir/core/constants.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_blaster.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
 
@@ -22,13 +21,14 @@ class FakeIrBlaster implements IrBlaster {
   Future<bool> hasIrEmitter() async => hasEmitter;
 
   @override
-  Future<void> transmit(List<int> pulses, {int carrierHz = irCarrierHz}) async {
+  Future<void> transmit(IrPattern pattern, {bool toggle = false}) async {
     if (!hasEmitter) {
       throw const IrBlasterException(
         IrBlasterError.noEmitter,
         'Fake emitter disabled',
       );
     }
+    final pulses = pattern.pulsesFor(toggle: toggle);
     if (pulses.isEmpty || pulses.any((p) => p <= 0)) {
       throw const IrBlasterException(IrBlasterError.invalidArgument);
     }
@@ -36,7 +36,9 @@ class FakeIrBlaster implements IrBlaster {
       Duration(microseconds: pulses.fold(0, (a, b) => a + b)),
     );
     _sentCount++;
-    if (!_sent.isClosed) _sent.add(IrPattern(pulses));
+    if (!_sent.isClosed) {
+      _sent.add(IrPattern(pulses, carrierHz: pattern.carrierHz));
+    }
     if (kDebugMode) {
       debugPrint('FakeIrBlaster: sent ${pulses.length} entries');
     }

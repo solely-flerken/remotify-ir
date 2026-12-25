@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 
-import 'package:remotify_ir/core/constants.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_blaster.dart';
+import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
 
 class MethodChannelIrBlaster implements IrBlaster {
   MethodChannelIrBlaster([MethodChannel? channel])
@@ -23,11 +23,11 @@ class MethodChannelIrBlaster implements IrBlaster {
   }
 
   @override
-  Future<void> transmit(List<int> pulses, {int carrierHz = irCarrierHz}) async {
+  Future<void> transmit(IrPattern pattern, {bool toggle = false}) async {
     try {
       await _channel.invokeMethod<void>('transmit', {
-        'carrierHz': carrierHz,
-        'pattern': Int32List.fromList(pulses),
+        'carrierHz': pattern.carrierHz,
+        'pattern': Int32List.fromList(pattern.pulsesFor(toggle: toggle)),
       });
     } on MissingPluginException {
       throw const IrBlasterException(IrBlasterError.noEmitter);

@@ -141,7 +141,7 @@ class DebugScreen extends ConsumerWidget {
   Future<void> _send(BuildContext context, WidgetRef ref, IrPattern p) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref.read(irBlasterProvider).transmit(p.pulses);
+      await ref.read(irBlasterProvider).transmit(p);
       if (!context.mounted) return;
       messenger.showSnackBar(
         SnackBar(content: Text('Sent ${p.pulses.length} entries')),

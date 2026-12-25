@@ -1,13 +1,12 @@
-import 'package:remotify_ir/core/constants.dart';
+import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
 
 /// Access to the device's infrared emitter.
 abstract interface class IrBlaster {
   /// Whether the device has an IR emitter.
   Future<bool> hasIrEmitter();
 
-  /// Emits [pulses], alternating mark/space durations in microseconds
-  /// starting with a mark, modulated at [carrierHz].
-  Future<void> transmit(List<int> pulses, {int carrierHz = irCarrierHz});
+  /// Emits [pattern] once; see [IrPattern.pulsesFor] for [toggle].
+  Future<void> transmit(IrPattern pattern, {bool toggle = false});
 
   /// Carrier frequency ranges (Hz) supported by the emitter.
   Future<List<(int min, int max)>> carrierFrequencies();

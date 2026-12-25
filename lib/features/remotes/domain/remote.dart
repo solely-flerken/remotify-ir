@@ -1,3 +1,4 @@
+import 'package:remotify_ir/core/utils/list_equals.dart';
 import 'package:remotify_ir/core/utils/uuid.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
@@ -98,7 +99,7 @@ class Remote {
     return other is Remote &&
         other.id == id &&
         other.name == name &&
-        _listEquals(other.components, components) &&
+        listEquals(other.components, components) &&
         other.createdAt == createdAt &&
         other.updatedAt == updatedAt &&
         other.brand == brand &&
@@ -122,12 +123,4 @@ class Remote {
   String toString() =>
       'Remote(id: $id, name: $name, brand: $brand, model: $model, '
       'deviceType: $deviceType, components: ${components.length})';
-}
-
-bool _listEquals<T>(List<T> a, List<T> b) {
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
 }

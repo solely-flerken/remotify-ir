@@ -1,4 +1,5 @@
-/// IR carrier frequency in Hz. Fixed for all remotes and never stored.
+/// Default IR carrier frequency in Hz: captured patterns use it, and remote
+/// files store a carrier only when it differs.
 const int irCarrierHz = 38000;
 
 /// Use the simulated Receiver and IR Blaster (`--dart-define=FAKE_HARDWARE=true`).

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:remotify_ir/core/constants.dart';
 import 'package:remotify_ir/core/utils/json_text.dart';
 import 'package:remotify_ir/core/utils/result.dart';
 import 'package:remotify_ir/core/utils/uuid.dart';
@@ -53,6 +54,9 @@ Map<String, Object?> _encodeButton(RemoteButton b) => {
   // Optional additions: absent when unset, so no schemaVersion bump.
   if (b.text != null) 'text': b.text,
   if (b.color != null) 'color': b.color!.name,
+  if (b.pattern case final p? when p.carrierHz != irCarrierHz)
+    'carrierHz': p.carrierHz,
+  'toggled': ?b.pattern?.toggled,
 };
 
 /// Decodes a remote file. Lenient: unknown values are repaired, not rejected.
@@ -171,20 +175,30 @@ RemoteButton _decodeButton(Map<Object?, Object?> raw, String slot) {
     id: id is String ? id : newId(),
     slot: slot,
     label: _byName(Label.values, raw['label']) ?? Label.none,
-    pattern: _decodePattern(raw['pattern']),
+    pattern: _decodePattern(raw['pattern'], raw['carrierHz'], raw['toggled']),
     text: fitButtonText(decodeText(raw['text'])),
     color: _byName(ButtonColor.values, raw['color']),
   );
 }
 
-IrPattern? _decodePattern(Object? raw) {
+IrPattern? _decodePattern(Object? raw, Object? carrierHz, Object? toggled) {
   if (raw == null) return null;
-  if (raw is List && raw.isNotEmpty && raw.every((e) => e is int && e > 0)) {
-    return IrPattern(raw.cast<int>());
+  final pulses = _decodePulses(raw);
+  if (pulses == null) {
+    _log('dropping invalid pattern');
+    return null;
   }
-  _log('dropping invalid pattern');
-  return null;
+  return IrPattern(
+    pulses,
+    carrierHz: carrierHz is int && carrierHz > 0 ? carrierHz : irCarrierHz,
+    toggled: _decodePulses(toggled),
+  );
 }
+
+List<int>? _decodePulses(Object? raw) =>
+    raw is List && raw.isNotEmpty && raw.every((e) => e is int && e > 0)
+    ? raw.cast<int>()
+    : null;
 
 int _int(Object? v, int fallback) => v is num ? v.toInt() : fallback;
 

@@ -1,3 +1,4 @@
+import 'package:remotify_ir/core/utils/list_equals.dart';
 import 'package:remotify_ir/core/utils/uuid.dart';
 import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
@@ -125,7 +126,7 @@ class Component {
         other.w == w &&
         other.h == h &&
         other.shape == shape &&
-        _listEquals(other.buttons, buttons);
+        listEquals(other.buttons, buttons);
   }
 
   @override
@@ -135,12 +136,4 @@ class Component {
   @override
   String toString() =>
       'Component(id: $id, type: $type, at: $x,$y, size: ${w}x$h)';
-}
-
-bool _listEquals<T>(List<T> a, List<T> b) {
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
 }
