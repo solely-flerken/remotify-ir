@@ -19,6 +19,7 @@ class _SendIndicatorState extends State<SendIndicator>
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: _lit + _fade,
+    value: 1,
   );
 
   /// 1 while lit, then eases down to 0.
