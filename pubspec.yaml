@@ -32,6 +32,9 @@ flutter:
   uses-material-design: true
   generate: true
 
+  assets:
+    - assets/ir_index.json
+
   fonts:
     - family: Geist
       fonts:
