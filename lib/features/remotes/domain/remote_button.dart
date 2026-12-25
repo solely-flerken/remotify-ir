@@ -5,6 +5,15 @@ import 'package:remotify_ir/features/remotes/domain/label.dart';
 /// Longest text a button can carry.
 const int maxButtonTextLength = 8;
 
+/// [text] trimmed and cut to [maxButtonTextLength]; null when blank.
+String? fitButtonText(String? text) {
+  final trimmed = text?.trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  return trimmed.length > maxButtonTextLength
+      ? trimmed.substring(0, maxButtonTextLength).trimRight()
+      : trimmed;
+}
+
 /// A single button of a component, optionally mapped to a captured IR pattern.
 class RemoteButton {
   const RemoteButton({

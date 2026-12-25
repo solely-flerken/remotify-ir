@@ -151,12 +151,10 @@ List<String?> _fitTexts(GeneratedComponent g) {
   final labels = _fitLabels(g);
   return [
     for (var i = 0; i < labels.length; i++)
-      if (labels[i] != Label.none || i >= g.texts.length || g.texts[i] == null)
+      if (labels[i] != Label.none || i >= g.texts.length)
         null
       else
-        g.texts[i]!.length > maxButtonTextLength
-            ? g.texts[i]!.substring(0, maxButtonTextLength)
-            : g.texts[i],
+        fitButtonText(g.texts[i]),
   ];
 }
 

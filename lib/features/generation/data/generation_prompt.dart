@@ -1,11 +1,15 @@
 import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
+import 'package:remotify_ir/features/remotes/domain/device_type.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 
 /// Schema value of "no colour" in the `colors` array.
 const String noButtonColor = 'default';
+
+/// Schema value of "device type unclear".
+const String unknownDeviceType = 'unknown';
 
 List<String> _names(List<Enum> values) => [for (final v in values) v.name];
 
@@ -14,9 +18,25 @@ List<String> _names(List<Enum> values) => [for (final v in values) v.name];
 Map<String, Object?> buildGenerationSchema() => {
   'type': 'object',
   'additionalProperties': false,
-  'required': ['name', 'components'],
+  'required': ['name', 'brand', 'model', 'deviceType', 'components'],
   'properties': {
     'name': {'type': 'string', 'description': 'Short name for the remote.'},
+    'brand': {
+      'type': 'string',
+      'description':
+          'Brand exactly as printed on the remote, "" if none is visible.',
+    },
+    'model': {
+      'type': 'string',
+      'description':
+          'Model number exactly as printed on the remote, "" if none is '
+          'visible.',
+    },
+    'deviceType': {
+      'type': 'string',
+      'description': 'The kind of device the remote controls.',
+      'enum': [...deviceTypes, unknownDeviceType],
+    },
     'components': {
       'type': 'array',
       'items': {
@@ -83,6 +103,8 @@ You are looking at a photo of a TV-style IR remote control. Describe it as a lay
 
 ${_layoutRules(columns)}
 - name: a short name from any brand or model text visible on the remote (for example "Samsung TV"), or else a generic one like "TV Remote".
+- brand, model: copy them exactly as printed on the remote. Never guess or infer them from the design; leave "" when not legible.
+- deviceType: what the remote controls; $unknownDeviceType if unclear.
 - If the photo doesn't show a remote control, return an empty components list.
 ''';
 }
@@ -111,7 +133,7 @@ Compare the layout carefully with the photo and return the complete corrected la
 $task
 
 ${_layoutRules(columns)}
-- name: any short name; it is ignored.
+- name: any short name; brand and model: ""; deviceType: $unknownDeviceType. All four are ignored.
 ''';
 }
 

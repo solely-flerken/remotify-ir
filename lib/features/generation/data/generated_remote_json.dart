@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:remotify_ir/core/utils/json_text.dart';
 import 'package:remotify_ir/core/utils/result.dart';
 import 'package:remotify_ir/features/generation/domain/generated_remote.dart';
 import 'package:remotify_ir/features/generation/domain/generation_failure.dart';
@@ -10,6 +11,7 @@ import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
+import 'package:remotify_ir/features/remotes/domain/device_type.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
 
 /// Encodes [components] in the output schema's shape, for the refine prompt.
@@ -73,6 +75,9 @@ Result<GeneratedRemote> decodeGeneratedRemote(Object? json) {
   return Ok(
     GeneratedRemote(
       name: name is String ? name.trim() : '',
+      brand: decodeText(json['brand']),
+      model: decodeText(json['model']),
+      deviceType: decodeDeviceType(json['deviceType']),
       components: components,
     ),
   );
@@ -102,7 +107,7 @@ GeneratedComponent? _decodeComponent(Object? raw) {
     h: h,
     shape: shape,
     labels: labels,
-    texts: _list(raw['texts'], _text),
+    texts: _list(raw['texts'], decodeText),
     colors: _list(
       raw['colors'],
       (v) => v == noButtonColor ? null : _byName(ButtonColor.values, v),
@@ -112,12 +117,6 @@ GeneratedComponent? _decodeComponent(Object? raw) {
 
 List<T?> _list<T>(Object? raw, T? Function(Object?) decode) =>
     raw is List ? [for (final v in raw) decode(v)] : <T?>[];
-
-String? _text(Object? v) {
-  if (v is! String) return null;
-  final t = v.trim();
-  return t.isEmpty ? null : t;
-}
 
 int? _int(Object? v) => switch (v) {
   int() => v,

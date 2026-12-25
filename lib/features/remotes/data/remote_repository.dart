@@ -75,6 +75,9 @@ class RemoteRepository {
   Future<Remote> newDraft({
     String? name,
     List<Component> components = const [],
+    String? brand,
+    String? model,
+    String? deviceType,
   }) async {
     await _ensureLoaded();
     return Remote.create(
@@ -86,6 +89,9 @@ class RemoteRepository {
             bases: _defaultNameBases,
           ),
       components: components,
+      brand: brand,
+      model: model,
+      deviceType: deviceType,
       now: _clock().toUtc(),
     );
   }
@@ -121,13 +127,7 @@ class RemoteRepository {
     for (final imported in remotes) {
       final r = _safeId.hasMatch(imported.id)
           ? imported
-          : Remote(
-              id: newId(),
-              name: imported.name,
-              components: imported.components,
-              createdAt: imported.createdAt,
-              updatedAt: imported.updatedAt,
-            );
+          : imported.copyWith(id: newId());
       final existing = _cache[r.id];
       if (existing == null) {
         added++;

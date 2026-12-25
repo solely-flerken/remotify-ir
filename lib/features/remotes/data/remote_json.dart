@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:remotify_ir/core/utils/json_text.dart';
 import 'package:remotify_ir/core/utils/result.dart';
 import 'package:remotify_ir/core/utils/uuid.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
@@ -8,6 +9,7 @@ import 'package:remotify_ir/features/remotes/domain/button_color.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/component_spec.dart';
 import 'package:remotify_ir/features/remotes/domain/component_type.dart';
+import 'package:remotify_ir/features/remotes/domain/device_type.dart';
 import 'package:remotify_ir/features/remotes/domain/label.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
@@ -25,6 +27,10 @@ Map<String, Object?> encodeRemote(Remote r) => {
   'name': r.name,
   'createdAt': r.createdAt.toUtc().toIso8601String(),
   'updatedAt': r.updatedAt.toUtc().toIso8601String(),
+  // Optional additions: absent when unset, so no schemaVersion bump.
+  if (r.brand != null) 'brand': r.brand,
+  if (r.model != null) 'model': r.model,
+  if (r.deviceType != null) 'deviceType': r.deviceType,
   'components': [for (final c in r.components) _encodeComponent(c)],
 };
 
@@ -88,6 +94,9 @@ Result<Remote> decodeRemote(Object? json) {
         components: components,
         createdAt: DateTime.parse(createdAt).toUtc(),
         updatedAt: DateTime.parse(updatedAt).toUtc(),
+        brand: decodeText(json['brand']),
+        model: decodeText(json['model']),
+        deviceType: decodeDeviceType(json['deviceType']),
       ),
     );
   } on Object catch (e) {
@@ -163,18 +172,9 @@ RemoteButton _decodeButton(Map<Object?, Object?> raw, String slot) {
     slot: slot,
     label: _byName(Label.values, raw['label']) ?? Label.none,
     pattern: _decodePattern(raw['pattern']),
-    text: _decodeText(raw['text']),
+    text: fitButtonText(decodeText(raw['text'])),
     color: _byName(ButtonColor.values, raw['color']),
   );
-}
-
-String? _decodeText(Object? raw) {
-  if (raw is! String) return null;
-  final t = raw.trim();
-  if (t.isEmpty) return null;
-  return t.length > maxButtonTextLength
-      ? t.substring(0, maxButtonTextLength)
-      : t;
 }
 
 IrPattern? _decodePattern(Object? raw) {

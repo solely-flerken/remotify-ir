@@ -95,6 +95,9 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
                   // Empty suggestion -> default "Remote N".
                   name: value.name.isEmpty ? null : value.name,
                   components: components,
+                  brand: value.brand,
+                  model: value.model,
+                  deviceType: value.deviceType,
                 );
             return Ok((draft: draft, photo: bytes));
           case Err(:final message, :final reason):
