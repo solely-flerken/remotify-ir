@@ -64,6 +64,42 @@
   "newRemoteChooseGallery": "Choose from gallery",
   "newRemoteCameraFailed": "Couldn't open the camera.",
   "newRemoteGalleryFailed": "Couldn't open the gallery.",
+  "newRemoteChooseDatabase": "Choose from database",
+
+  "@_DEVICE_PICKER": {},
+  "devicePickerTitle": "Choose from database",
+  "devicePickerHeading": "Find your device",
+  "devicePickerHint": "Type the brand, the model or the number on the remote.",
+  "devicePickerSearchHint": "e.g. Samsung BN59-01315J",
+  "devicePickerTypes": "TYPES",
+  "devicePickerBrands": "BRANDS",
+  "devicePickerModels": "MODELS",
+  "devicePickerNoResults": "Nothing found. Try only the brand.",
+  "devicePickerLoadFailed": "Couldn't load the IR database.",
+  "devicePickerCodeCount": "{count, plural, =1{1 button} other{{count} buttons}}",
+  "@devicePickerCodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "devicePickerModelCount": "{count, plural, =1{1 model} other{{count} models}}",
+  "@devicePickerModelCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceTypeName": "{type, select, air_purifier{Air purifier} audio_and_video_receiver{AV receiver} bidet{Bidet} blu_ray{Blu-ray player} cable_box{Cable box} camera{Camera} car_multimedia{Car multimedia} cctv{CCTV} cd_player{CD player} clock{Clock} computer{Computer} console{Game console} converter{Converter} digital_sign{Digital sign} dust_collector{Dust collector} dvb_t{DVB-T receiver} dvd_player{DVD player} fan{Fan} fireplace{Fireplace} handicap_ceiling_lift{Ceiling lift} head_unit{Car radio} heater{Heater} humidifier{Humidifier} kvm{KVM switch} laserdisc{LaserDisc player} led_lighting{LED lighting} minidisc{MiniDisc player} miscellaneous{Miscellaneous} monitor{Monitor} multimedia{Multimedia} picture_frame{Picture frame} projector{Projector} soundbar{Soundbar} speaker{Speaker} streaming_device{Streaming device} supersonic{Supersonic} touchscreen_display{Touchscreen display} toy{Toy} tv{TV} tv_tuner{TV tuner} universal_tv_remote{Universal TV remote} vacuum_cleaner{Vacuum cleaner} vcr{VCR} videoconferencing{Videoconferencing} whiteboard{Whiteboard} window_cleaner{Window cleaner} other{{type}}}",
+  "@deviceTypeName": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
 
   "@_GENERATING": {},
   "generatingReadFailed": "Couldn't read this remote",

@@ -257,6 +257,84 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open the gallery.'**
   String get newRemoteGalleryFailed;
 
+  /// No description provided for @newRemoteChooseDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from database'**
+  String get newRemoteChooseDatabase;
+
+  /// No description provided for @devicePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from database'**
+  String get devicePickerTitle;
+
+  /// No description provided for @devicePickerHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your device'**
+  String get devicePickerHeading;
+
+  /// No description provided for @devicePickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the brand, the model or the number on the remote.'**
+  String get devicePickerHint;
+
+  /// No description provided for @devicePickerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Samsung BN59-01315J'**
+  String get devicePickerSearchHint;
+
+  /// No description provided for @devicePickerTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'TYPES'**
+  String get devicePickerTypes;
+
+  /// No description provided for @devicePickerBrands.
+  ///
+  /// In en, this message translates to:
+  /// **'BRANDS'**
+  String get devicePickerBrands;
+
+  /// No description provided for @devicePickerModels.
+  ///
+  /// In en, this message translates to:
+  /// **'MODELS'**
+  String get devicePickerModels;
+
+  /// No description provided for @devicePickerNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found. Try only the brand.'**
+  String get devicePickerNoResults;
+
+  /// No description provided for @devicePickerLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the IR database.'**
+  String get devicePickerLoadFailed;
+
+  /// No description provided for @devicePickerCodeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 button} other{{count} buttons}}'**
+  String devicePickerCodeCount(int count);
+
+  /// No description provided for @devicePickerModelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 model} other{{count} models}}'**
+  String devicePickerModelCount(int count);
+
+  /// No description provided for @deviceTypeName.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, air_purifier{Air purifier} audio_and_video_receiver{AV receiver} bidet{Bidet} blu_ray{Blu-ray player} cable_box{Cable box} camera{Camera} car_multimedia{Car multimedia} cctv{CCTV} cd_player{CD player} clock{Clock} computer{Computer} console{Game console} converter{Converter} digital_sign{Digital sign} dust_collector{Dust collector} dvb_t{DVB-T receiver} dvd_player{DVD player} fan{Fan} fireplace{Fireplace} handicap_ceiling_lift{Ceiling lift} head_unit{Car radio} heater{Heater} humidifier{Humidifier} kvm{KVM switch} laserdisc{LaserDisc player} led_lighting{LED lighting} minidisc{MiniDisc player} miscellaneous{Miscellaneous} monitor{Monitor} multimedia{Multimedia} picture_frame{Picture frame} projector{Projector} soundbar{Soundbar} speaker{Speaker} streaming_device{Streaming device} supersonic{Supersonic} touchscreen_display{Touchscreen display} toy{Toy} tv{TV} tv_tuner{TV tuner} universal_tv_remote{Universal TV remote} vacuum_cleaner{Vacuum cleaner} vcr{VCR} videoconferencing{Videoconferencing} whiteboard{Whiteboard} window_cleaner{Window cleaner} other{{type}}}'**
+  String deviceTypeName(String type);
+
   /// No description provided for @generatingReadFailed.
   ///
   /// In en, this message translates to:

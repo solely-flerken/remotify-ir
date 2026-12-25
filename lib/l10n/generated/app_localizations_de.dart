@@ -109,6 +109,115 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Galerie konnte nicht geöffnet werden.';
 
   @override
+  String get newRemoteChooseDatabase => 'Aus Datenbank wählen';
+
+  @override
+  String get devicePickerTitle => 'Aus Datenbank wählen';
+
+  @override
+  String get devicePickerHeading => 'Finde dein Gerät';
+
+  @override
+  String get devicePickerHint =>
+      'Gib die Marke, das Modell oder die Nummer auf der Fernbedienung ein.';
+
+  @override
+  String get devicePickerSearchHint => 'z. B. Samsung BN59-01315J';
+
+  @override
+  String get devicePickerTypes => 'GERÄTETYPEN';
+
+  @override
+  String get devicePickerBrands => 'MARKEN';
+
+  @override
+  String get devicePickerModels => 'MODELLE';
+
+  @override
+  String get devicePickerNoResults =>
+      'Nichts gefunden. Versuch es nur mit der Marke.';
+
+  @override
+  String get devicePickerLoadFailed =>
+      'Die IR-Datenbank konnte nicht geladen werden.';
+
+  @override
+  String devicePickerCodeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tasten',
+      one: '1 Taste',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String devicePickerModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Modelle',
+      one: '1 Modell',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deviceTypeName(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'air_purifier': 'Luftreiniger',
+      'audio_and_video_receiver': 'AV-Receiver',
+      'bidet': 'Bidet',
+      'blu_ray': 'Blu-ray-Player',
+      'cable_box': 'Kabelbox',
+      'camera': 'Kamera',
+      'car_multimedia': 'Auto-Multimedia',
+      'cctv': 'Videoüberwachung',
+      'cd_player': 'CD-Player',
+      'clock': 'Uhr',
+      'computer': 'Computer',
+      'console': 'Spielkonsole',
+      'converter': 'Konverter',
+      'digital_sign': 'Digitale Anzeige',
+      'dust_collector': 'Staubabsauger',
+      'dvb_t': 'DVB-T-Empfänger',
+      'dvd_player': 'DVD-Player',
+      'fan': 'Ventilator',
+      'fireplace': 'Kamin',
+      'handicap_ceiling_lift': 'Deckenlift',
+      'head_unit': 'Autoradio',
+      'heater': 'Heizung',
+      'humidifier': 'Luftbefeuchter',
+      'kvm': 'KVM-Switch',
+      'laserdisc': 'LaserDisc-Player',
+      'led_lighting': 'LED-Beleuchtung',
+      'minidisc': 'MiniDisc-Player',
+      'miscellaneous': 'Sonstiges',
+      'monitor': 'Monitor',
+      'multimedia': 'Multimedia',
+      'picture_frame': 'Bilderrahmen',
+      'projector': 'Beamer',
+      'soundbar': 'Soundbar',
+      'speaker': 'Lautsprecher',
+      'streaming_device': 'Streaming-Gerät',
+      'supersonic': 'Supersonic',
+      'touchscreen_display': 'Touchscreen-Display',
+      'toy': 'Spielzeug',
+      'tv': 'Fernseher',
+      'tv_tuner': 'TV-Tuner',
+      'universal_tv_remote': 'Universal-TV-Fernbedienung',
+      'vacuum_cleaner': 'Staubsauger',
+      'vcr': 'Videorekorder',
+      'videoconferencing': 'Videokonferenz',
+      'whiteboard': 'Whiteboard',
+      'window_cleaner': 'Fensterreiniger',
+      'other': '$type',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get generatingReadFailed => 'Fernbedienung nicht erkannt';
 
   @override

@@ -106,6 +106,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newRemoteGalleryFailed => 'Couldn\'t open the gallery.';
 
   @override
+  String get newRemoteChooseDatabase => 'Choose from database';
+
+  @override
+  String get devicePickerTitle => 'Choose from database';
+
+  @override
+  String get devicePickerHeading => 'Find your device';
+
+  @override
+  String get devicePickerHint =>
+      'Type the brand, the model or the number on the remote.';
+
+  @override
+  String get devicePickerSearchHint => 'e.g. Samsung BN59-01315J';
+
+  @override
+  String get devicePickerTypes => 'TYPES';
+
+  @override
+  String get devicePickerBrands => 'BRANDS';
+
+  @override
+  String get devicePickerModels => 'MODELS';
+
+  @override
+  String get devicePickerNoResults => 'Nothing found. Try only the brand.';
+
+  @override
+  String get devicePickerLoadFailed => 'Couldn\'t load the IR database.';
+
+  @override
+  String devicePickerCodeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buttons',
+      one: '1 button',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String devicePickerModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count models',
+      one: '1 model',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deviceTypeName(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'air_purifier': 'Air purifier',
+      'audio_and_video_receiver': 'AV receiver',
+      'bidet': 'Bidet',
+      'blu_ray': 'Blu-ray player',
+      'cable_box': 'Cable box',
+      'camera': 'Camera',
+      'car_multimedia': 'Car multimedia',
+      'cctv': 'CCTV',
+      'cd_player': 'CD player',
+      'clock': 'Clock',
+      'computer': 'Computer',
+      'console': 'Game console',
+      'converter': 'Converter',
+      'digital_sign': 'Digital sign',
+      'dust_collector': 'Dust collector',
+      'dvb_t': 'DVB-T receiver',
+      'dvd_player': 'DVD player',
+      'fan': 'Fan',
+      'fireplace': 'Fireplace',
+      'handicap_ceiling_lift': 'Ceiling lift',
+      'head_unit': 'Car radio',
+      'heater': 'Heater',
+      'humidifier': 'Humidifier',
+      'kvm': 'KVM switch',
+      'laserdisc': 'LaserDisc player',
+      'led_lighting': 'LED lighting',
+      'minidisc': 'MiniDisc player',
+      'miscellaneous': 'Miscellaneous',
+      'monitor': 'Monitor',
+      'multimedia': 'Multimedia',
+      'picture_frame': 'Picture frame',
+      'projector': 'Projector',
+      'soundbar': 'Soundbar',
+      'speaker': 'Speaker',
+      'streaming_device': 'Streaming device',
+      'supersonic': 'Supersonic',
+      'touchscreen_display': 'Touchscreen display',
+      'toy': 'Toy',
+      'tv': 'TV',
+      'tv_tuner': 'TV tuner',
+      'universal_tv_remote': 'Universal TV remote',
+      'vacuum_cleaner': 'Vacuum cleaner',
+      'vcr': 'VCR',
+      'videoconferencing': 'Videoconferencing',
+      'whiteboard': 'Whiteboard',
+      'window_cleaner': 'Window cleaner',
+      'other': '$type',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get generatingReadFailed => 'Couldn\'t read this remote';
 
   @override

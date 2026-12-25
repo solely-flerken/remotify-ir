@@ -7,6 +7,7 @@ import 'package:remotify_ir/features/debug/presentation/debug_screen.dart';
 import 'package:remotify_ir/features/editor/presentation/editor_screen.dart';
 import 'package:remotify_ir/features/generation/presentation/generating_screen.dart';
 import 'package:remotify_ir/features/generation/presentation/new_remote_screen.dart';
+import 'package:remotify_ir/features/irdb/presentation/device_picker_screen.dart';
 import 'package:remotify_ir/features/remotes/presentation/remotes_list_screen.dart';
 import 'package:remotify_ir/features/remotes/presentation/remote_screen.dart';
 import 'package:remotify_ir/features/settings/presentation/settings_screen.dart';
@@ -70,6 +71,12 @@ final routerProvider = Provider<GoRouter>(
             ),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/device-picker',
+        name: 'devicePicker',
+        pageBuilder: (context, state) =>
+            MaterialPage(key: state.pageKey, child: const DevicePickerScreen()),
       ),
       GoRoute(
         path: '/edit',
