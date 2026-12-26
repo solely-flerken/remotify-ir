@@ -6,6 +6,12 @@ import 'package:remotify_ir/features/hardware/domain/ir_blaster.dart';
 import 'package:remotify_ir/features/hardware/domain/receiver.dart';
 import 'package:remotify_ir/features/hardware/ir_blaster_provider.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
+import 'package:remotify_ir/features/irdb/domain/ir_button_mapping.dart';
+import 'package:remotify_ir/features/irdb/domain/ir_database.dart';
+import 'package:remotify_ir/features/irdb/domain/ir_names.dart';
+import 'package:remotify_ir/features/irdb/irdb_providers.dart';
+import 'package:remotify_ir/features/irdb/presentation/ir_device_search.dart';
+import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/presentation/hold_to_send.dart';
 import 'package:remotify_ir/features/remotes/presentation/send_indicator.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
@@ -13,9 +19,11 @@ import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/inline_alert.dart';
+import 'package:remotify_ir/shared/widgets/outline_button.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_button_view.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_view.dart';
+import 'package:remotify_ir/shared/widgets/status_notice.dart';
 
 class RemoteScreen extends ConsumerStatefulWidget {
   const RemoteScreen({super.key, required this.remoteId});
@@ -30,6 +38,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   late final HoldToSend _sender;
   late final AppLifecycleListener _lifecycle;
   final _sent = ValueNotifier<int>(0);
+  final _status = StatusNoticeController();
   bool _noEmitter = false;
 
   @override
@@ -55,7 +64,51 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     _sender.dispose();
     _lifecycle.dispose();
     _sent.dispose();
+    _status.dispose();
     super.dispose();
+  }
+
+  /// Lets the user pick a device from the IR database, then gives the
+  /// buttons without a signal its codes and says how many got one.
+  Future<void> _mapFromDatabase(Remote remote) async {
+    final IrDeviceFit fit = (
+      buttons: remote.unmappedCount,
+      fills: (codeSet) => fillsFor(remote, codeSet).length,
+    );
+    final device = await context.pushNamed<IrDevice>(
+      'devicePicker',
+      extra: fit,
+    );
+    if (device == null || !mounted) return;
+    // Loaded already: the picker only returns a device once it has the
+    // database, which stays loaded.
+    final database = await ref.read(irDatabaseProvider.future);
+    if (!mounted) return;
+    final fills = fillsFor(remote, database.codeSets[device.set]);
+    final l10n = context.l10n;
+    // The remote shows its new signals as soon as the save starts; say so in
+    // the same frame rather than after the file is written.
+    final saving = ref
+        .read(remoteRepositoryProvider)
+        .save(applyFills(remote, fills));
+    _status.show(
+      StatusMessage(
+        title: deviceName(device),
+        text: l10n.remoteMappedFromDatabase(fills.length, remote.unmappedCount),
+      ),
+    );
+    try {
+      await saving;
+    } on Exception {
+      if (!mounted) return;
+      _status.show(
+        StatusMessage(
+          title: l10n.remoteMapFailedTitle,
+          text: l10n.remoteMapFailed,
+          tone: StatusTone.error,
+        ),
+      );
+    }
   }
 
   @override
@@ -76,6 +129,9 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         ReceiverConnectionState.connected;
 
     return Scaffold(
+      // Nothing here takes text, so a keyboard still closing from the screen
+      // before must not resize the remote.
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Column(
           children: [
@@ -101,6 +157,14 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                               )
                             : null,
                       ),
+                      // Disabled without empty buttons: nothing to fill.
+                      IconButton(
+                        icon: const Icon(Icons.manage_search),
+                        tooltip: l10n.remoteMapFromDatabase,
+                        onPressed: hasUnmapped
+                            ? () => _mapFromDatabase(remote)
+                            : null,
+                      ),
                       IconButton(
                         icon: const Icon(Icons.edit_outlined),
                         tooltip: l10n.remoteEdit,
@@ -111,6 +175,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                       ),
                     ],
             ),
+            StatusNotice(controller: _status),
             if (showBanner)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
@@ -167,10 +232,6 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (!connected) ...[
-                      InlineAlert(l10n.remoteNoReceiver),
-                      const SizedBox(height: 8),
-                    ],
                     PrimaryButton(
                       label: l10n.remoteCaptureButtons,
                       onPressed: connected
@@ -179,6 +240,13 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                               pathParameters: {'id': widget.remoteId},
                             )
                           : null,
+                    ),
+                    const SizedBox(height: 10),
+                    // Needs no Receiver, so it's the way on without one.
+                    OutlineButton(
+                      label: l10n.remoteMapFromDatabase,
+                      icon: Icons.manage_search,
+                      onPressed: () => _mapFromDatabase(remote),
                     ),
                     const SizedBox(height: 12),
                     HelperText(

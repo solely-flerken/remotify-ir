@@ -51,9 +51,22 @@
   "remoteBack": "Back to remotes",
   "remoteEdit": "Edit remote",
   "remoteCaptureButtons": "Capture buttons",
+  "remoteMapFromDatabase": "Map from database",
+  "remoteMappedFromDatabase": "{total, plural, =1{Mapped {count} of 1 button} other{Mapped {count} of {total} buttons}}",
+  "@remoteMappedFromDatabase": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "remoteMapFailedTitle": "Mapping failed",
+  "remoteMapFailed": "Couldn't save the remote.",
   "remoteNoBlaster": "This phone has no IR blaster, so sending is unavailable.",
   "remoteUnmappedHint": "Outlined buttons are still unmapped",
-  "remoteNoReceiver": "No IR receiver connected.",
   "remoteNoSignalHint": "Buttons do nothing until they have a signal",
   "remotePlugInReceiver": "Plug in the receiver to capture buttons",
 
@@ -80,6 +93,17 @@
   "@devicePickerCodeCount": {
     "placeholders": {
       "count": {
+        "type": "int"
+      }
+    }
+  },
+  "devicePickerFills": "{total, plural, =1{{count} of 1 button} other{{count} of {total} buttons}}",
+  "@devicePickerFills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
         "type": "int"
       }
     }

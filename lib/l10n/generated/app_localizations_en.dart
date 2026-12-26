@@ -70,14 +70,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remoteCaptureButtons => 'Capture buttons';
 
   @override
+  String get remoteMapFromDatabase => 'Map from database';
+
+  @override
+  String remoteMappedFromDatabase(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Mapped $count of $total buttons',
+      one: 'Mapped $count of 1 button',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remoteMapFailedTitle => 'Mapping failed';
+
+  @override
+  String get remoteMapFailed => 'Couldn\'t save the remote.';
+
+  @override
   String get remoteNoBlaster =>
       'This phone has no IR blaster, so sending is unavailable.';
 
   @override
   String get remoteUnmappedHint => 'Outlined buttons are still unmapped';
-
-  @override
-  String get remoteNoReceiver => 'No IR receiver connected.';
 
   @override
   String get remoteNoSignalHint =>
@@ -143,6 +160,17 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count buttons',
       one: '1 button',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String devicePickerFills(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count of $total buttons',
+      one: '$count of 1 button',
     );
     return '$_temp0';
   }

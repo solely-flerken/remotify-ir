@@ -70,14 +70,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remoteCaptureButtons => 'Tasten anlernen';
 
   @override
+  String get remoteMapFromDatabase => 'Aus Datenbank belegen';
+
+  @override
+  String remoteMappedFromDatabase(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count von $total Tasten belegt',
+      one: '$count von 1 Taste belegt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remoteMapFailedTitle => 'Belegung fehlgeschlagen';
+
+  @override
+  String get remoteMapFailed =>
+      'Die Fernbedienung konnte nicht gespeichert werden.';
+
+  @override
   String get remoteNoBlaster =>
       'Dieses Handy hat keinen IR-Sender, daher kann nichts gesendet werden.';
 
   @override
   String get remoteUnmappedHint => 'Umrandete Tasten sind noch nicht belegt';
-
-  @override
-  String get remoteNoReceiver => 'Kein IR-Empfänger verbunden.';
 
   @override
   String get remoteNoSignalHint =>
@@ -148,6 +166,17 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: '$count Tasten',
       one: '1 Taste',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String devicePickerFills(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count von $total Tasten',
+      one: '$count von 1 Taste',
     );
     return '$_temp0';
   }

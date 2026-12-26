@@ -24,9 +24,12 @@
   "remoteBack": "Zurück",
   "remoteEdit": "Bearbeiten",
   "remoteCaptureButtons": "Tasten anlernen",
+  "remoteMapFromDatabase": "Aus Datenbank belegen",
+  "remoteMappedFromDatabase": "{total, plural, =1{{count} von 1 Taste belegt} other{{count} von {total} Tasten belegt}}",
+  "remoteMapFailedTitle": "Belegung fehlgeschlagen",
+  "remoteMapFailed": "Die Fernbedienung konnte nicht gespeichert werden.",
   "remoteNoBlaster": "Dieses Handy hat keinen IR-Sender, daher kann nichts gesendet werden.",
   "remoteUnmappedHint": "Umrandete Tasten sind noch nicht belegt",
-  "remoteNoReceiver": "Kein IR-Empfänger verbunden.",
   "remoteNoSignalHint": "Tasten ohne angelerntes Signal reagieren nicht",
   "remotePlugInReceiver": "Schließe den Empfänger an, um Tasten anzulernen",
 
@@ -50,6 +53,7 @@
   "devicePickerNoResults": "Nichts gefunden. Versuch es nur mit der Marke.",
   "devicePickerLoadFailed": "Die IR-Datenbank konnte nicht geladen werden.",
   "devicePickerCodeCount": "{count, plural, =1{1 Taste} other{{count} Tasten}}",
+  "devicePickerFills": "{total, plural, =1{{count} von 1 Taste} other{{count} von {total} Tasten}}",
   "devicePickerModelCount": "{count, plural, =1{1 Modell} other{{count} Modelle}}",
   "deviceTypeName": "{type, select, air_purifier{Luftreiniger} audio_and_video_receiver{AV-Receiver} bidet{Bidet} blu_ray{Blu-ray-Player} cable_box{Kabelbox} camera{Kamera} car_multimedia{Auto-Multimedia} cctv{Videoüberwachung} cd_player{CD-Player} clock{Uhr} computer{Computer} console{Spielkonsole} converter{Konverter} digital_sign{Digitale Anzeige} dust_collector{Staubabsauger} dvb_t{DVB-T-Empfänger} dvd_player{DVD-Player} fan{Ventilator} fireplace{Kamin} handicap_ceiling_lift{Deckenlift} head_unit{Autoradio} heater{Heizung} humidifier{Luftbefeuchter} kvm{KVM-Switch} laserdisc{LaserDisc-Player} led_lighting{LED-Beleuchtung} minidisc{MiniDisc-Player} miscellaneous{Sonstiges} monitor{Monitor} multimedia{Multimedia} picture_frame{Bilderrahmen} projector{Beamer} soundbar{Soundbar} speaker{Lautsprecher} streaming_device{Streaming-Gerät} supersonic{Supersonic} touchscreen_display{Touchscreen-Display} toy{Spielzeug} tv{Fernseher} tv_tuner{TV-Tuner} universal_tv_remote{Universal-TV-Fernbedienung} vacuum_cleaner{Staubsauger} vcr{Videorekorder} videoconferencing{Videokonferenz} whiteboard{Whiteboard} window_cleaner{Fensterreiniger} other{{type}}}",
 

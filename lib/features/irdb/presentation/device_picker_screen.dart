@@ -8,7 +8,10 @@ import 'package:remotify_ir/shared/widgets/app_header.dart';
 /// Picks a device from the IR database by search, and pops with it; pops with
 /// nothing when left.
 class DevicePickerScreen extends StatelessWidget {
-  const DevicePickerScreen({super.key});
+  const DevicePickerScreen({super.key, this.fit});
+
+  /// See [IrDeviceSearch.fit].
+  final IrDeviceFit? fit;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +52,7 @@ class DevicePickerScreen extends StatelessWidget {
             ),
             Expanded(
               child: IrDeviceSearch(
+                fit: fit,
                 onPicked: (device) => context.pop<IrDevice>(device),
               ),
             ),

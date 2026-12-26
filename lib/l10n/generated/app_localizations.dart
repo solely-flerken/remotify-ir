@@ -191,6 +191,30 @@ abstract class AppLocalizations {
   /// **'Capture buttons'**
   String get remoteCaptureButtons;
 
+  /// No description provided for @remoteMapFromDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Map from database'**
+  String get remoteMapFromDatabase;
+
+  /// No description provided for @remoteMappedFromDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{Mapped {count} of 1 button} other{Mapped {count} of {total} buttons}}'**
+  String remoteMappedFromDatabase(int count, int total);
+
+  /// No description provided for @remoteMapFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mapping failed'**
+  String get remoteMapFailedTitle;
+
+  /// No description provided for @remoteMapFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the remote.'**
+  String get remoteMapFailed;
+
   /// No description provided for @remoteNoBlaster.
   ///
   /// In en, this message translates to:
@@ -202,12 +226,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Outlined buttons are still unmapped'**
   String get remoteUnmappedHint;
-
-  /// No description provided for @remoteNoReceiver.
-  ///
-  /// In en, this message translates to:
-  /// **'No IR receiver connected.'**
-  String get remoteNoReceiver;
 
   /// No description provided for @remoteNoSignalHint.
   ///
@@ -322,6 +340,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 button} other{{count} buttons}}'**
   String devicePickerCodeCount(int count);
+
+  /// No description provided for @devicePickerFills.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{count} of 1 button} other{{count} of {total} buttons}}'**
+  String devicePickerFills(int count, int total);
 
   /// No description provided for @devicePickerModelCount.
   ///

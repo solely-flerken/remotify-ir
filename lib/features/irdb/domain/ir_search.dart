@@ -21,7 +21,7 @@ class IrSearchResult {
   /// By device count.
   final List<IrBrandMatch> brands;
 
-  /// By [deviceName].
+  /// By rank, then [deviceName].
   final List<IrDevice> devices;
 
   bool get isEmpty => types.isEmpty && brands.isEmpty && devices.isEmpty;
@@ -32,15 +32,20 @@ class IrSearchResult {
 /// Each word of a query must occur in what it finds, compared by [irNameKey]
 /// so case, spaces and dashes don't matter ("bn5901315" finds
 /// "BN59-01315J"). A type is matched by its name, a brand by its name and
-/// its type's, a device by its brand, model and type. Built once per database
-/// and language, then cheap to query.
+/// its type's, a device by its brand, model and type. Built once per set of
+/// devices and language, then cheap to query.
 class IrSearch {
-  /// [typeName] gives a device type's name in the user's language.
-  IrSearch(IrDatabase database, {required String Function(String) typeName}) {
+  /// Searches [devices]. [typeName] gives a device type's name in the user's
+  /// language. With [rank], devices with a higher rank come first.
+  IrSearch(
+    Iterable<IrDevice> devices, {
+    required String Function(String) typeName,
+    int Function(IrDevice device)? rank,
+  }) {
     final typeKeys = <String, String>{};
     final typeCounts = <String, int>{};
     final brands = <String, _Brand>{};
-    for (final device in database.devices) {
+    for (final device in devices) {
       final type = device.type;
       final typeKey = typeKeys.putIfAbsent(
         type,
@@ -58,6 +63,7 @@ class IrSearch {
         device: device,
         key: brandKey + irNameKey(device.model) + typeKey,
         name: deviceName(device),
+        rank: rank?.call(device) ?? 0,
       ));
     }
     _types = [
@@ -66,13 +72,15 @@ class IrSearch {
     ]..sort((a, b) => b.match.devices - a.match.devices);
     _brands = brands.values.toList()..sort((a, b) => b.devices - a.devices);
     _devices.sort(
-      (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      (a, b) => a.rank != b.rank
+          ? b.rank - a.rank
+          : a.name.toLowerCase().compareTo(b.name.toLowerCase()),
     );
   }
 
   late final List<({IrTypeMatch match, String key})> _types;
   late final List<_Brand> _brands;
-  final _devices = <({IrDevice device, String key, String name})>[];
+  final _devices = <({IrDevice device, String key, String name, int rank})>[];
 
   /// Empty for a query without letters or digits.
   IrSearchResult search(String query) {

@@ -87,6 +87,20 @@ const Map<Label, List<String>> _aliases = {
   Label.timer: ['timer', 'offtimer'],
 };
 
+/// Second meanings of names with a primary label above: remotes without arrow
+/// keys or seek buttons name volume `up`/`down` and tracks `back`/`forward`.
+const Map<Label, List<String>> _fallbackAliases = {
+  Label.volUp: ['up'],
+  Label.volDown: ['down'],
+  Label.previous: ['back', 'backward', 'backwards'],
+  Label.next: ['forward', 'foward', 'fwd'],
+};
+
+final Map<String, Label> _fallbackLabelByName = {
+  for (final entry in _fallbackAliases.entries)
+    for (final alias in entry.value) alias: entry.key,
+};
+
 final Map<String, Label> _labelByName = {
   for (final entry in _aliases.entries)
     for (final alias in entry.value) alias: entry.key,
@@ -112,9 +126,24 @@ final List<(RegExp, String)> _endings = [
   (RegExp(r'(?<=.)(minus|dn|dwn)$'), 'down'),
 ];
 
-Label? labelForIrName(String name) => _labelByName[normaliseIrName(name)];
+Label? labelForIrName(String name) =>
+    labelForNormalisedIrName(normaliseIrName(name));
 
-String normaliseIrName(String name) {
+/// [labelForIrName] for a name already in [normaliseIrName] form.
+Label? labelForNormalisedIrName(String name) => _labelByName[name];
+
+/// The second meaning of a name already in [normaliseIrName] form, for when a
+/// remote has no button with its primary label.
+Label? fallbackLabelForNormalisedIrName(String name) =>
+    _fallbackLabelByName[name];
+
+/// Normalised names by name: the database repeats the same few names often.
+final Map<String, String> _normalised = {};
+
+String normaliseIrName(String name) =>
+    _normalised[name] ??= _normaliseIrName(name);
+
+String _normaliseIrName(String name) {
   var result = name
       .trim()
       .toLowerCase()

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
+import 'package:remotify_ir/features/irdb/domain/ir_code.dart';
 import 'package:remotify_ir/features/irdb/domain/ir_database.dart';
 import 'package:remotify_ir/features/irdb/domain/ir_names.dart';
 import 'package:remotify_ir/features/irdb/domain/ir_search.dart';
@@ -12,13 +13,21 @@ import 'package:remotify_ir/shared/widgets/inline_alert.dart';
 const _maxTypes = 3;
 const _maxBrands = 5;
 
+/// What devices are picked for: [buttons] to fill, of which a device's code
+/// set [fills] some.
+typedef IrDeviceFit = ({int buttons, int Function(CodeSet codeSet) fills});
+
 /// A search field over the IR database and its results, grouped by kind.
 /// Picking a device calls [onPicked]; a type or brand narrows the query to
 /// it. Loads the database itself, so it can sit in any screen or sheet.
 class IrDeviceSearch extends ConsumerStatefulWidget {
-  const IrDeviceSearch({super.key, required this.onPicked});
+  const IrDeviceSearch({super.key, required this.onPicked, this.fit});
 
   final ValueChanged<IrDevice> onPicked;
+
+  /// Leaves out devices that fill none of its buttons and lists the rest
+  /// best first.
+  final IrDeviceFit? fit;
 
   @override
   ConsumerState<IrDeviceSearch> createState() => _IrDeviceSearchState();
@@ -31,6 +40,10 @@ class _IrDeviceSearchState extends ConsumerState<IrDeviceSearch> {
   IrSearch? _search;
   (IrDatabase, String)? _searchKey;
 
+  /// [IrDeviceSearch.fit]'s fills by code set index, for [_searchKey]'s
+  /// database.
+  final _fills = <int, int>{};
+
   @override
   void dispose() {
     _query.dispose();
@@ -41,7 +54,17 @@ class _IrDeviceSearchState extends ConsumerState<IrDeviceSearch> {
     final l10n = context.l10n;
     final key = (database, l10n.localeName);
     if (key != _searchKey) {
-      _search = IrSearch(database, typeName: l10n.deviceTypeName);
+      if (key.$1 != _searchKey?.$1) _fills.clear();
+      final fit = widget.fit;
+      int fills(IrDevice device) =>
+          _fills[device.set] ??= fit!.fills(database.codeSets[device.set]);
+      _search = IrSearch(
+        fit == null
+            ? database.devices
+            : database.devices.where((device) => fills(device) > 0),
+        typeName: l10n.deviceTypeName,
+        rank: fit == null ? null : fills,
+      );
       _searchKey = key;
     }
     return _search!;
@@ -142,8 +165,7 @@ class _IrDeviceSearchState extends ConsumerState<IrDeviceSearch> {
         _Row(
           title: deviceName(device),
           detail:
-              '${l10n.deviceTypeName(device.type)} · '
-              '${l10n.devicePickerCodeCount(database.codeSets[device.set].length)}',
+              '${l10n.deviceTypeName(device.type)} · ${_sizeOf(database, device)}',
           onTap: () => widget.onPicked(device),
         ),
     ];
@@ -153,6 +175,15 @@ class _IrDeviceSearchState extends ConsumerState<IrDeviceSearch> {
       itemCount: items.length,
       itemBuilder: (context, i) => items[i],
     );
+  }
+
+  /// How many buttons [device] has, or with a fit, how many it fills.
+  String _sizeOf(IrDatabase database, IrDevice device) {
+    final l10n = context.l10n;
+    return switch (widget.fit) {
+      null => l10n.devicePickerCodeCount(database.codeSets[device.set].length),
+      final fit => l10n.devicePickerFills(_fills[device.set]!, fit.buttons),
+    };
   }
 }
 
