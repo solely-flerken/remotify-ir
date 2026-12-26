@@ -145,26 +145,30 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
               actions: remote == null
                   ? const []
                   : [
-                      if (!unmapped) SendIndicator(listenable: _sent),
-                      // Disabled without a Receiver: Capture can't start.
-                      IconButton(
-                        icon: const Icon(Icons.settings_remote_outlined),
-                        tooltip: l10n.remoteCaptureButtons,
-                        onPressed: connected
-                            ? () => context.pushNamed(
-                                'capture',
-                                pathParameters: {'id': widget.remoteId},
-                              )
-                            : null,
-                      ),
-                      // Disabled without empty buttons: nothing to fill.
-                      IconButton(
-                        icon: const Icon(Icons.manage_search),
-                        tooltip: l10n.remoteMapFromDatabase,
-                        onPressed: hasUnmapped
-                            ? () => _mapFromDatabase(remote)
-                            : null,
-                      ),
+                      // Without any signal, the buttons below the remote
+                      // offer Capture and Map from database instead.
+                      if (!unmapped) ...[
+                        SendIndicator(listenable: _sent),
+                        // Disabled without a Receiver: Capture can't start.
+                        IconButton(
+                          icon: const Icon(Icons.settings_remote_outlined),
+                          tooltip: l10n.remoteCaptureButtons,
+                          onPressed: connected
+                              ? () => context.pushNamed(
+                                  'capture',
+                                  pathParameters: {'id': widget.remoteId},
+                                )
+                              : null,
+                        ),
+                        // Disabled without empty buttons: nothing to fill.
+                        IconButton(
+                          icon: const Icon(Icons.manage_search),
+                          tooltip: l10n.remoteMapFromDatabase,
+                          onPressed: hasUnmapped
+                              ? () => _mapFromDatabase(remote)
+                              : null,
+                        ),
+                      ],
                       IconButton(
                         icon: const Icon(Icons.edit_outlined),
                         tooltip: l10n.remoteEdit,
