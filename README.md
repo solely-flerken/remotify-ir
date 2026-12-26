@@ -22,6 +22,16 @@ To test the app without any connected hardware run:
 flutter run --dart-define=FAKE_HARDWARE=true
 ```
 
+## IR database
+
+New remotes can be chosen from `assets/ir_index.json`, a compact index of [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) (CC0). To rebuild it from the pinned commit (needs `git`):
+
+```sh
+dart run tool/update_ir_index.dart
+```
+
+The same commit always gives the same file. To move to a newer database, pass `--latest` and set `pinnedIrdbCommit` in `tool/irdb_config.dart` to the commit it prints. If the build reports an unknown device type, add it to `deviceTypes` in `lib/features/remotes/domain/device_type.dart` and to `deviceTypeName` in both `lib/l10n/app_*.arb` files, run `flutter gen-l10n`, and run the update again.
+
 ## Debug
 
 Debug builds use the application ID `com.solely.remotify_ir.debug`, so they install next to the release build. To read the app's shared preferences from a debug build:
