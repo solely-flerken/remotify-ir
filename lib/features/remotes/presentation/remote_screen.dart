@@ -23,6 +23,7 @@ import 'package:remotify_ir/shared/widgets/outline_button.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_button_view.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/remote_view.dart';
+import 'package:remotify_ir/shared/widgets/smooth_swap.dart';
 import 'package:remotify_ir/shared/widgets/status_notice.dart';
 
 class RemoteScreen extends ConsumerStatefulWidget {
@@ -153,12 +154,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                         IconButton(
                           icon: const Icon(Icons.settings_remote_outlined),
                           tooltip: l10n.remoteCaptureButtons,
-                          onPressed: connected
-                              ? () => context.pushNamed(
-                                  'capture',
-                                  pathParameters: {'id': widget.remoteId},
-                                )
-                              : null,
+                          onPressed: connected ? _openCapture : null,
                         ),
                         // Disabled without empty buttons: nothing to fill.
                         IconButton(
@@ -179,12 +175,16 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                       ),
                     ],
             ),
+            SmoothSwap(
+              child: showBanner
+                  ? Padding(
+                      key: const ValueKey('noBlaster'),
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                      child: InlineAlert(l10n.remoteNoBlaster),
+                    )
+                  : null,
+            ),
             StatusNotice(controller: _status),
-            if (showBanner)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                child: InlineAlert(l10n.remoteNoBlaster),
-              ),
             Expanded(
               child: async.isLoading && remote == null
                   ? const SizedBox.shrink()
@@ -225,44 +225,54 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                       ),
                     ),
             ),
-            if (hasUnmapped && !unmapped)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                child: HelperText(l10n.remoteUnmappedHint),
-              ),
-            if (unmapped)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    PrimaryButton(
-                      label: l10n.remoteCaptureButtons,
-                      onPressed: connected
-                          ? () => context.pushNamed(
-                              'capture',
-                              pathParameters: {'id': widget.remoteId},
-                            )
-                          : null,
-                    ),
-                    const SizedBox(height: 10),
-                    // Needs no Receiver, so it's the way on without one.
-                    OutlineButton(
-                      label: l10n.remoteMapFromDatabase,
-                      icon: Icons.manage_search,
-                      onPressed: () => _mapFromDatabase(remote),
-                    ),
-                    const SizedBox(height: 12),
-                    HelperText(
-                      connected
-                          ? l10n.remoteNoSignalHint
-                          : l10n.remotePlugInReceiver,
-                    ),
-                  ],
-                ),
-              ),
+            // Mapping or capturing changes which of these shows; the swap
+            // keeps the remote above from jumping.
+            SmoothSwap(
+              alignment: Alignment.bottomCenter,
+              child: unmapped
+                  ? _actions(remote, connected: connected)
+                  : hasUnmapped
+                  ? Padding(
+                      key: const ValueKey('unmappedHint'),
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                      child: HelperText(l10n.remoteUnmappedHint),
+                    )
+                  : null,
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  void _openCapture() =>
+      context.pushNamed('capture', pathParameters: {'id': widget.remoteId});
+
+  /// What a remote without any signal offers below it: ways to get signals.
+  Widget _actions(Remote remote, {required bool connected}) {
+    final l10n = context.l10n;
+    return Padding(
+      key: const ValueKey('actions'),
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PrimaryButton(
+            label: l10n.remoteCaptureButtons,
+            onPressed: connected ? _openCapture : null,
+          ),
+          const SizedBox(height: 10),
+          // Needs no Receiver, so it's the way on without one.
+          OutlineButton(
+            label: l10n.remoteMapFromDatabase,
+            icon: Icons.manage_search,
+            onPressed: () => _mapFromDatabase(remote),
+          ),
+          const SizedBox(height: 12),
+          HelperText(
+            connected ? l10n.remoteNoSignalHint : l10n.remotePlugInReceiver,
+          ),
+        ],
       ),
     );
   }

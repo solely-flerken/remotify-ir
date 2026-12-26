@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
+import 'package:remotify_ir/shared/widgets/smooth_swap.dart';
 
 enum StatusTone { done, info, error }
 
@@ -14,7 +15,8 @@ class StatusMessage {
     this.tone = StatusTone.done,
   });
 
-  /// A few words, shown in mono caps (e.g. "Import done").
+  /// A few words, shown in mono caps (e.g. "Import done" or the name of the
+  /// device a remote was mapped from).
   final String title;
 
   /// One or two sentences: what happened, then what to do if anything.
@@ -69,56 +71,33 @@ class StatusNoticeController extends ChangeNotifier {
 
 /// An outlined notice for the top of a screen, right under its header.
 ///
-/// Takes no space while empty and pushes the content down when it shows,
-/// so it never covers anything. A notice that closes by itself drains its
-/// border as it runs out.
+/// Takes no space while empty. When it shows, its space opens smoothly and
+/// pushes the content down, so it never covers anything; see [SmoothSwap].
+/// It shows at once and starts to leave the moment its time is up: a notice
+/// that closes by itself drains its border as it runs out.
 class StatusNotice extends StatelessWidget {
   const StatusNotice({super.key, required this.controller});
 
   final StatusNoticeController controller;
 
-  static const _motion = Duration(milliseconds: 220);
-
   @override
   Widget build(BuildContext context) {
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : _motion;
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
         final message = controller.message;
-        return AnimatedSize(
-          duration: duration,
-          curve: Curves.easeOut,
-          alignment: Alignment.topCenter,
-          child: AnimatedSwitcher(
-            duration: duration,
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: SlideTransition(
-                position: Tween(
-                  begin: const Offset(0, -0.1),
-                  end: Offset.zero,
-                ).animate(animation),
-                child: child,
-              ),
-            ),
-            layoutBuilder: (current, previous) => Stack(
-              alignment: Alignment.topCenter,
-              children: [...previous, ?current],
-            ),
-            child: KeyedSubtree(
-              key: ValueKey(controller.serial),
-              child: message == null
-                  ? const SizedBox(width: double.infinity)
-                  : _NoticeBox(
-                      message,
-                      lifetime: controller.lifetime,
-                      onDismiss: controller.clear,
-                    ),
-            ),
-          ),
+        return SmoothSwap(
+          enterOffset: const Offset(0, -0.1),
+          // Seen at once, so its drain matches the time it has left.
+          fadeInFrom: 0,
+          child: message == null
+              ? null
+              : _NoticeBox(
+                  message,
+                  key: ValueKey(controller.serial),
+                  lifetime: controller.lifetime,
+                  onDismiss: controller.clear,
+                ),
         );
       },
     );
@@ -136,12 +115,14 @@ const double _drainEndAlpha = 0.6;
 class _NoticeBox extends StatelessWidget {
   const _NoticeBox(
     this.message, {
+    super.key,
     required this.lifetime,
     required this.onDismiss,
   });
 
   final StatusMessage message;
 
+  /// How long the border takes to drain; null keeps it full.
   final Duration? lifetime;
   final VoidCallback onDismiss;
 
@@ -159,21 +140,20 @@ class _NoticeBox extends StatelessWidget {
       StatusTone.error => (cs.error, cs.error, Icons.error_outline),
     };
     final content = Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 0, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 0, 12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(icon, size: 20, color: accent),
-          ),
+          Icon(icon, size: 20, color: accent),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   message.title.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: MonoTextTheme.of(context).caps.copyWith(color: accent),
                 ),
                 const SizedBox(height: 4),
@@ -184,18 +164,15 @@ class _NoticeBox extends StatelessWidget {
               ],
             ),
           ),
-          // Pulled up so the 44 px target lines up with the title row.
-          Transform.translate(
-            offset: const Offset(0, -10),
-            child: IconButton(
-              onPressed: onDismiss,
-              tooltip: context.l10n.commonDismiss,
-              icon: const Icon(Icons.close, size: 18),
-              color: cs.onSurfaceVariant,
-              style: IconButton.styleFrom(
-                minimumSize: const Size.square(44),
-                splashFactory: NoSplash.splashFactory,
-              ),
+          const SizedBox(width: 12),
+          IconButton(
+            onPressed: onDismiss,
+            tooltip: context.l10n.commonDismiss,
+            icon: const Icon(Icons.close, size: 18),
+            color: cs.onSurfaceVariant,
+            style: IconButton.styleFrom(
+              minimumSize: const Size.square(44),
+              splashFactory: NoSplash.splashFactory,
             ),
           ),
         ],
