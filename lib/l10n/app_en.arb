@@ -11,6 +11,7 @@
   "commonDefaultRemoteName": "Remote",
   "commonDone": "Done",
   "commonDismiss": "Dismiss",
+  "commonUndo": "Undo",
   "commonDeleteLabel": "Delete {name}",
   "@commonDeleteLabel": {
     "placeholders": {
@@ -65,6 +66,9 @@
   },
   "remoteMapFailedTitle": "Mapping failed",
   "remoteMapFailed": "Couldn't save the remote.",
+  "remoteMapUndone": "Mapping undone",
+  "remoteMapUndoneText": "The buttons have their earlier signals back.",
+  "remoteMapUndoFailed": "Undo failed",
   "remoteNoBlaster": "This phone has no IR blaster, so sending is unavailable.",
   "remoteUnmappedHint": "Outlined buttons are still unmapped",
   "remoteNoSignalHint": "Buttons do nothing until they have a signal",

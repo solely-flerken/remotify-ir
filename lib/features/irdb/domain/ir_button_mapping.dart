@@ -1,3 +1,4 @@
+import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
 import 'package:remotify_ir/features/irdb/domain/ir_code.dart';
 import 'package:remotify_ir/features/irdb/domain/ir_encoder.dart';
 import 'package:remotify_ir/features/irdb/domain/ir_name_labels.dart';
@@ -5,35 +6,27 @@ import 'package:remotify_ir/features/remotes/domain/label.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 
-/// The code [codeSet] has for each of [remote]'s buttons without a signal.
-Map<RemoteButton, IrCode> fillsFor(Remote remote, CodeSet codeSet) => {
-  for (final MapEntry(key: button, value: code) in _codesFor(
-    remote.allButtons,
+/// The signal [codeSet] has for each of [remote]'s buttons it names, by
+/// button id, whether the button has a signal already or not. The bundled
+/// database only has codes [encodeIrCode] can encode; any other is skipped.
+Map<String, IrPattern> signalsFor(Remote remote, CodeSet codeSet) => {
+  for (final MapEntry(key: id, value: code) in _codesFor(
+    remote.allButtons.toList(),
     codeSet,
   ).entries)
-    if (!button.isMapped) button: code,
+    id: ?encodeIrCode(code),
 };
 
-/// [remote] with each button of [fills] given its code's signal. The bundled
-/// database only has codes [encodeIrCode] can encode; any other is skipped.
-Remote applyFills(Remote remote, Map<RemoteButton, IrCode> fills) {
-  var result = remote;
-  for (final MapEntry(key: button, value: code) in fills.entries) {
-    if (encodeIrCode(code) case final pattern?) {
-      result = result.replaceButton(button.copyWith(pattern: pattern));
-    }
-  }
-  return result;
-}
+/// How many of [remote]'s buttons [codeSet] names: the length of
+/// [signalsFor], without encoding a signal for each.
+int namedButtonCount(Remote remote, CodeSet codeSet) =>
+    _codesFor(remote.allButtons.toList(), codeSet).length;
 
-/// The code for each of [buttons] that [codeSet] names. The first name
-/// matching a button wins; a button without a label is matched by its printed
-/// text. A name's fallback label counts only when [buttons], all of a
-/// remote's, lack its primary label and no name has it as primary.
-Map<RemoteButton, IrCode> _codesFor(
-  Iterable<RemoteButton> buttons,
-  CodeSet codeSet,
-) {
+/// The code for each of [buttons] that [codeSet] names, by button id. The
+/// first name matching a button wins; a button without a label is matched by
+/// its printed text. A name's fallback label counts only when [buttons], all
+/// of a remote's, lack its primary label and no name has it as primary.
+Map<String, IrCode> _codesFor(List<RemoteButton> buttons, CodeSet codeSet) {
   final labels = {for (final button in buttons) button.label};
   final byLabel = <Label, IrCode>{};
   final byFallback = <Label, IrCode>{};
@@ -56,7 +49,7 @@ Map<RemoteButton, IrCode> _codesFor(
   byName.remove('');
   return {
     for (final button in buttons)
-      button: ?switch (button.displayText) {
+      button.id: ?switch (button.displayText) {
         final text? => byName[normaliseIrName(text)],
         null => byAnyLabel[button.label],
       },

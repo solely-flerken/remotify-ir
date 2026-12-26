@@ -1,5 +1,6 @@
 import 'package:remotify_ir/core/utils/list_equals.dart';
 import 'package:remotify_ir/core/utils/uuid.dart';
+import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 
@@ -80,14 +81,28 @@ class Remote {
   }
 
   /// A copy with the button that has [button]'s id replaced by it.
-  Remote replaceButton(RemoteButton button) => copyWith(
+  Remote replaceButton(RemoteButton button) =>
+      _mapButtons((b) => b.id == button.id, (_) => button);
+
+  /// A copy in which each button named in [signals] by id has the signal
+  /// given for it; null clears it. Ids of no button here are ignored.
+  Remote withSignals(Map<String, IrPattern?> signals) => _mapButtons(
+    (b) => signals.containsKey(b.id),
+    (b) =>
+        b.copyWith(pattern: signals[b.id], clearPattern: signals[b.id] == null),
+  );
+
+  /// A copy with each button [hit] picks swapped for [change] of it. Only
+  /// components holding such a button are copied.
+  Remote _mapButtons(
+    bool Function(RemoteButton) hit,
+    RemoteButton Function(RemoteButton) change,
+  ) => copyWith(
     components: [
       for (final c in components)
-        c.buttons.any((b) => b.id == button.id)
+        c.buttons.any(hit)
             ? c.copyWith(
-                buttons: [
-                  for (final b in c.buttons) b.id == button.id ? button : b,
-                ],
+                buttons: [for (final b in c.buttons) hit(b) ? change(b) : b],
               )
             : c,
     ],

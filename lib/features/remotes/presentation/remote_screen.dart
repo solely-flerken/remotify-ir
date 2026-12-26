@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/utils/haptics.dart';
 import 'package:remotify_ir/features/hardware/domain/ir_blaster.dart';
+import 'package:remotify_ir/features/hardware/domain/ir_pattern.dart';
 import 'package:remotify_ir/features/hardware/domain/receiver.dart';
 import 'package:remotify_ir/features/hardware/ir_blaster_provider.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
@@ -69,12 +70,13 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     super.dispose();
   }
 
-  /// Lets the user pick a device from the IR database, then gives the
-  /// buttons without a signal its codes and says how many got one.
+  /// Lets the user pick a device from the IR database, then gives every
+  /// button it has a code for that code's signal, replacing any signal the
+  /// button had. Says how many got one, with an undo.
   Future<void> _mapFromDatabase(Remote remote) async {
     final IrDeviceFit fit = (
-      buttons: remote.unmappedCount,
-      fills: (codeSet) => fillsFor(remote, codeSet).length,
+      buttons: remote.buttonCount,
+      fills: (codeSet) => namedButtonCount(remote, codeSet),
     );
     final device = await context.pushNamed<IrDevice>(
       'devicePicker',
@@ -85,27 +87,63 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     // database, which stays loaded.
     final database = await ref.read(irDatabaseProvider.future);
     if (!mounted) return;
-    final fills = fillsFor(remote, database.codeSets[device.set]);
+    final signals = signalsFor(remote, database.codeSets[device.set]);
+    final previous = {
+      for (final b in remote.allButtons)
+        if (signals.containsKey(b.id)) b.id: b.pattern,
+    };
     final l10n = context.l10n;
-    // The remote shows its new signals as soon as the save starts; say so in
-    // the same frame rather than after the file is written.
-    final saving = ref
-        .read(remoteRepositoryProvider)
-        .save(applyFills(remote, fills));
-    _status.show(
+    await _saveAndShow(
+      remote.withSignals(signals),
       StatusMessage(
         title: deviceName(device),
-        text: l10n.remoteMappedFromDatabase(fills.length, remote.unmappedCount),
+        text: l10n.remoteMappedFromDatabase(signals.length, remote.buttonCount),
+        action: (
+          label: l10n.commonUndo,
+          onPressed: () => _undoMapping(previous),
+        ),
       ),
+      failedTitle: l10n.remoteMapFailedTitle,
     );
+  }
+
+  /// Gives the buttons in [previous] back the signals they had before a
+  /// mapping. Applied to the remote as it is now, so changes made since to
+  /// other buttons stay.
+  Future<void> _undoMapping(Map<String, IrPattern?> previous) async {
+    final current = ref.read(remoteProvider(widget.remoteId)).value;
+    if (current == null) return;
+    final l10n = context.l10n;
+    await _saveAndShow(
+      current.withSignals(previous),
+      StatusMessage(
+        title: l10n.remoteMapUndone,
+        text: l10n.remoteMapUndoneText,
+      ),
+      failedTitle: l10n.remoteMapUndoFailed,
+    );
+  }
+
+  /// Saves [remote] and shows [done], or a notice titled [failedTitle] if
+  /// the save fails. The remote shows its change as soon as the save
+  /// starts, so [done] shows then too rather than after the file is
+  /// written.
+  Future<void> _saveAndShow(
+    Remote remote,
+    StatusMessage done, {
+    required String failedTitle,
+  }) async {
+    final failedText = context.l10n.remoteMapFailed;
+    final saving = ref.read(remoteRepositoryProvider).save(remote);
+    _status.show(done);
     try {
       await saving;
     } on Exception {
       if (!mounted) return;
       _status.show(
         StatusMessage(
-          title: l10n.remoteMapFailedTitle,
-          text: l10n.remoteMapFailed,
+          title: failedTitle,
+          text: failedText,
           tone: StatusTone.error,
         ),
       );
@@ -156,13 +194,10 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                           tooltip: l10n.remoteCaptureButtons,
                           onPressed: connected ? _openCapture : null,
                         ),
-                        // Disabled without empty buttons: nothing to fill.
                         IconButton(
                           icon: const Icon(Icons.manage_search),
                           tooltip: l10n.remoteMapFromDatabase,
-                          onPressed: hasUnmapped
-                              ? () => _mapFromDatabase(remote)
-                              : null,
+                          onPressed: () => _mapFromDatabase(remote),
                         ),
                       ],
                       IconButton(

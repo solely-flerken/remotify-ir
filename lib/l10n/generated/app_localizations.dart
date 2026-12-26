@@ -119,6 +119,12 @@ abstract class AppLocalizations {
   /// **'Dismiss'**
   String get commonDismiss;
 
+  /// No description provided for @commonUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
   /// No description provided for @commonDeleteLabel.
   ///
   /// In en, this message translates to:
@@ -214,6 +220,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save the remote.'**
   String get remoteMapFailed;
+
+  /// No description provided for @remoteMapUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mapping undone'**
+  String get remoteMapUndone;
+
+  /// No description provided for @remoteMapUndoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'The buttons have their earlier signals back.'**
+  String get remoteMapUndoneText;
+
+  /// No description provided for @remoteMapUndoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo failed'**
+  String get remoteMapUndoFailed;
 
   /// No description provided for @remoteNoBlaster.
   ///

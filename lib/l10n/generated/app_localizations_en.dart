@@ -22,6 +22,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDismiss => 'Dismiss';
 
   @override
+  String get commonUndo => 'Undo';
+
+  @override
   String commonDeleteLabel(String name) {
     return 'Delete $name';
   }
@@ -88,6 +91,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remoteMapFailed => 'Couldn\'t save the remote.';
+
+  @override
+  String get remoteMapUndone => 'Mapping undone';
+
+  @override
+  String get remoteMapUndoneText =>
+      'The buttons have their earlier signals back.';
+
+  @override
+  String get remoteMapUndoFailed => 'Undo failed';
 
   @override
   String get remoteNoBlaster =>

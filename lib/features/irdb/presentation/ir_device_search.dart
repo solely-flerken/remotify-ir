@@ -13,8 +13,8 @@ import 'package:remotify_ir/shared/widgets/inline_alert.dart';
 const _maxTypes = 3;
 const _maxBrands = 5;
 
-/// What devices are picked for: [buttons] to fill, of which a device's code
-/// set [fills] some.
+/// What devices are picked for: a remote of [buttons] buttons, of which a
+/// device's code set [fills] some with a signal.
 typedef IrDeviceFit = ({int buttons, int Function(CodeSet codeSet) fills});
 
 /// A search field over the IR database and its results, grouped by kind.

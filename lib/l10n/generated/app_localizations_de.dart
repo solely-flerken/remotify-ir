@@ -22,6 +22,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonDismiss => 'Schließen';
 
   @override
+  String get commonUndo => 'Rückgängig';
+
+  @override
   String commonDeleteLabel(String name) {
     return '$name löschen';
   }
@@ -89,6 +92,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get remoteMapFailed =>
       'Die Fernbedienung konnte nicht gespeichert werden.';
+
+  @override
+  String get remoteMapUndone => 'Belegung rückgängig gemacht';
+
+  @override
+  String get remoteMapUndoneText =>
+      'Die Tasten haben wieder ihre vorherigen Signale.';
+
+  @override
+  String get remoteMapUndoFailed => 'Rückgängig machen fehlgeschlagen';
 
   @override
   String get remoteNoBlaster =>

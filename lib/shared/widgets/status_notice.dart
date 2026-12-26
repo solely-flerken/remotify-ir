@@ -3,9 +3,13 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
+import 'package:remotify_ir/shared/widgets/primary_button.dart';
 import 'package:remotify_ir/shared/widgets/smooth_swap.dart';
 
 enum StatusTone { done, info, error }
+
+/// A button in a notice, such as Undo. Pressing it also closes the notice.
+typedef StatusAction = ({String label, VoidCallback onPressed});
 
 @immutable
 class StatusMessage {
@@ -13,6 +17,7 @@ class StatusMessage {
     required this.title,
     required this.text,
     this.tone = StatusTone.done,
+    this.action,
   });
 
   /// A few words, shown in mono caps (e.g. "Import done" or the name of the
@@ -22,6 +27,7 @@ class StatusMessage {
   /// One or two sentences: what happened, then what to do if anything.
   final String text;
   final StatusTone tone;
+  final StatusAction? action;
 }
 
 /// Drives a [StatusNotice]. Done and info notices close by themselves after
@@ -139,8 +145,16 @@ class _NoticeBox extends StatelessWidget {
       ),
       StatusTone.error => (cs.error, cs.error, Icons.error_outline),
     };
+    final action = message.action;
     final content = Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 0, 12),
+      // The dismiss button brings its own padding; an action gets the same
+      // inset as the icon on the other side.
+      padding: EdgeInsetsDirectional.fromSTEB(
+        16,
+        12,
+        action == null ? 0 : 16,
+        12,
+      ),
       child: Row(
         children: [
           Icon(icon, size: 20, color: accent),
@@ -165,16 +179,27 @@ class _NoticeBox extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          IconButton(
-            onPressed: onDismiss,
-            tooltip: context.l10n.commonDismiss,
-            icon: const Icon(Icons.close, size: 18),
-            color: cs.onSurfaceVariant,
-            style: IconButton.styleFrom(
-              minimumSize: const Size.square(44),
-              splashFactory: NoSplash.splashFactory,
+          // A notice with an action closes by itself, so the action takes
+          // the place of the dismiss button.
+          if (action != null)
+            PrimaryButton.compact(
+              label: action.label,
+              onPressed: () {
+                onDismiss();
+                action.onPressed();
+              },
+            )
+          else
+            IconButton(
+              onPressed: onDismiss,
+              tooltip: context.l10n.commonDismiss,
+              icon: const Icon(Icons.close, size: 18),
+              color: cs.onSurfaceVariant,
+              style: IconButton.styleFrom(
+                minimumSize: const Size.square(44),
+                splashFactory: NoSplash.splashFactory,
+              ),
             ),
-          ),
         ],
       ),
     );
