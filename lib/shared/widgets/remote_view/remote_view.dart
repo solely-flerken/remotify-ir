@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -559,9 +560,16 @@ class _EditCanvasState extends State<_EditCanvas>
                                   onLongPress:
                                       widget.onComponentLongPress == null
                                       ? null
-                                      : () => widget.onComponentLongPress!(
-                                          components[i],
-                                        ),
+                                      : () {
+                                          // Same platform feedback as an
+                                          // InkWell long press.
+                                          unawaited(
+                                            Feedback.forLongPress(context),
+                                          );
+                                          widget.onComponentLongPress!(
+                                            components[i],
+                                          );
+                                        },
                                   child: ComponentView(
                                     component: components[i],
                                     onButtonTap: widget.onButtonEdit == null
