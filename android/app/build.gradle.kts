@@ -36,6 +36,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appName"] = "Remotify IR"
     }
 
     signingConfigs {
@@ -50,6 +51,8 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            manifestPlaceholders["appName"] = "Remotify Debug"
         }
         release {
             signingConfig = signingConfigs.getByName("release")

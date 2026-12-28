@@ -4,7 +4,7 @@
     <uses-feature android:name="android.hardware.consumerir" android:required="false"/>
     <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
     <application
-        android:label="Remotify IR"
+        android:label="${appName}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
