@@ -9,6 +9,7 @@ import 'package:remotify_ir/features/remotes/domain/component_template.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
+import 'package:remotify_ir/shared/widgets/blank_tap_region.dart';
 import 'package:remotify_ir/shared/widgets/dashed_rrect_painter.dart';
 import 'package:remotify_ir/shared/widgets/delete_badge.dart';
 import 'package:remotify_ir/shared/widgets/jiggle.dart';
@@ -544,8 +545,12 @@ class _EditCanvasState extends State<_EditCanvas>
                         degrees: 1.5,
                         halfPhase: i.isOdd,
                         child: widget.deleting
-                            ? IgnorePointer(
-                                child: ComponentView(component: components[i]),
+                            ? BlankTapExclude(
+                                child: IgnorePointer(
+                                  child: ComponentView(
+                                    component: components[i],
+                                  ),
+                                ),
                               )
                             : _draggable(
                                 components[i],

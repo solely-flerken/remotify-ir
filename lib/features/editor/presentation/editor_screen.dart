@@ -16,6 +16,7 @@ import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
+import 'package:remotify_ir/shared/widgets/delete_mode.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
 import 'package:remotify_ir/shared/widgets/remote_view/component_layout.dart';
@@ -75,6 +76,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   /// Hides a shown failure once the user edits.
   void _clearResult() => _setRefineFailed(false);
+
+  void _exitDeleting() => setState(() => _deleting = false);
 
   Future<void> _refine() async {
     final controller = ref.read(
@@ -255,9 +258,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                         },
                         onComponentDelete: (c) {
                           _clearResult();
-                          if (draft.components.length == 1) {
-                            setState(() => _deleting = false);
-                          }
+                          if (draft.components.length == 1) _exitDeleting();
                           ref.read(provider.notifier).removeComponent(c.id);
                         },
                         onButtonEdit: _editButton,
@@ -297,7 +298,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               child: ComponentPalette(
                 onDragStarted: () {
                   _clearResult();
-                  setState(() => _deleting = false);
+                  _exitDeleting();
                 },
               ),
             ),
@@ -310,11 +311,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       );
     }
 
-    return PopScope(
-      canPop: !deleting,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _deleting = false);
-      },
+    return DeleteModeScope(
+      active: deleting,
+      onExit: _exitDeleting,
       child: Scaffold(
         body: SafeArea(
           child: Column(
@@ -355,20 +354,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                         ),
                       ]
                     : deleting
-                    ? [
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            foregroundColor: cs.error,
-                            textStyle: theme.textTheme.labelLarge,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                          ),
-                          onPressed: () => setState(() => _deleting = false),
-                          child: Text(l10n.commonDone),
-                        ),
-                      ]
+                    ? [DeleteModeDoneButton(onPressed: _exitDeleting)]
                     : [
                         if (canRefine)
                           IconButton(
