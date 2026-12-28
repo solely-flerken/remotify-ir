@@ -28,6 +28,9 @@
   "homeTitle": "Remotes",
   "homeLoadFailed": "Couldn't load remotes",
   "homeDeleteHint": "Tap × to delete a remote",
+  "homeRemoteDeleted": "Remote deleted.",
+  "homeRestoreFailedTitle": "Undo failed",
+  "homeRestoreFailed": "Couldn't bring the remote back.",
   "homeButtonCount": "{count, plural, =1{1 button} other{{count} buttons}}",
   "@homeButtonCount": {
     "placeholders": {

@@ -18,6 +18,9 @@
   "homeTitle": "Fernbedienungen",
   "homeLoadFailed": "Laden fehlgeschlagen",
   "homeDeleteHint": "Tippe auf ×, um eine Fernbedienung zu löschen",
+  "homeRemoteDeleted": "Fernbedienung gelöscht.",
+  "homeRestoreFailedTitle": "Rückgängig machen fehlgeschlagen",
+  "homeRestoreFailed": "Die Fernbedienung konnte nicht wiederhergestellt werden.",
   "homeButtonCount": "{count, plural, =1{1 Taste} other{{count} Tasten}}",
   "homeTileLabel": "{name}, {count}",
 

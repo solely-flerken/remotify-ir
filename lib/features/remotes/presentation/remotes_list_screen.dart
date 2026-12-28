@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/presentation/new_remote_tile.dart';
 import 'package:remotify_ir/features/remotes/presentation/remote_tile.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
@@ -14,6 +15,7 @@ import 'package:remotify_ir/shared/widgets/delete_badge.dart';
 import 'package:remotify_ir/shared/widgets/delete_mode.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/jiggle.dart';
+import 'package:remotify_ir/shared/widgets/status_notice.dart';
 
 class RemotesListScreen extends ConsumerStatefulWidget {
   const RemotesListScreen({super.key});
@@ -25,11 +27,46 @@ class RemotesListScreen extends ConsumerStatefulWidget {
 class _RemotesListScreenState extends ConsumerState<RemotesListScreen> {
   bool _deleting = false;
 
+  final _status = StatusNoticeController();
+
+  @override
+  void dispose() {
+    _status.dispose();
+    super.dispose();
+  }
+
   void _exitDeleting() => setState(() => _deleting = false);
 
-  void _delete(String id, int count) {
+  /// Deletes [remote] at once and offers to undo it for a while.
+  void _delete(Remote remote, int count) {
     if (count == 1) _exitDeleting();
-    unawaited(ref.read(remoteRepositoryProvider).delete(id));
+    unawaited(ref.read(remoteRepositoryProvider).delete(remote.id));
+    final l10n = context.l10n;
+    _status.show(
+      StatusMessage(
+        title: remote.name,
+        text: l10n.homeRemoteDeleted,
+        action: (label: l10n.commonUndo, onPressed: () => _restore(remote)),
+      ),
+    );
+  }
+
+  /// Saves [remote] again as it was. The list is ordered by creation time,
+  /// so it gets its old place back.
+  Future<void> _restore(Remote remote) async {
+    final l10n = context.l10n;
+    try {
+      await ref.read(remoteRepositoryProvider).save(remote);
+    } on Exception {
+      if (!mounted) return;
+      _status.show(
+        StatusMessage(
+          title: l10n.homeRestoreFailedTitle,
+          text: l10n.homeRestoreFailed,
+          tone: StatusTone.error,
+        ),
+      );
+    }
   }
 
   @override
@@ -71,6 +108,7 @@ class _RemotesListScreenState extends ConsumerState<RemotesListScreen> {
                         ),
                       ],
               ),
+              StatusNotice(controller: _status),
               Expanded(
                 child: remotes.when(
                   data: (list) => GridView.builder(
@@ -130,7 +168,7 @@ class _RemotesListScreenState extends ConsumerState<RemotesListScreen> {
                                   child: DeleteBadge(
                                     semanticLabel: context.l10n
                                         .commonDeleteLabel(r.name),
-                                    onPressed: () => _delete(r.id, list.length),
+                                    onPressed: () => _delete(r, list.length),
                                   ),
                                 ),
                             ],

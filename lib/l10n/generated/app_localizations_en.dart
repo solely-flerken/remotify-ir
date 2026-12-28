@@ -48,6 +48,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeDeleteHint => 'Tap × to delete a remote';
 
   @override
+  String get homeRemoteDeleted => 'Remote deleted.';
+
+  @override
+  String get homeRestoreFailedTitle => 'Undo failed';
+
+  @override
+  String get homeRestoreFailed => 'Couldn\'t bring the remote back.';
+
+  @override
   String homeButtonCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

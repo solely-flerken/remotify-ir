@@ -167,6 +167,24 @@ abstract class AppLocalizations {
   /// **'Tap × to delete a remote'**
   String get homeDeleteHint;
 
+  /// No description provided for @homeRemoteDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote deleted.'**
+  String get homeRemoteDeleted;
+
+  /// No description provided for @homeRestoreFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo failed'**
+  String get homeRestoreFailedTitle;
+
+  /// No description provided for @homeRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t bring the remote back.'**
+  String get homeRestoreFailed;
+
   /// No description provided for @homeButtonCount.
   ///
   /// In en, this message translates to:
