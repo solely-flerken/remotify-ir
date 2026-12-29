@@ -6,6 +6,7 @@ import 'package:remotify_ir/features/capture/presentation/capture_screen.dart';
 import 'package:remotify_ir/features/debug/presentation/debug_screen.dart';
 import 'package:remotify_ir/features/editor/presentation/editor_screen.dart';
 import 'package:remotify_ir/features/generation/presentation/generating_screen.dart';
+import 'package:remotify_ir/features/generation/presentation/new_from_database_screen.dart';
 import 'package:remotify_ir/features/generation/presentation/new_remote_screen.dart';
 import 'package:remotify_ir/features/irdb/presentation/device_picker_screen.dart';
 import 'package:remotify_ir/features/irdb/presentation/ir_device_search.dart';
@@ -30,6 +31,14 @@ final routerProvider = Provider<GoRouter>(
         pageBuilder: (context, state) =>
             _page(state, const RemotesListScreen()),
         routes: [
+          // Under the remotes list, so going here from deeper in the new
+          // remote flow leaves only the list below the editor.
+          GoRoute(
+            path: 'edit',
+            name: 'newRemoteEditor',
+            pageBuilder: (context, state) =>
+                _page(state, const EditorScreen(remoteId: null)),
+          ),
           GoRoute(
             path: 'settings',
             name: 'settings',
@@ -75,6 +84,12 @@ final routerProvider = Provider<GoRouter>(
             pageBuilder: (context, state) =>
                 _page(state, const GeneratingScreen()),
           ),
+          GoRoute(
+            path: 'database',
+            name: 'newFromDatabase',
+            pageBuilder: (context, state) =>
+                _page(state, const NewFromDatabaseScreen()),
+          ),
         ],
       ),
       GoRoute(
@@ -82,12 +97,6 @@ final routerProvider = Provider<GoRouter>(
         name: 'devicePicker',
         pageBuilder: (context, state) =>
             _page(state, DevicePickerScreen(fit: state.extra as IrDeviceFit?)),
-      ),
-      GoRoute(
-        path: '/edit',
-        name: 'newRemoteEditor',
-        pageBuilder: (context, state) =>
-            _page(state, const EditorScreen(remoteId: null)),
       ),
       if (kDebugMode)
         GoRoute(

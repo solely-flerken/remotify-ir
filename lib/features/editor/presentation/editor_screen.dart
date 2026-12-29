@@ -315,6 +315,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       active: deleting,
       onExit: _exitDeleting,
       child: Scaffold(
+        // The only text here is the name at the top, which a keyboard never
+        // covers. So the screen keeps its size with one open: a keyboard
+        // closing from the screen before must not move the palette, nor one
+        // opening for the name shrink the remote.
+        resizeToAvoidBottomInset: false,
         body: SafeArea(
           child: Column(
             children: [

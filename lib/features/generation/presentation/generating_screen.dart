@@ -61,7 +61,7 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
     switch (result) {
       case Ok(:final value):
         ref.read(pendingDraftProvider).set(value.draft, photo: value.photo);
-        context.pushReplacementNamed('newRemoteEditor');
+        context.goNamed('newRemoteEditor');
       case Err():
         _fail(result);
     }

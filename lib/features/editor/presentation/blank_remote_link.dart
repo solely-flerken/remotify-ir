@@ -17,7 +17,7 @@ class BlankRemoteLink extends StatelessWidget {
           height: 1.5,
         ),
       ),
-      onPressed: () => context.pushReplacementNamed('newRemoteEditor'),
+      onPressed: () => context.goNamed('newRemoteEditor'),
       child: Text(context.l10n.editorBlankRemote),
     );
   }

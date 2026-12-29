@@ -7,11 +7,18 @@ import 'package:remotify_ir/shared/widgets/app_header.dart';
 
 /// Picks a device from the IR database by search, and pops with it; pops with
 /// nothing when left.
+///
+/// Given [onPicked], hands the device to it instead of popping, for a caller
+/// that goes on from here to another screen: popping first would play the
+/// picker's closing and the next screen's opening at once.
 class DevicePickerScreen extends StatelessWidget {
-  const DevicePickerScreen({super.key, this.fit});
+  const DevicePickerScreen({super.key, this.fit, this.onPicked});
 
   /// See [IrDeviceSearch.fit].
   final IrDeviceFit? fit;
+
+  /// What to do with the picked device, in place of popping with it.
+  final ValueChanged<IrDevice>? onPicked;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +60,7 @@ class DevicePickerScreen extends StatelessWidget {
             Expanded(
               child: IrDeviceSearch(
                 fit: fit,
-                onPicked: (device) => context.pop<IrDevice>(device),
+                onPicked: onPicked ?? (device) => context.pop<IrDevice>(device),
               ),
             ),
           ],

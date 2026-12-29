@@ -6,13 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:remotify_ir/features/editor/editor_providers.dart';
 import 'package:remotify_ir/features/editor/presentation/blank_remote_link.dart';
 import 'package:remotify_ir/features/generation/data/image_downscaler.dart';
 import 'package:remotify_ir/features/generation/generation_providers.dart';
-import 'package:remotify_ir/features/irdb/domain/ir_database.dart';
-import 'package:remotify_ir/features/irdb/domain/ir_remote_layout.dart';
-import 'package:remotify_ir/features/irdb/irdb_providers.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/inline_alert.dart';
@@ -66,19 +62,6 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
     } finally {
       if (mounted) setState(() => _picking = false);
     }
-  }
-
-  /// Lets the user pick a device from the IR database and opens a draft with
-  /// its codes in the editor.
-  Future<void> _chooseFromDatabase() async {
-    final device = await context.pushNamed<IrDevice>('devicePicker');
-    if (device == null || !mounted) return;
-    // Loaded already: the picker only returns a device once it has the
-    // database, which stays loaded.
-    final database = await ref.read(irDatabaseProvider.future);
-    if (!mounted) return;
-    ref.read(pendingDraftProvider).set(remoteForDevice(database, device));
-    context.pushReplacementNamed('newRemoteEditor');
   }
 
   static Future<void> _deleteQuietly(String path) async {
@@ -160,7 +143,9 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
                             OutlineButton(
                               label: l10n.newRemoteChooseDatabase,
                               icon: Icons.manage_search,
-                              onPressed: _picking ? null : _chooseFromDatabase,
+                              onPressed: _picking
+                                  ? null
+                                  : () => context.pushNamed('newFromDatabase'),
                             ),
                             const SizedBox(height: 8),
                             const Center(child: BlankRemoteLink()),
