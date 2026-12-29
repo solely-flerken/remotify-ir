@@ -13,6 +13,13 @@ import 'package:remotify_ir/features/remotes/presentation/remotes_list_screen.da
 import 'package:remotify_ir/features/remotes/presentation/remote_screen.dart';
 import 'package:remotify_ir/features/settings/presentation/settings_screen.dart';
 
+/// Every screen's page. Drawn live, never as a snapshot, while a screen
+/// above it opens or closes: a screen can change while it is covered (a
+/// notice runs out, a mapping lands), and a snapshot would show it as it was
+/// until the transition ends, then jump.
+Page<void> _page(GoRouterState state, Widget child) =>
+    MaterialPage(key: state.pageKey, allowSnapshotting: false, child: child);
+
 final routerProvider = Provider<GoRouter>(
   (ref) => GoRouter(
     initialLocation: '/',
@@ -21,40 +28,36 @@ final routerProvider = Provider<GoRouter>(
         path: '/',
         name: 'home',
         pageBuilder: (context, state) =>
-            MaterialPage(key: state.pageKey, child: const RemotesListScreen()),
+            _page(state, const RemotesListScreen()),
         routes: [
           GoRoute(
             path: 'settings',
             name: 'settings',
             pageBuilder: (context, state) =>
-                MaterialPage(key: state.pageKey, child: const SettingsScreen()),
+                _page(state, const SettingsScreen()),
           ),
           GoRoute(
             path: 'remote/:id',
             name: 'remote',
-            pageBuilder: (context, state) => MaterialPage(
-              key: state.pageKey,
-              // Drawn live while a screen above it closes: mapping from the
-              // device picker changes it then, which a snapshot would hide
-              // until the transition ends.
-              allowSnapshotting: false,
-              child: RemoteScreen(remoteId: state.pathParameters['id']!),
+            pageBuilder: (context, state) => _page(
+              state,
+              RemoteScreen(remoteId: state.pathParameters['id']!),
             ),
             routes: [
               GoRoute(
                 path: 'capture',
                 name: 'capture',
-                pageBuilder: (context, state) => MaterialPage(
-                  key: state.pageKey,
-                  child: CaptureScreen(remoteId: state.pathParameters['id']!),
+                pageBuilder: (context, state) => _page(
+                  state,
+                  CaptureScreen(remoteId: state.pathParameters['id']!),
                 ),
               ),
               GoRoute(
                 path: 'edit',
                 name: 'editRemote',
-                pageBuilder: (context, state) => MaterialPage(
-                  key: state.pageKey,
-                  child: EditorScreen(remoteId: state.pathParameters['id']!),
+                pageBuilder: (context, state) => _page(
+                  state,
+                  EditorScreen(remoteId: state.pathParameters['id']!),
                 ),
               ),
             ],
@@ -64,41 +67,33 @@ final routerProvider = Provider<GoRouter>(
       GoRoute(
         path: '/new',
         name: 'new',
-        pageBuilder: (context, state) =>
-            MaterialPage(key: state.pageKey, child: const NewRemoteScreen()),
+        pageBuilder: (context, state) => _page(state, const NewRemoteScreen()),
         routes: [
           GoRoute(
             path: 'generating',
             name: 'generating',
-            pageBuilder: (context, state) => MaterialPage(
-              key: state.pageKey,
-              child: const GeneratingScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                _page(state, const GeneratingScreen()),
           ),
         ],
       ),
       GoRoute(
         path: '/device-picker',
         name: 'devicePicker',
-        pageBuilder: (context, state) => MaterialPage(
-          key: state.pageKey,
-          child: DevicePickerScreen(fit: state.extra as IrDeviceFit?),
-        ),
+        pageBuilder: (context, state) =>
+            _page(state, DevicePickerScreen(fit: state.extra as IrDeviceFit?)),
       ),
       GoRoute(
         path: '/edit',
         name: 'newRemoteEditor',
-        pageBuilder: (context, state) => MaterialPage(
-          key: state.pageKey,
-          child: const EditorScreen(remoteId: null),
-        ),
+        pageBuilder: (context, state) =>
+            _page(state, const EditorScreen(remoteId: null)),
       ),
       if (kDebugMode)
         GoRoute(
           path: '/debug',
           name: 'debug',
-          pageBuilder: (context, state) =>
-              MaterialPage(key: state.pageKey, child: const DebugScreen()),
+          pageBuilder: (context, state) => _page(state, const DebugScreen()),
         ),
     ],
   ),
