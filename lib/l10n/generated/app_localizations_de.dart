@@ -48,7 +48,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeDeleteHint => 'Tippe auf ×, um eine Fernbedienung zu löschen';
 
   @override
-  String get homeRemoteDeleted => 'Fernbedienung gelöscht.';
+  String get homeRemoteDeleted => 'Fernbedienung gelöscht';
 
   @override
   String get homeRestoreFailedTitle => 'Rückgängig machen fehlgeschlagen';

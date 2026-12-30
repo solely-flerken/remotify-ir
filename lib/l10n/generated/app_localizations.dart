@@ -170,7 +170,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeRemoteDeleted.
   ///
   /// In en, this message translates to:
-  /// **'Remote deleted.'**
+  /// **'Remote deleted'**
   String get homeRemoteDeleted;
 
   /// No description provided for @homeRestoreFailedTitle.

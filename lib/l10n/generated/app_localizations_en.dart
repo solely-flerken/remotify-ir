@@ -48,7 +48,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeDeleteHint => 'Tap × to delete a remote';
 
   @override
-  String get homeRemoteDeleted => 'Remote deleted.';
+  String get homeRemoteDeleted => 'Remote deleted';
 
   @override
   String get homeRestoreFailedTitle => 'Undo failed';
