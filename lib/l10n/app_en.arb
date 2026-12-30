@@ -84,7 +84,6 @@
   "newRemoteChooseGallery": "Choose from gallery",
   "newRemoteCameraFailed": "Couldn't open the camera.",
   "newRemoteGalleryFailed": "Couldn't open the gallery.",
-  "newRemoteNeedsApiKey": "Add your Anthropic API key in Settings to use photos.",
   "newRemoteChooseDatabase": "Choose from database",
 
   "@_DEVICE_PICKER": {},
@@ -138,6 +137,9 @@
   "generationKeyRejected": "Anthropic didn't accept your API key",
   "generationNoCredit": "Your Anthropic account is out of credit or over its spend limit",
   "generationRateLimited": "Too many requests. Try again later.",
+  "generationFreeQuotaUsed": "You've used this month's free generations. Add your own API key in Settings.",
+  "generationIntegrityFailed": "This phone or app version can't use free generations. Add your own API key in Settings.",
+  "generationGatewayUnavailable": "Free generations are unavailable right now. Try again later or add your own API key.",
   "generatingFindingButtons": "Finding buttons…",
 
   "@_EDITOR": {},
@@ -236,6 +238,30 @@
   "apiKeyGetKey": "Get a key at console.anthropic.com",
   "apiKeySave": "Save key",
   "apiKeyChecking": "Checking key…",
+  "apiKeyInUse": "Using your own API key",
+  "freeQuotaInUse": "Using free generations",
+  "freeQuotaUsedUp": "Free generations used up",
+  "freeQuotaLeft": "{left} of {limit} left this month",
+  "@freeQuotaLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "freeQuotaResets": "Resets on {date}.",
+  "@freeQuotaResets": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMd"
+      }
+    }
+  },
+  "freeQuotaUseOwnKey": "Use your own Anthropic API key.",
 
   "@_TRANSFER": {},
   "transferExport": "Export remotes",

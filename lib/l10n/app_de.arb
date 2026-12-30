@@ -47,7 +47,6 @@
   "newRemoteChooseGallery": "Aus der Galerie wählen",
   "newRemoteCameraFailed": "Die Kamera konnte nicht geöffnet werden.",
   "newRemoteGalleryFailed": "Die Galerie konnte nicht geöffnet werden.",
-  "newRemoteNeedsApiKey": "Füge in den Einstellungen deinen Anthropic-API-Schlüssel hinzu, um Fotos zu nutzen.",
   "newRemoteChooseDatabase": "Aus Datenbank wählen",
 
   "@_DEVICE_PICKER": {},
@@ -70,6 +69,9 @@
   "generationKeyRejected": "Anthropic hat deinen API-Schlüssel nicht akzeptiert",
   "generationNoCredit": "Dein Anthropic-Konto hat kein Guthaben mehr oder hat sein Ausgabenlimit erreicht",
   "generationRateLimited": "Zu viele Anfragen. Versuche es später erneut.",
+  "generationFreeQuotaUsed": "Deine kostenlosen Erstellungen für diesen Monat sind aufgebraucht. Füge in den Einstellungen deinen eigenen API-Schlüssel hinzu.",
+  "generationIntegrityFailed": "Dieses Handy oder diese App-Version kann keine kostenlosen Erstellungen nutzen. Füge in den Einstellungen deinen eigenen API-Schlüssel hinzu.",
+  "generationGatewayUnavailable": "Kostenlose Erstellungen sind gerade nicht verfügbar. Versuche es später erneut oder füge deinen eigenen API-Schlüssel hinzu.",
   "generatingFindingButtons": "Tasten werden gesucht…",
 
   "@_EDITOR": {},
@@ -160,6 +162,12 @@
   "apiKeyGetKey": "Schlüssel auf console.anthropic.com holen",
   "apiKeySave": "Schlüssel speichern",
   "apiKeyChecking": "Schlüssel wird geprüft…",
+  "apiKeyInUse": "Eigener API-Schlüssel aktiv",
+  "freeQuotaInUse": "Kostenlose Erstellungen aktiv",
+  "freeQuotaUsedUp": "Kostenlose Erstellungen aufgebraucht",
+  "freeQuotaLeft": "Noch {left} von {limit} diesen Monat",
+  "freeQuotaResets": "Neue ab dem {date}.",
+  "freeQuotaUseOwnKey": "Nutze deinen eigenen Anthropic-API-Schlüssel.",
 
   "@_TRANSFER": {},
   "transferExport": "Exportieren",

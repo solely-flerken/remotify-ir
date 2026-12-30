@@ -1,18 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/connectivity.dart';
+import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
 import 'package:remotify_ir/features/generation/data/anthropic_config.dart';
+import 'package:remotify_ir/features/generation/data/generation_route.dart';
 import 'package:remotify_ir/features/generation/generation_providers.dart';
 import 'package:remotify_ir/features/settings/presentation/api_key_console_link.dart';
 import 'package:remotify_ir/features/settings/presentation/api_key_sheet.dart';
+import 'package:remotify_ir/features/settings/presentation/free_quota_card.dart';
 import 'package:remotify_ir/features/settings/presentation/settings_value_row.dart';
+import 'package:remotify_ir/features/settings/presentation/usage_card.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/outline_button.dart';
 import 'package:remotify_ir/shared/widgets/status_notice.dart';
 
 /// The Anthropic API key and its Add, Change and Remove buttons; results are
-/// reported through [status].
+/// reported through [status]. A card says what generations use right now.
 class ApiKeySection extends ConsumerStatefulWidget {
   const ApiKeySection({super.key, required this.status});
 
@@ -39,11 +43,7 @@ class _ApiKeySectionState extends ConsumerState<ApiKeySection>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SettingsValueRow(
-          label: l10n.apiKeyLabel,
-          value: apiKey == null ? l10n.apiKeyNotSet : _masked(apiKey),
-        ),
-        const SizedBox(height: 16),
+        ..._usage(apiKey),
         if (apiKey == null)
           OutlineButton(
             label: l10n.apiKeyAdd,
@@ -78,6 +78,39 @@ class _ApiKeySectionState extends ConsumerState<ApiKeySection>
         HelperText(l10n.apiKeyHint),
       ],
     );
+  }
+
+  List<Widget> _usage(String? apiKey) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final quota = ref.watch(freeQuotaProvider);
+    return switch (ref.watch(generationRouteProvider)) {
+      OwnKeyRoute() when apiKey != null => [
+        UsageCard(
+          label: l10n.apiKeyInUse,
+          children: [
+            Text(
+              _masked(apiKey),
+              style: MonoTextTheme.of(context).strong.copyWith(fontSize: 16),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+      ],
+      GatewayRoute() when quota != null => [
+        FreeQuotaCard(quota: quota),
+        const SizedBox(height: 24),
+        Text(
+          l10n.freeQuotaUseOwnKey,
+          style: theme.textTheme.bodyLarge!.copyWith(height: 1.5),
+        ),
+        const SizedBox(height: 12),
+      ],
+      _ => [
+        SettingsValueRow(label: l10n.apiKeyLabel, value: l10n.apiKeyNotSet),
+        const SizedBox(height: 16),
+      ],
+    };
   }
 
   /// Enough to tell keys apart without showing one.

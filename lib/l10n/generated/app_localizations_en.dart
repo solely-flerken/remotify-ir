@@ -145,10 +145,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newRemoteGalleryFailed => 'Couldn\'t open the gallery.';
 
   @override
-  String get newRemoteNeedsApiKey =>
-      'Add your Anthropic API key in Settings to use photos.';
-
-  @override
   String get newRemoteChooseDatabase => 'Choose from database';
 
   @override
@@ -278,6 +274,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get generationRateLimited => 'Too many requests. Try again later.';
+
+  @override
+  String get generationFreeQuotaUsed =>
+      'You\'ve used this month\'s free generations. Add your own API key in Settings.';
+
+  @override
+  String get generationIntegrityFailed =>
+      'This phone or app version can\'t use free generations. Add your own API key in Settings.';
+
+  @override
+  String get generationGatewayUnavailable =>
+      'Free generations are unavailable right now. Try again later or add your own API key.';
 
   @override
   String get generatingFindingButtons => 'Finding buttons…';
@@ -523,6 +531,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apiKeyChecking => 'Checking key…';
+
+  @override
+  String get apiKeyInUse => 'Using your own API key';
+
+  @override
+  String get freeQuotaInUse => 'Using free generations';
+
+  @override
+  String get freeQuotaUsedUp => 'Free generations used up';
+
+  @override
+  String freeQuotaLeft(int left, int limit) {
+    return '$left of $limit left this month';
+  }
+
+  @override
+  String freeQuotaResets(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Resets on $dateString.';
+  }
+
+  @override
+  String get freeQuotaUseOwnKey => 'Use your own Anthropic API key.';
 
   @override
   String get transferExport => 'Export remotes';

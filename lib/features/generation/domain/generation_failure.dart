@@ -1,13 +1,13 @@
-/// Why Remote Generation failed. [keyRejected], [noCredit] and [rateLimited]
-/// have their own message to the user; every other kind shows a generic one and
-/// exists for debug logs.
+/// Why Remote Generation failed. [keyRejected], [noCredit], [rateLimited],
+/// [freeQuotaUsed], [integrityFailed] and [gatewayUnavailable] have their own
+/// message to the user; every other kind shows a generic one and exists for
+/// debug logs.
 enum GenerationFailure {
   /// The picked photo couldn't be decoded (e.g. HEIC, corrupt or not an
   /// image) or re-encoded as JPEG.
   unreadableImage,
 
-  /// No Anthropic API key set in Settings.
-  missingApiKey,
+  noRoute,
 
   /// Socket, TLS or other client-side transport error.
   network,
@@ -23,6 +23,14 @@ enum GenerationFailure {
 
   /// Too many requests (any other HTTP 429).
   rateLimited,
+
+  freeQuotaUsed,
+
+  /// The app or device failed Play Integrity, or got no token.
+  integrityFailed,
+
+  /// The Gateway can't serve anyone, e.g. the shared key is out of credit.
+  gatewayUnavailable,
 
   /// Any other non-2xx response.
   httpError,

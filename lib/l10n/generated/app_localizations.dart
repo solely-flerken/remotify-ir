@@ -317,12 +317,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open the gallery.'**
   String get newRemoteGalleryFailed;
 
-  /// No description provided for @newRemoteNeedsApiKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your Anthropic API key in Settings to use photos.'**
-  String get newRemoteNeedsApiKey;
-
   /// No description provided for @newRemoteChooseDatabase.
   ///
   /// In en, this message translates to:
@@ -430,6 +424,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too many requests. Try again later.'**
   String get generationRateLimited;
+
+  /// No description provided for @generationFreeQuotaUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used this month\'s free generations. Add your own API key in Settings.'**
+  String get generationFreeQuotaUsed;
+
+  /// No description provided for @generationIntegrityFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone or app version can\'t use free generations. Add your own API key in Settings.'**
+  String get generationIntegrityFailed;
+
+  /// No description provided for @generationGatewayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Free generations are unavailable right now. Try again later or add your own API key.'**
+  String get generationGatewayUnavailable;
 
   /// No description provided for @generatingFindingButtons.
   ///
@@ -910,6 +922,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checking key…'**
   String get apiKeyChecking;
+
+  /// No description provided for @apiKeyInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Using your own API key'**
+  String get apiKeyInUse;
+
+  /// No description provided for @freeQuotaInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Using free generations'**
+  String get freeQuotaInUse;
+
+  /// No description provided for @freeQuotaUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Free generations used up'**
+  String get freeQuotaUsedUp;
+
+  /// No description provided for @freeQuotaLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {limit} left this month'**
+  String freeQuotaLeft(int left, int limit);
+
+  /// No description provided for @freeQuotaResets.
+  ///
+  /// In en, this message translates to:
+  /// **'Resets on {date}.'**
+  String freeQuotaResets(DateTime date);
+
+  /// No description provided for @freeQuotaUseOwnKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your own Anthropic API key.'**
+  String get freeQuotaUseOwnKey;
 
   /// No description provided for @transferExport.
   ///

@@ -8,30 +8,32 @@ import 'package:remotify_ir/core/utils/result.dart';
 import 'package:remotify_ir/features/generation/data/anthropic_config.dart';
 import 'package:remotify_ir/features/generation/data/generated_remote_json.dart';
 import 'package:remotify_ir/features/generation/data/generation_prompt.dart';
+import 'package:remotify_ir/features/generation/data/generation_route.dart';
 import 'package:remotify_ir/features/generation/domain/generated_remote.dart';
 import 'package:remotify_ir/features/generation/domain/generation_failure.dart';
 import 'package:remotify_ir/features/generation/domain/remote_generator.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
 
 /// [RemoteGenerator] backed by the Anthropic Messages API over raw HTTP
-/// (there is no official Dart SDK). Uses structured outputs for the JSON.
+/// (there is no official Dart SDK), reached directly or through the Gateway as
+/// the [GenerationRoute] says. Uses structured outputs for the JSON.
 ///
 /// Never logs headers, the request body or the API key.
 class AnthropicRemoteGenerator implements RemoteGenerator {
   AnthropicRemoteGenerator({
     http.Client? client,
-    required this._apiKey,
+    required this._route,
     this._columns = gridColumns,
   }) : _client = client ?? http.Client();
 
-  static final Uri _uri = Uri.parse(anthropicMessagesUrl);
   static final Map<String, Object?> _schema = buildGenerationSchema();
 
   final http.Client _client;
 
   /// Read at the start of each request, so a changed key applies without
-  /// rebuilding the generator.
-  final String? Function() _apiKey;
+  /// rebuilding the generator. Null when there is no way to send one.
+  final GenerationRoute? Function() _route;
+
   final int _columns;
 
   void dispose() => _client.close();
@@ -59,24 +61,27 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
     Uint8List jpegBytes,
     String prompt,
   ) async {
-    final apiKey = _apiKey();
-    if (apiKey == null || apiKey.isEmpty) {
+    final route = _route();
+    if (route == null) {
       return _fail(
-        GenerationFailure.missingApiKey,
-        'no API key set in Settings',
+        GenerationFailure.noRoute,
+        'no API key and no Gateway configured',
       );
     }
+    // Encoded once: the Gateway checks a hash of exactly the bytes sent.
+    final requestBytes =
+        JsonUtf8Encoder().convert(_requestBody(jpegBytes, prompt)) as Uint8List;
     final http.Response response;
     try {
       response = await _client
           .post(
-            _uri,
+            route.uri,
             headers: {
               'content-type': 'application/json',
-              ...anthropicAuthHeaders(apiKey),
+              ...await route.headers(requestBytes),
               'anthropic-beta': anthropicFallbackBeta,
             },
-            body: jsonEncode(_requestBody(jpegBytes, prompt)),
+            body: requestBytes,
           )
           .timeout(anthropicTimeout);
     } on TimeoutException {
@@ -84,16 +89,19 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
         GenerationFailure.timeout,
         'no response after ${anthropicTimeout.inSeconds}s',
       );
+    } on RouteAuthException catch (e) {
+      return _fail(e.failure, e.detail);
     } on http.ClientException catch (e) {
       return _fail(GenerationFailure.network, e.message);
     } on Exception catch (e) {
       return _fail(GenerationFailure.network, '$e');
     }
+    route.observe(response.headers);
     final requestId = response.headers['request-id'];
     final body = _decodeJson(response.bodyBytes);
     if (response.statusCode < 200 || response.statusCode >= 300) {
       return _fail(
-        _httpFailure(response.statusCode, body),
+        route.failureFor(response.statusCode, body),
         'HTTP ${response.statusCode} ${_apiError(body)} '
         '(request-id: $requestId)',
       );
@@ -198,40 +206,19 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
     return result;
   }
 
-  /// Decodes as UTF-8 explicitly: without a charset, http's `body` falls back
-  /// to latin1 and would garble non-ASCII names.
+  static String _apiError(Object? body) => switch (body) {
+    {'error': {'type': final type, 'message': final message}} =>
+      '$type: $message',
+    _ => '(no error body)',
+  };
+
+  /// As UTF-8: http's `body` would fall back to latin1.
   static Object? _decodeJson(Uint8List bytes) {
     try {
       return jsonDecode(utf8.decode(bytes));
     } on FormatException {
       return null;
     }
-  }
-
-  static GenerationFailure _httpFailure(int status, Object? body) =>
-      switch (status) {
-        _ when isAnthropicAuthRejection(status) =>
-          GenerationFailure.keyRejected,
-        402 => GenerationFailure.noCredit,
-        429 when _isSpendLimit(body) => GenerationFailure.noCredit,
-        429 => GenerationFailure.rateLimited,
-        _ => GenerationFailure.httpError,
-      };
-
-  /// Whether the error's `details.error_code` names a reached spend limit.
-  static bool _isSpendLimit(Object? body) {
-    if (body case {'error': {'details': {'error_code': final String code}}}) {
-      return code.endsWith('spend_limit_reached');
-    }
-    return false;
-  }
-
-  static String _apiError(Object? body) {
-    if (body is Map && body['error'] is Map) {
-      final error = body['error'] as Map;
-      return '${error['type']}: ${error['message']}';
-    }
-    return '(no error body)';
   }
 
   static Err<GeneratedRemote> _fail(GenerationFailure reason, String detail) {

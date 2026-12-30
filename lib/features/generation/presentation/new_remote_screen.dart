@@ -11,7 +11,6 @@ import 'package:remotify_ir/features/generation/data/image_downscaler.dart';
 import 'package:remotify_ir/features/generation/generation_providers.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
-import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/inline_alert.dart';
 import 'package:remotify_ir/shared/widgets/outline_button.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
@@ -28,6 +27,12 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
   final _picker = ImagePicker();
   bool _picking = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(generationRouteProvider)?.warmUp();
+  }
 
   Future<void> _pick(ImageSource source) async {
     setState(() {
@@ -124,10 +129,6 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
                             const Spacer(),
                             if (_error != null) ...[
                               InlineAlert(_error!),
-                              const SizedBox(height: 8),
-                            ],
-                            if (!aiAvailable) ...[
-                              HelperText(l10n.newRemoteNeedsApiKey),
                               const SizedBox(height: 8),
                             ],
                             PrimaryButton(

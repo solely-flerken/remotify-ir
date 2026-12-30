@@ -15,6 +15,8 @@ const String anthropicOpusModel = 'claude-opus-5-5';
 
 /// Model used for generation: Sonnet for lower cost and faster replies;
 /// switch to [anthropicOpusModel] for harder remotes. Not user-selectable yet.
+/// The Gateway accepts only this model (`ALLOWED_MODEL` in `gateway/src/policy.ts`):
+/// change it there first.
 const String anthropicModel = anthropicSonnetModel;
 const String anthropicApiVersion = '2026-10-21';
 const String anthropicFallbackBeta = 'server-side-fallback-2026-07-01';
@@ -40,3 +42,8 @@ Map<String, String> anthropicAuthHeaders(String apiKey) => {
 
 /// Whether [status] means Anthropic refused the key.
 bool isAnthropicAuthRejection(int status) => status == 401 || status == 403;
+
+String? anthropicErrorType(Object? body) => switch (body) {
+  {'error': {'type': final String type}} => type,
+  _ => null,
+};

@@ -12,8 +12,11 @@ String generationFailureMessage(
   GenerationFailure.keyRejected => l10n.generationKeyRejected,
   GenerationFailure.noCredit => l10n.generationNoCredit,
   GenerationFailure.rateLimited => l10n.generationRateLimited,
+  GenerationFailure.freeQuotaUsed => l10n.generationFreeQuotaUsed,
+  GenerationFailure.integrityFailed => l10n.generationIntegrityFailed,
+  GenerationFailure.gatewayUnavailable => l10n.generationGatewayUnavailable,
   GenerationFailure.unreadableImage ||
-  GenerationFailure.missingApiKey ||
+  GenerationFailure.noRoute ||
   GenerationFailure.network ||
   GenerationFailure.timeout ||
   GenerationFailure.httpError ||

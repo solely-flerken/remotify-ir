@@ -69,3 +69,7 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    implementation("com.google.android.play:integrity:1.7.0")
+}

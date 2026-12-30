@@ -1,9 +1,15 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remotify_ir/features/generation/data/anthropic_remote_generator.dart';
 import 'package:remotify_ir/features/generation/data/api_key_checker.dart';
 import 'package:remotify_ir/features/generation/data/api_key_store.dart';
+import 'package:remotify_ir/features/generation/data/free_quota_store.dart';
+import 'package:remotify_ir/features/generation/data/gateway_config.dart';
+import 'package:remotify_ir/features/generation/data/generation_route.dart';
+import 'package:remotify_ir/features/generation/data/play_integrity.dart';
+import 'package:remotify_ir/features/generation/domain/free_quota.dart';
 import 'package:remotify_ir/features/generation/domain/remote_generator.dart';
 
 final apiKeyStoreProvider = Provider<ApiKeyStore>(
@@ -30,9 +36,58 @@ final apiKeyProvider = NotifierProvider<ApiKeyNotifier, String?>(
   ApiKeyNotifier.new,
 );
 
-/// Whether the AI features can be used. The only place that decides it.
+/// Null while no Gateway is configured.
+final gatewayRouteProvider = Provider<GatewayRoute?>((ref) {
+  if (!gatewayConfigured) return null;
+  final route = GatewayRoute(PlayIntegrity());
+  ref.onDispose(route.dispose);
+  return route;
+});
+
+/// Where generations go: an own key wins over the Gateway. Null when neither.
+final generationRouteProvider = Provider<GenerationRoute?>((ref) {
+  final apiKey = ref.watch(apiKeyProvider);
+  if (apiKey != null && apiKey.isNotEmpty) return OwnKeyRoute(apiKey);
+  return ref.watch(gatewayRouteProvider);
+});
+
+/// The last reported Free Quota, kept across restarts; unused until one is
+/// reported. Null without a Gateway.
+class FreeQuotaNotifier extends Notifier<FreeQuota?> {
+  @override
+  FreeQuota? build() {
+    final route = ref.watch(gatewayRouteProvider);
+    if (route == null) return null;
+    final reports = route.quotaReports.listen(_report);
+    ref.onDispose(reports.cancel);
+    final stored = ref.read(freeQuotaStoreProvider).load();
+    final now = DateTime.now();
+    return stored != null && stored.resetsAt.isAfter(now)
+        ? stored
+        : FreeQuota.unused(freeQuotaMonthlyLimit, now);
+  }
+
+  void _report(FreeQuota quota) {
+    state = quota;
+    unawaited(ref.read(freeQuotaStoreProvider).save(quota));
+  }
+}
+
+final freeQuotaStoreProvider = Provider<FreeQuotaStore>(
+  (ref) => throw UnimplementedError('overridden in main'),
+);
+
+final freeQuotaProvider = NotifierProvider<FreeQuotaNotifier, FreeQuota?>(
+  FreeQuotaNotifier.new,
+);
+
+/// Whether photos and Refine can be used.
 final aiFeaturesAvailableProvider = Provider<bool>(
-  (ref) => ref.watch(apiKeyProvider)?.isNotEmpty ?? false,
+  (ref) => switch (ref.watch(generationRouteProvider)) {
+    null => false,
+    OwnKeyRoute() => true,
+    GatewayRoute() => !(ref.watch(freeQuotaProvider)?.isExhausted ?? false),
+  },
 );
 
 final apiKeyCheckerProvider = Provider.autoDispose<ApiKeyChecker>((ref) {
@@ -44,7 +99,7 @@ final apiKeyCheckerProvider = Provider.autoDispose<ApiKeyChecker>((ref) {
 final remoteGeneratorProvider = Provider<RemoteGenerator>((ref) {
   // Read, not watched: a rebuild would close the client mid-request.
   final generator = AnthropicRemoteGenerator(
-    apiKey: () => ref.read(apiKeyProvider),
+    route: () => ref.read(generationRouteProvider),
   );
   ref.onDispose(generator.dispose);
   return generator;

@@ -7,5 +7,6 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         IrBlasterChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        IntegrityChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 }

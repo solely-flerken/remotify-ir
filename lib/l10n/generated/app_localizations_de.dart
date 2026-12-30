@@ -150,10 +150,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Galerie konnte nicht geöffnet werden.';
 
   @override
-  String get newRemoteNeedsApiKey =>
-      'Füge in den Einstellungen deinen Anthropic-API-Schlüssel hinzu, um Fotos zu nutzen.';
-
-  @override
   String get newRemoteChooseDatabase => 'Aus Datenbank wählen';
 
   @override
@@ -287,6 +283,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get generationRateLimited =>
       'Zu viele Anfragen. Versuche es später erneut.';
+
+  @override
+  String get generationFreeQuotaUsed =>
+      'Deine kostenlosen Erstellungen für diesen Monat sind aufgebraucht. Füge in den Einstellungen deinen eigenen API-Schlüssel hinzu.';
+
+  @override
+  String get generationIntegrityFailed =>
+      'Dieses Handy oder diese App-Version kann keine kostenlosen Erstellungen nutzen. Füge in den Einstellungen deinen eigenen API-Schlüssel hinzu.';
+
+  @override
+  String get generationGatewayUnavailable =>
+      'Kostenlose Erstellungen sind gerade nicht verfügbar. Versuche es später erneut oder füge deinen eigenen API-Schlüssel hinzu.';
 
   @override
   String get generatingFindingButtons => 'Tasten werden gesucht…';
@@ -535,6 +543,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get apiKeyChecking => 'Schlüssel wird geprüft…';
+
+  @override
+  String get apiKeyInUse => 'Eigener API-Schlüssel aktiv';
+
+  @override
+  String get freeQuotaInUse => 'Kostenlose Erstellungen aktiv';
+
+  @override
+  String get freeQuotaUsedUp => 'Kostenlose Erstellungen aufgebraucht';
+
+  @override
+  String freeQuotaLeft(int left, int limit) {
+    return 'Noch $left von $limit diesen Monat';
+  }
+
+  @override
+  String freeQuotaResets(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Neue ab dem $dateString.';
+  }
+
+  @override
+  String get freeQuotaUseOwnKey =>
+      'Nutze deinen eigenen Anthropic-API-Schlüssel.';
 
   @override
   String get transferExport => 'Exportieren';
