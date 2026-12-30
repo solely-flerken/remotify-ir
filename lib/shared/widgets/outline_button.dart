@@ -30,7 +30,12 @@ class OutlineButton extends StatelessWidget {
         foregroundColor: cs.onSurface,
         backgroundColor: cs.surface,
         disabledForegroundColor: cs.onSurface.withValues(alpha: .3),
-        side: BorderSide(color: cs.onSurface, width: 1.5),
+        side: BorderSide(
+          color: onPressed == null
+              ? cs.onSurface.withValues(alpha: .3)
+              : cs.onSurface,
+          width: 1.5,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         minimumSize: Size.fromHeight(height),
         padding: padding,

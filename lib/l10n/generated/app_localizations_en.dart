@@ -145,6 +145,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newRemoteGalleryFailed => 'Couldn\'t open the gallery.';
 
   @override
+  String get newRemoteNeedsApiKey =>
+      'Add your Anthropic API key in Settings to use photos.';
+
+  @override
   String get newRemoteChooseDatabase => 'Choose from database';
 
   @override

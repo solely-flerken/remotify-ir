@@ -11,6 +11,7 @@ import 'package:remotify_ir/features/generation/data/image_downscaler.dart';
 import 'package:remotify_ir/features/generation/generation_providers.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
+import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/inline_alert.dart';
 import 'package:remotify_ir/shared/widgets/outline_button.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
@@ -76,6 +77,7 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
+    final aiAvailable = ref.watch(aiFeaturesAvailableProvider);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -124,10 +126,14 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
                               InlineAlert(_error!),
                               const SizedBox(height: 8),
                             ],
+                            if (!aiAvailable) ...[
+                              HelperText(l10n.newRemoteNeedsApiKey),
+                              const SizedBox(height: 8),
+                            ],
                             PrimaryButton(
                               label: l10n.newRemoteTakePhoto,
                               icon: Icons.photo_camera_outlined,
-                              onPressed: _picking
+                              onPressed: _picking || !aiAvailable
                                   ? null
                                   : () => _pick(ImageSource.camera),
                             ),
@@ -135,7 +141,7 @@ class _NewRemoteScreenState extends ConsumerState<NewRemoteScreen> {
                             OutlineButton(
                               label: l10n.newRemoteChooseGallery,
                               icon: Icons.photo_library_outlined,
-                              onPressed: _picking
+                              onPressed: _picking || !aiAvailable
                                   ? null
                                   : () => _pick(ImageSource.gallery),
                             ),

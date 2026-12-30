@@ -10,6 +10,7 @@ import 'package:remotify_ir/features/editor/editor_providers.dart';
 import 'package:remotify_ir/features/editor/presentation/button_sheet.dart';
 import 'package:remotify_ir/features/editor/presentation/component_palette.dart';
 import 'package:remotify_ir/features/editor/presentation/refine_sheet.dart';
+import 'package:remotify_ir/features/generation/generation_providers.dart';
 import 'package:remotify_ir/features/hardware/domain/receiver.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
@@ -192,6 +193,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         draft != null && draft.components.isNotEmpty && !_saving && !refining;
     final canRefine =
         draft != null && ref.read(provider.notifier).canRefine && !_saving;
+    final aiAvailable = ref.watch(aiFeaturesAvailableProvider);
 
     if (draft != null && !_nameFilled) {
       _nameFilled = true;
@@ -365,7 +367,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                           IconButton(
                             icon: const Icon(Icons.auto_awesome),
                             tooltip: l10n.editorRefineTitle,
-                            onPressed: _refine,
+                            onPressed: aiAvailable ? _refine : null,
                           ),
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 4),

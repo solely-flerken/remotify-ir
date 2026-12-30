@@ -84,6 +84,7 @@
   "newRemoteChooseGallery": "Choose from gallery",
   "newRemoteCameraFailed": "Couldn't open the camera.",
   "newRemoteGalleryFailed": "Couldn't open the gallery.",
+  "newRemoteNeedsApiKey": "Add your Anthropic API key in Settings to use photos.",
   "newRemoteChooseDatabase": "Choose from database",
 
   "@_DEVICE_PICKER": {},

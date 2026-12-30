@@ -317,6 +317,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open the gallery.'**
   String get newRemoteGalleryFailed;
 
+  /// No description provided for @newRemoteNeedsApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your Anthropic API key in Settings to use photos.'**
+  String get newRemoteNeedsApiKey;
+
   /// No description provided for @newRemoteChooseDatabase.
   ///
   /// In en, this message translates to:

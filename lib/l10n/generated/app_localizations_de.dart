@@ -150,6 +150,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Galerie konnte nicht geöffnet werden.';
 
   @override
+  String get newRemoteNeedsApiKey =>
+      'Füge in den Einstellungen deinen Anthropic-API-Schlüssel hinzu, um Fotos zu nutzen.';
+
+  @override
   String get newRemoteChooseDatabase => 'Aus Datenbank wählen';
 
   @override
