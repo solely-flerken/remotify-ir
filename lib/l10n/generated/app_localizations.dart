@@ -413,6 +413,24 @@ abstract class AppLocalizations {
   /// **'Couldn\'t read this remote'**
   String get generatingReadFailed;
 
+  /// No description provided for @generationKeyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthropic didn\'t accept your API key'**
+  String get generationKeyRejected;
+
+  /// No description provided for @generationNoCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Anthropic account is out of credit or over its spend limit'**
+  String get generationNoCredit;
+
+  /// No description provided for @generationRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Try again later.'**
+  String get generationRateLimited;
+
   /// No description provided for @generatingFindingButtons.
   ///
   /// In en, this message translates to:

@@ -73,8 +73,7 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
             _uri,
             headers: {
               'content-type': 'application/json',
-              'x-api-key': apiKey,
-              'anthropic-version': anthropicApiVersion,
+              ...anthropicAuthHeaders(apiKey),
               'anthropic-beta': anthropicFallbackBeta,
             },
             body: jsonEncode(_requestBody(jpegBytes, prompt)),
@@ -94,7 +93,7 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
     final body = _decodeJson(response.bodyBytes);
     if (response.statusCode < 200 || response.statusCode >= 300) {
       return _fail(
-        GenerationFailure.httpError,
+        _httpFailure(response.statusCode, body),
         'HTTP ${response.statusCode} ${_apiError(body)} '
         '(request-id: $requestId)',
       );
@@ -207,6 +206,24 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
     } on FormatException {
       return null;
     }
+  }
+
+  static GenerationFailure _httpFailure(int status, Object? body) =>
+      switch (status) {
+        _ when isAnthropicAuthRejection(status) =>
+          GenerationFailure.keyRejected,
+        402 => GenerationFailure.noCredit,
+        429 when _isSpendLimit(body) => GenerationFailure.noCredit,
+        429 => GenerationFailure.rateLimited,
+        _ => GenerationFailure.httpError,
+      };
+
+  /// Whether the error's `details.error_code` names a reached spend limit.
+  static bool _isSpendLimit(Object? body) {
+    if (body case {'error': {'details': {'error_code': final String code}}}) {
+      return code.endsWith('spend_limit_reached');
+    }
+    return false;
   }
 
   static String _apiError(Object? body) {

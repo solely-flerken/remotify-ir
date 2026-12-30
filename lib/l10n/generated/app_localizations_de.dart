@@ -277,6 +277,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get generatingReadFailed => 'Fernbedienung nicht erkannt';
 
   @override
+  String get generationKeyRejected =>
+      'Anthropic hat deinen API-Schlüssel nicht akzeptiert';
+
+  @override
+  String get generationNoCredit =>
+      'Dein Anthropic-Konto hat kein Guthaben mehr oder hat sein Ausgabenlimit erreicht';
+
+  @override
+  String get generationRateLimited =>
+      'Zu viele Anfragen. Versuche es später erneut.';
+
+  @override
   String get generatingFindingButtons => 'Tasten werden gesucht…';
 
   @override

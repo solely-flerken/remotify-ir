@@ -8,6 +8,7 @@ import 'package:remotify_ir/features/editor/presentation/blank_remote_link.dart'
 import 'package:remotify_ir/features/generation/data/image_downscaler.dart';
 import 'package:remotify_ir/features/generation/domain/post_process.dart';
 import 'package:remotify_ir/features/generation/generation_providers.dart';
+import 'package:remotify_ir/features/generation/presentation/generation_failure_message.dart';
 import 'package:remotify_ir/features/remotes/domain/remote.dart';
 import 'package:remotify_ir/features/remotes/remotes_providers.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
@@ -30,7 +31,8 @@ class GeneratingScreen extends ConsumerStatefulWidget {
 const Duration _minimumWorkingTime = Duration(milliseconds: 500);
 
 class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
-  bool _failed = false;
+  /// Set once generation failed; its reason picks the message.
+  Err<Object?>? _failure;
 
   @override
   void initState() {
@@ -115,13 +117,14 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
         '(${err.reason?.name ?? 'unknown'}): ${err.message}',
       );
     }
-    setState(() => _failed = true);
+    setState(() => _failure = err);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
+    final failure = _failure;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -141,14 +144,18 @@ class _GeneratingScreenState extends ConsumerState<GeneratingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     RemoteIllustration(
-                      variant: _failed
+                      variant: failure != null
                           ? RemoteIllustrationVariant.photo
                           : RemoteIllustrationVariant.scanning,
                     ),
                     const SizedBox(height: 24),
-                    if (_failed)
+                    if (failure != null)
                       StatusLine(
-                        text: l10n.generatingReadFailed,
+                        text: generationFailureMessage(
+                          l10n,
+                          failure.reason,
+                          fallback: l10n.generatingReadFailed,
+                        ),
                         color: theme.colorScheme.error,
                         textColor: theme.colorScheme.error,
                         announce: true,

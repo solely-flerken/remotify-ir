@@ -135,6 +135,9 @@
 
   "@_GENERATING": {},
   "generatingReadFailed": "Couldn't read this remote",
+  "generationKeyRejected": "Anthropic didn't accept your API key",
+  "generationNoCredit": "Your Anthropic account is out of credit or over its spend limit",
+  "generationRateLimited": "Too many requests. Try again later.",
   "generatingFindingButtons": "Finding buttons…",
 
   "@_EDITOR": {},

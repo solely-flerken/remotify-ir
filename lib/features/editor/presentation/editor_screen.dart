@@ -11,6 +11,7 @@ import 'package:remotify_ir/features/editor/presentation/button_sheet.dart';
 import 'package:remotify_ir/features/editor/presentation/component_palette.dart';
 import 'package:remotify_ir/features/editor/presentation/refine_sheet.dart';
 import 'package:remotify_ir/features/generation/generation_providers.dart';
+import 'package:remotify_ir/features/generation/presentation/generation_failure_message.dart';
 import 'package:remotify_ir/features/hardware/domain/receiver.dart';
 import 'package:remotify_ir/features/hardware/receiver_provider.dart';
 import 'package:remotify_ir/features/remotes/domain/component.dart';
@@ -41,8 +42,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   /// Waiting for Refine with AI.
   bool _refining = false;
 
-  /// The last refine failed; the helper line says so for a while.
-  bool _refineFailed = false;
+  /// Set while the helper line reports that the last refine failed; its
+  /// reason picks the message.
+  Err<Object?>? _refineFailure;
   Timer? _failedTimer;
   CellBox? _preview;
   bool _previewValid = true;
@@ -64,19 +66,19 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   /// Shows or hides the refine failure on the helper line; it hides by
   /// itself after a while.
-  void _setRefineFailed(bool failed) {
+  void _setRefineFailure(Err<Object?>? failure) {
     _failedTimer?.cancel();
-    if (failed) {
+    if (failure != null) {
       _failedTimer = Timer(
         const Duration(seconds: 6),
-        () => _setRefineFailed(false),
+        () => _setRefineFailure(null),
       );
     }
-    if (failed != _refineFailed) setState(() => _refineFailed = failed);
+    if (failure != _refineFailure) setState(() => _refineFailure = failure);
   }
 
   /// Hides a shown failure once the user edits.
-  void _clearResult() => _setRefineFailed(false);
+  void _clearResult() => _setRefineFailure(null);
 
   void _exitDeleting() => setState(() => _deleting = false);
 
@@ -86,7 +88,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     );
     final note = await showRefineSheet(context);
     if (note == null || !mounted) return;
-    _setRefineFailed(false);
+    _setRefineFailure(null);
     setState(() {
       _refining = true;
       _preview = null;
@@ -97,14 +99,14 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     if (!mounted) return;
     if (result case Err(message: refineCancelled)) return;
     setState(() => _refining = false);
-    if (result case Err(:final message, :final reason)) {
+    if (result case Err(:final message, :final reason) && final err) {
       if (kDebugMode) {
         debugPrint(
           'editor_screen: refine failed '
           '(${reason?.name ?? 'unknown'}): $message',
         );
       }
-      _setRefineFailed(true);
+      _setRefineFailure(err);
     }
   }
 
@@ -132,9 +134,14 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   Widget _helperLine(bool deleting, ThemeData theme) {
     final l10n = context.l10n;
     final cs = theme.colorScheme;
-    final child = _refineFailed
+    final failure = _refineFailure;
+    final child = failure != null
         ? Text(
-            l10n.editorRefineFailed,
+            generationFailureMessage(
+              l10n,
+              failure.reason,
+              fallback: l10n.editorRefineFailed,
+            ),
             key: const ValueKey('failed'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall!.copyWith(
@@ -147,7 +154,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             key: ValueKey(deleting),
           );
     return SizedBox(
-      height: 32,
+      // Room for a failure message that needs two lines.
+      height: 40,
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
         child: child,
@@ -305,7 +313,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(0, 6, 0, 26),
+              padding: const EdgeInsets.fromLTRB(24, 2, 24, 22),
               child: _helperLine(deleting, theme),
             ),
           ],

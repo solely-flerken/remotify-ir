@@ -270,6 +270,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get generatingReadFailed => 'Couldn\'t read this remote';
 
   @override
+  String get generationKeyRejected => 'Anthropic didn\'t accept your API key';
+
+  @override
+  String get generationNoCredit =>
+      'Your Anthropic account is out of credit or over its spend limit';
+
+  @override
+  String get generationRateLimited => 'Too many requests. Try again later.';
+
+  @override
   String get generatingFindingButtons => 'Finding buttons…';
 
   @override

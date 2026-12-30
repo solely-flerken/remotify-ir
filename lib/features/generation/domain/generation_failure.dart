@@ -1,5 +1,6 @@
-/// Why Remote Generation failed. Every kind shows the same message to the
-/// user ("Couldn't read this remote"); the kind exists for debug logs.
+/// Why Remote Generation failed. [keyRejected], [noCredit] and [rateLimited]
+/// have their own message to the user; every other kind shows a generic one and
+/// exists for debug logs.
 enum GenerationFailure {
   /// The picked photo couldn't be decoded (e.g. HEIC, corrupt or not an
   /// image) or re-encoded as JPEG.
@@ -14,7 +15,16 @@ enum GenerationFailure {
   /// No response within the request timeout.
   timeout,
 
-  /// Non-2xx response.
+  /// The API key wasn't accepted (HTTP 401 or 403).
+  keyRejected,
+
+  /// Out of credit (HTTP 402) or over a spend limit (HTTP 429 saying so).
+  noCredit,
+
+  /// Too many requests (any other HTTP 429).
+  rateLimited,
+
+  /// Any other non-2xx response.
   httpError,
 
   /// The model declined (stop_reason refusal).
