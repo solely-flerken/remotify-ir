@@ -6,6 +6,7 @@ import 'package:remotify_ir/features/generation/data/api_key_checker.dart';
 import 'package:remotify_ir/features/generation/generation_providers.dart';
 import 'package:remotify_ir/features/settings/presentation/api_key_console_link.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
+import 'package:remotify_ir/shared/widgets/app_password_field.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/app_sheet.dart';
 import 'package:remotify_ir/shared/widgets/inline_alert.dart';
@@ -33,7 +34,6 @@ class _ApiKeySheet extends ConsumerStatefulWidget {
 
 class _ApiKeySheetState extends ConsumerState<_ApiKeySheet> {
   final _input = TextEditingController();
-  bool _obscured = true;
   bool _checking = false;
   _KeyError? _error;
 
@@ -96,34 +96,20 @@ class _ApiKeySheetState extends ConsumerState<_ApiKeySheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
+          AppPasswordField(
             controller: _input,
             // Read-only, not disabled, while checking: a disabled field
             // loses focus and the keyboard, which an error would then need
             // back.
             readOnly: _checking,
             autofocus: true,
-            obscureText: _obscured,
-            autocorrect: false,
-            enableSuggestions: false,
-            keyboardType: TextInputType.visiblePassword,
-            style: MonoTextTheme.of(context).body.copyWith(
-              color: _checking ? theme.disabledColor : null,
-            ),
+            style: MonoTextTheme.of(context).body
+                .copyWith(color: _checking ? theme.disabledColor : null),
             onChanged: (_) => setState(() => _error = null),
             onSubmitted: (_) => _save(),
-            decoration: InputDecoration(
-              hintText: '$anthropicKeyPrefix…',
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _obscured
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                ),
-                tooltip: _obscured ? l10n.apiKeyShow : l10n.apiKeyHide,
-                onPressed: () => setState(() => _obscured = !_obscured),
-              ),
-            ),
+            hintText: '$anthropicKeyPrefix…',
+            showTooltip: l10n.apiKeyShow,
+            hideTooltip: l10n.apiKeyHide,
           ),
           if (error != null) ...[
             const SizedBox(height: 8),

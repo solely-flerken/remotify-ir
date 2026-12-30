@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/features/editor/editor_providers.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_sheet.dart';
+import 'package:remotify_ir/shared/widgets/app_text_field.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 
 /// Asks for an optional note for "Refine with AI". Resolves to the note
@@ -36,13 +37,13 @@ class _RefineSheetState extends State<_RefineSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
+          AppTextField(
             controller: _note,
             minLines: 2,
             maxLines: 4,
             maxLength: maxRefineNoteLength,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(hintText: l10n.editorRefineNoteHint),
+            hintText: l10n.editorRefineNoteHint,
           ),
           const SizedBox(height: 4),
           HelperText(l10n.editorRefineHelper),

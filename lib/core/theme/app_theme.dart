@@ -35,7 +35,6 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         isDense: true,
-        contentPadding: EdgeInsets.zero,
         border: underlineBorder,
         enabledBorder: underlineBorder,
         focusedBorder: underlineBorder,

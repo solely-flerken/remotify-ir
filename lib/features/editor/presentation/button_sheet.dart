@@ -7,6 +7,7 @@ import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/label_glyph.dart';
 import 'package:remotify_ir/shared/widgets/app_sheet.dart';
+import 'package:remotify_ir/shared/widgets/app_text_field.dart';
 
 /// Edits the label, text and colour of [button]. Resolves to the edited button,
 /// or null if the sheet was dismissed. Without [showColor] the colour row is
@@ -208,12 +209,11 @@ class _ButtonSheetState extends State<_ButtonSheet> {
           _LabelGrid(selected: _label, onPick: _pickLabel),
           const SizedBox(height: 24),
           Text(l10n.buttonSheetText, style: sectionStyle),
-          const SizedBox(height: 12),
-          TextField(
+          AppTextField(
             controller: _text,
             maxLength: maxButtonTextLength,
             onChanged: _changeText,
-            decoration: InputDecoration(hintText: l10n.buttonSheetTextHint),
+            hintText: l10n.buttonSheetTextHint,
           ),
           if (widget.showColor) ...[
             const SizedBox(height: 12),

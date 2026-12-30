@@ -18,6 +18,7 @@ import 'package:remotify_ir/features/remotes/domain/component.dart';
 import 'package:remotify_ir/features/remotes/domain/remote_button.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
+import 'package:remotify_ir/shared/widgets/app_text_field.dart';
 import 'package:remotify_ir/shared/widgets/delete_mode.dart';
 import 'package:remotify_ir/shared/widgets/helper_text.dart';
 import 'package:remotify_ir/shared/widgets/primary_button.dart';
@@ -231,13 +232,18 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  SizedBox(
-                    height: 44,
-                    child: TextField(
+                  // A minimum, so that large font sizes can grow the field.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: AppTextField(
                       controller: _name,
                       enabled: !refining,
                       style: theme.textTheme.headlineSmall,
                       textCapitalization: TextCapitalization.words,
+                      // No top padding: the name sits right under its label.
+                      contentPadding: const EdgeInsets.only(
+                        bottom: AppTextField.verticalPadding,
+                      ),
                       onChanged: (name) {
                         _clearResult();
                         ref.read(provider.notifier).rename(name);
