@@ -20,7 +20,7 @@ import 'package:remotify_ir/features/remotes/domain/component.dart';
 class AnthropicRemoteGenerator implements RemoteGenerator {
   AnthropicRemoteGenerator({
     http.Client? client,
-    this._apiKey = anthropicApiKey,
+    required this._apiKey,
     this._columns = gridColumns,
   }) : _client = client ?? http.Client();
 
@@ -28,7 +28,10 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
   static final Map<String, Object?> _schema = buildGenerationSchema();
 
   final http.Client _client;
-  final String _apiKey;
+
+  /// Read at the start of each request, so a changed key applies without
+  /// rebuilding the generator.
+  final String? Function() _apiKey;
   final int _columns;
 
   void dispose() => _client.close();
@@ -56,10 +59,11 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
     Uint8List jpegBytes,
     String prompt,
   ) async {
-    if (_apiKey.isEmpty) {
+    final apiKey = _apiKey();
+    if (apiKey == null || apiKey.isEmpty) {
       return _fail(
         GenerationFailure.missingApiKey,
-        'ANTHROPIC_API_KEY is not set',
+        'no API key set in Settings',
       );
     }
     final http.Response response;
@@ -69,7 +73,7 @@ class AnthropicRemoteGenerator implements RemoteGenerator {
             _uri,
             headers: {
               'content-type': 'application/json',
-              'x-api-key': _apiKey,
+              'x-api-key': apiKey,
               'anthropic-version': anthropicApiVersion,
               'anthropic-beta': anthropicFallbackBeta,
             },

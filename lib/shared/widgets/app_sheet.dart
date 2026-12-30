@@ -30,7 +30,9 @@ class AppSheet extends StatelessWidget {
 
   final String title;
   final String actionLabel;
-  final VoidCallback onAction;
+
+  /// Null disables the action.
+  final VoidCallback? onAction;
   final Widget child;
 
   @override

@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
 import 'package:remotify_ir/features/remotes/presentation/remote_transfer_section.dart';
+import 'package:remotify_ir/features/settings/presentation/api_key_section.dart';
 import 'package:remotify_ir/features/settings/presentation/language_picker.dart';
+import 'package:remotify_ir/features/settings/presentation/settings_value_row.dart';
 import 'package:remotify_ir/features/settings/settings_providers.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
@@ -48,14 +50,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: ListView(
                 padding: const EdgeInsets.only(top: 24, bottom: 24),
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      l10n.settingsAppearanceHeader,
-                      style: MonoTextTheme.of(context).caps
-                          .copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                  ),
+                  _SectionHeader(l10n.settingsAppearanceHeader),
                   const SizedBox(height: 16),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -103,46 +98,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 32),
+                  _SectionHeader(l10n.settingsAiHeader),
+                  const SizedBox(height: 16),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      l10n.settingsDataHeader,
-                      style: MonoTextTheme.of(context).caps
-                          .copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
+                    child: ApiKeySection(status: _status),
                   ),
+                  const SizedBox(height: 32),
+                  _SectionHeader(l10n.settingsDataHeader),
                   const SizedBox(height: 16),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: RemoteTransferSection(status: _status),
                   ),
                   const SizedBox(height: 32),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      l10n.settingsAboutHeader,
-                      style: MonoTextTheme.of(context).caps
-                          .copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                  ),
+                  _SectionHeader(l10n.settingsAboutHeader),
                   const SizedBox(height: 16),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.settingsVersionLabel,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ),
-                        Text(
+                    child: SettingsValueRow(
+                      label: l10n.settingsVersionLabel,
+                      value:
                           '${packageInfo.version} (${packageInfo.buildNumber})',
-                          style: MonoTextTheme.of(context).body.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ],
@@ -153,4 +130,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
   }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 24),
+    child: Text(
+      text,
+      style: MonoTextTheme.of(context).caps
+          .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ),
+  );
 }

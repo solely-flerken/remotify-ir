@@ -761,6 +761,12 @@ abstract class AppLocalizations {
   /// **'System default'**
   String get settingsLanguageSystem;
 
+  /// No description provided for @settingsAiHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'AI FEATURES'**
+  String get settingsAiHeader;
+
   /// No description provided for @settingsDataHeader.
   ///
   /// In en, this message translates to:
@@ -778,6 +784,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version'**
   String get settingsVersionLabel;
+
+  /// No description provided for @apiKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthropic API key'**
+  String get apiKeyLabel;
+
+  /// No description provided for @apiKeyNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get apiKeyNotSet;
+
+  /// No description provided for @apiKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored only on this phone. Usage is billed to your Anthropic account.'**
+  String get apiKeyHint;
+
+  /// No description provided for @apiKeyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get apiKeyAdd;
+
+  /// No description provided for @apiKeyChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change key'**
+  String get apiKeyChange;
+
+  /// No description provided for @apiKeyRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key'**
+  String get apiKeyRemove;
+
+  /// No description provided for @apiKeySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Key saved'**
+  String get apiKeySaved;
+
+  /// No description provided for @apiKeyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Key removed'**
+  String get apiKeyRemoved;
+
+  /// No description provided for @apiKeyRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove the key. Try again.'**
+  String get apiKeyRemoveFailed;
+
+  /// No description provided for @apiKeyShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show key'**
+  String get apiKeyShow;
+
+  /// No description provided for @apiKeyHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide key'**
+  String get apiKeyHide;
+
+  /// No description provided for @apiKeyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthropic didn\'t accept this key. Check it and try again.'**
+  String get apiKeyRejected;
+
+  /// No description provided for @apiKeyUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check the key. Check your connection and try again.'**
+  String get apiKeyUnchecked;
+
+  /// No description provided for @apiKeySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the key. Try again.'**
+  String get apiKeySaveFailed;
+
+  /// No description provided for @apiKeyGetKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a key at console.anthropic.com'**
+  String get apiKeyGetKey;
+
+  /// No description provided for @apiKeySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save key'**
+  String get apiKeySave;
+
+  /// No description provided for @apiKeyChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking key…'**
+  String get apiKeyChecking;
 
   /// No description provided for @transferExport.
   ///

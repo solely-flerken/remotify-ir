@@ -8,6 +8,7 @@ class OutlineButton extends StatelessWidget {
     required this.onPressed,
     this.height = 52,
     this.icon,
+    this.padding,
   });
 
   final String label;
@@ -16,6 +17,9 @@ class OutlineButton extends StatelessWidget {
 
   /// Optional leading icon.
   final IconData? icon;
+
+  /// Overrides the default inner padding, for buttons sharing a row.
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +33,7 @@ class OutlineButton extends StatelessWidget {
         side: BorderSide(color: cs.onSurface, width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         minimumSize: Size.fromHeight(height),
+        padding: padding,
         textStyle: theme.textTheme.titleSmall,
         splashFactory: NoSplash.splashFactory,
         elevation: 0,
@@ -41,7 +46,7 @@ class OutlineButton extends StatelessWidget {
               children: [
                 Icon(icon, size: 20),
                 const SizedBox(width: 8),
-                Text(label),
+                Flexible(child: Text(label, textAlign: TextAlign.center)),
               ],
             ),
     );

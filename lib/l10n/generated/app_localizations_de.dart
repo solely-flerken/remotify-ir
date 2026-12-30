@@ -453,6 +453,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsLanguageSystem => 'Systemsprache';
 
   @override
+  String get settingsAiHeader => 'KI-FUNKTIONEN';
+
+  @override
   String get settingsDataHeader => 'DATEN';
 
   @override
@@ -460,6 +463,62 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsVersionLabel => 'Version';
+
+  @override
+  String get apiKeyLabel => 'Anthropic-API-Schlüssel';
+
+  @override
+  String get apiKeyNotSet => 'Nicht festgelegt';
+
+  @override
+  String get apiKeyHint =>
+      'Nur auf diesem Handy gespeichert. Die Nutzung wird deinem Anthropic-Konto berechnet.';
+
+  @override
+  String get apiKeyAdd => 'Schlüssel hinzufügen';
+
+  @override
+  String get apiKeyChange => 'Schlüssel ändern';
+
+  @override
+  String get apiKeyRemove => 'Schlüssel entfernen';
+
+  @override
+  String get apiKeySaved => 'Schlüssel gespeichert';
+
+  @override
+  String get apiKeyRemoved => 'Schlüssel entfernt';
+
+  @override
+  String get apiKeyRemoveFailed =>
+      'Der Schlüssel konnte nicht entfernt werden. Versuche es erneut.';
+
+  @override
+  String get apiKeyShow => 'Schlüssel anzeigen';
+
+  @override
+  String get apiKeyHide => 'Schlüssel verbergen';
+
+  @override
+  String get apiKeyRejected =>
+      'Anthropic hat diesen Schlüssel nicht akzeptiert. Prüfe ihn und versuche es erneut.';
+
+  @override
+  String get apiKeyUnchecked =>
+      'Der Schlüssel konnte nicht geprüft werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get apiKeySaveFailed =>
+      'Der Schlüssel konnte nicht gespeichert werden. Versuche es erneut.';
+
+  @override
+  String get apiKeyGetKey => 'Schlüssel auf console.anthropic.com holen';
+
+  @override
+  String get apiKeySave => 'Schlüssel speichern';
+
+  @override
+  String get apiKeyChecking => 'Schlüssel wird geprüft…';
 
   @override
   String get transferExport => 'Exportieren';

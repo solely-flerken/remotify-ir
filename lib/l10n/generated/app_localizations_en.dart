@@ -445,6 +445,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageSystem => 'System default';
 
   @override
+  String get settingsAiHeader => 'AI FEATURES';
+
+  @override
   String get settingsDataHeader => 'DATA';
 
   @override
@@ -452,6 +455,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionLabel => 'Version';
+
+  @override
+  String get apiKeyLabel => 'Anthropic API key';
+
+  @override
+  String get apiKeyNotSet => 'Not set';
+
+  @override
+  String get apiKeyHint =>
+      'Stored only on this phone. Usage is billed to your Anthropic account.';
+
+  @override
+  String get apiKeyAdd => 'Add key';
+
+  @override
+  String get apiKeyChange => 'Change key';
+
+  @override
+  String get apiKeyRemove => 'Remove key';
+
+  @override
+  String get apiKeySaved => 'Key saved';
+
+  @override
+  String get apiKeyRemoved => 'Key removed';
+
+  @override
+  String get apiKeyRemoveFailed => 'Couldn\'t remove the key. Try again.';
+
+  @override
+  String get apiKeyShow => 'Show key';
+
+  @override
+  String get apiKeyHide => 'Hide key';
+
+  @override
+  String get apiKeyRejected =>
+      'Anthropic didn\'t accept this key. Check it and try again.';
+
+  @override
+  String get apiKeyUnchecked =>
+      'Couldn\'t check the key. Check your connection and try again.';
+
+  @override
+  String get apiKeySaveFailed => 'Couldn\'t save the key. Try again.';
+
+  @override
+  String get apiKeyGetKey => 'Get a key at console.anthropic.com';
+
+  @override
+  String get apiKeySave => 'Save key';
+
+  @override
+  String get apiKeyChecking => 'Checking key…';
 
   @override
   String get transferExport => 'Export remotes';

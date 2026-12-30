@@ -5,7 +5,7 @@ enum GenerationFailure {
   /// image) or re-encoded as JPEG.
   unreadableImage,
 
-  /// No API key compiled in (ANTHROPIC_API_KEY dart-define missing).
+  /// No Anthropic API key set in Settings.
   missingApiKey,
 
   /// Socket, TLS or other client-side transport error.
