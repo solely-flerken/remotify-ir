@@ -8,13 +8,15 @@ After cloning, enable the repo's git hooks (they check commit messages against [
 git config core.hooksPath .githooks
 ```
 
-Remote generation needs an Anthropic API key. Create a git-ignored `secrets.json` in the project root:
+Reading a remote from a photo uses the user's own Anthropic API key, entered in Settings under AI features and stored only on the phone. No key is compiled into any build.
+
+For debug builds you can skip typing it: create a git-ignored `secrets.json` in the project root:
 
 ```json
 {"ANTHROPIC_API_KEY": "sk-ant-..."}
 ```
 
-and pass it to `flutter run` and `flutter build` with `--dart-define-from-file=secrets.json`. Without it the app runs, but generation fails with a missing-key error.
+and pass it to `flutter run` with `--dart-define-from-file=secrets.json`. On launch, a debug build stores that key when none is stored yet. Release builds ignore it.
 
 To test the app without any connected hardware run:
 
@@ -93,4 +95,3 @@ The tag starts `.github/workflows/release.yml`, which builds the signed APK and 
 | `KEY_ALIAS`            | `keyAlias` from `key.properties`                  |
 | `KEY_PASSWORD`         | `keyPassword` from `key.properties`               |
 | `SERVICE_ACCOUNT_JSON` | Google Play service account key (JSON)            |
-| `ANTHROPIC_API_KEY`    | Anthropic API key, compiled into release builds   |
