@@ -1,97 +1,71 @@
-# Development
+# Remotify IR
 
-## Setup
+<p align="center">
+    <img src="assets/images/remotify_feature_graphic.png" alt="Remotify IR feature graphic" />
+    <br/><br/>
+    <a href="https://play.google.com/store/apps/details?id=com.solely.remotify_ir">
+        <img src="https://img.shields.io/badge/Google_Play-available-brightgreen?logo=google-play" alt="Get it on Google Play" />
+    </a>
+    <a href="https://github.com/solely-flerken/remotify-ir/releases/latest">
+        <img src="https://img.shields.io/github/v/release/solely-flerken/remotify-ir?label=Download%20APK&logo=android" alt="Download APK" />
+    </a>
+    <a href="LICENSE">
+        <img src="https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey" alt="License: All rights reserved" />
+    </a>
+</p>
 
-After cloning, enable the repo's git hooks (they check commit messages against [Conventional Commits](https://www.conventionalcommits.org/)):
+## Description
 
-```sh
-git config core.hooksPath .githooks
-```
+Turn a photo of any IR remote into a working remote on your phone. Take a picture of the remote, and Remotify IR
+lays out its buttons for you. Fill in the signals from a large IR database or capture them from the original remote,
+then control your TV, monitor, soundbar or fan through your phone's IR blaster.
 
-Reading a remote from a photo uses the user's own Anthropic API key, entered in Settings under AI features and stored only on the phone. No key is compiled into any build.
+## Screenshots
 
-For debug builds you can skip typing it: create a git-ignored `secrets.json` in the project root:
+<div align="center">
+  <img src="assets/screenshots/remotify_remote_dark.jpg" width="23%" alt="A remote ready to use" style="margin: 4px; border-radius: 12px;" />
+  <img src="assets/screenshots/remotify_new_remote_dark.jpg" width="23%" alt="Create a remote from a photo" style="margin: 4px; border-radius: 12px;" />
+  <img src="assets/screenshots/remotify_database_dark.jpg" width="23%" alt="Search the IR database" style="margin: 4px; border-radius: 12px;" />
+  <img src="assets/screenshots/remotify_editor_dark.jpg" width="23%" alt="Edit the remote layout" style="margin: 4px; border-radius: 12px;" />
+</div>
 
-```json
-{"ANTHROPIC_API_KEY": "sk-ant-..."}
-```
+## Features
 
-and pass it to `flutter run` with `--dart-define-from-file=secrets.json`. On launch, a debug build stores that key when none is stored yet. Release builds ignore it.
+**Create**
+- **From a photo:** AI lays out the buttons of your remote
+- **From the database:** Pick one of nearly 2,000 devices
+- **From scratch:** Start with a blank remote
 
-To test the app without any connected hardware run:
+**Customize**
+- **Editor:** Drag in buttons, number pads, d-pads and rockers
+- **Refine with AI:** Describe what should change
+- **Signals:** Map them from the database or capture them with a USB IR receiver
 
-```sh
-flutter run --dart-define=FAKE_HARDWARE=true
-```
+**More**
+- **Free generations:** 20 a month, or unlimited with your own Anthropic API key
+- **Backup & restore:** Export and import remotes as JSON
+- **Themes:** Light, Dark, System
+- **Languages:** English, German
 
-## IR database
+> Sending signals needs a phone with a built-in IR blaster.
 
-New remotes can be chosen from `assets/ir_index.json`, a compact index of [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) (CC0). To rebuild it from the pinned commit (needs `git`):
+## Privacy
 
-```sh
-dart run tool/update_ir_index.dart
-```
+Remotes and settings are stored only on your device. A photo leaves the phone only when you generate a remote from it.
+The remote generation feature sends selected photos to Anthropic, directly with your own API key or through a forwarding server that does not store them. </br>
+For more details, see the [Privacy Policy](https://solely-flerken.github.io/remotify-ir/privacy).
 
-The same commit always gives the same file. To move to a newer database, pass `--latest` and set `pinnedIrdbCommit` in `tool/irdb_config.dart` to the commit it prints. If the build reports an unknown device type, add it to `deviceTypes` in `lib/features/remotes/domain/device_type.dart` and to `deviceTypeName` in both `lib/l10n/app_*.arb` files, run `flutter gen-l10n`, and run the update again.
+## Credits
 
-## Debug
+The IR database comes from [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) (CC0).
 
-Debug builds use the application ID `com.solely.remotify_ir.debug`, so they install next to the release build. To read the app's shared preferences from a debug build:
+## Feedback & Development
 
-```sh
-adb shell "run-as com.solely.remotify_ir.debug cat shared_prefs/FlutterSharedPreferences.xml"
-```
+Found a bug or have an idea for a feature? Please open an issue. </br>
+Pull requests are not accepted.
 
-To import remote JSON files (export bundles or single remotes) into the app on a connected phone (PowerShell, needs `adb` and a debug build), run:
+## License
 
-```powershell
-./scripts/import-remotes.ps1 path\to\remote.json [more.json ...]
-```
-
-Remotes with the same id are replaced, and the app restarts to show them.
-
-## Build
-
-```sh
-flutter build apk --release --dart-define-from-file=secrets.json
-```
-
-Signed app bundle:
-
-```sh
-flutter build appbundle --release --dart-define-from-file=secrets.json
-```
-
-Release builds are signed with the upload key from `android/key.properties` and `android/app/remotify_ir_upload_keystore.jks`.
-
-Install on a connected device:
-
-```sh
-adb install -r .\build\app\outputs\flutter-apk\app-release.apk
-```
-
-## Release
-
-Releases are fully automated via GitHub Actions. To deploy a new version:
-
-1. **Update version** — Bump the version in `pubspec.yaml`
-    - The **build number** must **always increase** and never reset across any version change
-2. **Release notes** — Optionally update the `whatsnew/` directory
-3. **Commit, tag & push** — Use the commit message format `chore(release): vX.Y.Z+N`, create a matching tag (without the build number), and push:
-
-```sh
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-The tag starts `.github/workflows/release.yml`, which builds the signed APK and app bundle, creates a GitHub release and uploads the bundle to the Play Store internal track.
-
-### Required GitHub secrets
-
-| Secret                 | Value                                             |
-|------------------------|---------------------------------------------------|
-| `KEYSTORE_BASE64`      | `remotify_ir_upload_keystore.jks`, base64-encoded |
-| `KEYSTORE_PASSWORD`    | `storePassword` from `key.properties`             |
-| `KEY_ALIAS`            | `keyAlias` from `key.properties`                  |
-| `KEY_PASSWORD`         | `keyPassword` from `key.properties`               |
-| `SERVICE_ACCOUNT_JSON` | Google Play service account key (JSON)            |
+Copyright (c) 2026 solely-flerken. All rights reserved. </br>
+The source code is public for viewing only. Using, copying, modifying or distributing it requires written permission. </br>
+See [LICENSE](LICENSE).
