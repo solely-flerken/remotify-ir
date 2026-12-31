@@ -821,6 +821,12 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get settingsVersionLabel;
 
+  /// No description provided for @settingsPrivacyPolicyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacyPolicyLabel;
+
   /// No description provided for @apiKeyLabel.
   ///
   /// In en, this message translates to:

@@ -479,6 +479,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVersionLabel => 'Version';
 
   @override
+  String get settingsPrivacyPolicyLabel => 'Privacy policy';
+
+  @override
   String get apiKeyLabel => 'Anthropic API key';
 
   @override

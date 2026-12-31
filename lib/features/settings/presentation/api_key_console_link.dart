@@ -1,7 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:remotify_ir/core/utils/open_external_url.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 final Uri _consoleUri = Uri.parse('https://console.anthropic.com');
 
@@ -9,23 +8,11 @@ final Uri _consoleUri = Uri.parse('https://console.anthropic.com');
 class ApiKeyConsoleLink extends StatelessWidget {
   const ApiKeyConsoleLink({super.key});
 
-  static Future<void> _open() async {
-    try {
-      final opened = await launchUrl(
-        _consoleUri,
-        mode: LaunchMode.externalApplication,
-      );
-      if (!opened && kDebugMode) debugPrint('ApiKeyConsoleLink: no browser');
-    } on Exception catch (e) {
-      if (kDebugMode) debugPrint('ApiKeyConsoleLink: $e');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return TextButton(
-      onPressed: _open,
+      onPressed: () => openExternalUrl(_consoleUri),
       style: TextButton.styleFrom(
         foregroundColor: theme.colorScheme.onSurface,
         padding: EdgeInsets.zero,

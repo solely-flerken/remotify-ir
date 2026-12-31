@@ -5,11 +5,18 @@ import 'package:remotify_ir/core/theme/app_mono_text_theme.dart';
 import 'package:remotify_ir/features/remotes/presentation/remote_transfer_section.dart';
 import 'package:remotify_ir/features/settings/presentation/api_key_section.dart';
 import 'package:remotify_ir/features/settings/presentation/language_picker.dart';
+import 'package:remotify_ir/features/settings/presentation/settings_link_row.dart';
 import 'package:remotify_ir/features/settings/presentation/settings_value_row.dart';
 import 'package:remotify_ir/features/settings/settings_providers.dart';
 import 'package:remotify_ir/l10n/l10n.dart';
 import 'package:remotify_ir/shared/widgets/app_header.dart';
 import 'package:remotify_ir/shared/widgets/status_notice.dart';
+
+final Uri _privacyPolicyUri = Uri.parse(
+  'https://solely-flerken.github.io/remotify-ir/privacy',
+);
+
+const double _aboutRowHeight = 56;
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -113,13 +120,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(height: 32),
                   _SectionHeader(l10n.settingsAboutHeader),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: SettingsValueRow(
-                      label: l10n.settingsVersionLabel,
-                      value:
-                          '${packageInfo.version} (${packageInfo.buildNumber})',
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: _aboutRowHeight,
+                          child: SettingsValueRow(
+                            label: l10n.settingsVersionLabel,
+                            value:
+                                '${packageInfo.version} (${packageInfo.buildNumber})',
+                          ),
+                        ),
+                        const _RowDivider(),
+                        SettingsLinkRow(
+                          label: l10n.settingsPrivacyPolicyLabel,
+                          uri: _privacyPolicyUri,
+                          height: _aboutRowHeight,
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -130,6 +150,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
   }
+}
+
+/// The hairline between two rows of the About list.
+class _RowDivider extends StatelessWidget {
+  const _RowDivider();
+
+  @override
+  Widget build(BuildContext context) => Divider(
+    height: 1,
+    thickness: 1,
+    color: Theme.of(context).colorScheme.outlineVariant,
+  );
 }
 
 class _SectionHeader extends StatelessWidget {

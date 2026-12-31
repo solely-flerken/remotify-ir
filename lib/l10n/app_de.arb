@@ -143,6 +143,7 @@
   "settingsDataHeader": "DATEN",
   "settingsAboutHeader": "INFO",
   "settingsVersionLabel": "Version",
+  "settingsPrivacyPolicyLabel": "Datenschutzerklärung",
 
   "@_API_KEY": {},
   "apiKeyLabel": "Anthropic-API-Schlüssel",

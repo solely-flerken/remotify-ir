@@ -489,6 +489,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsVersionLabel => 'Version';
 
   @override
+  String get settingsPrivacyPolicyLabel => 'Datenschutzerklärung';
+
+  @override
   String get apiKeyLabel => 'Anthropic-API-Schlüssel';
 
   @override
