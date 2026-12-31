@@ -3,8 +3,9 @@
 A Cloudflare Worker, managed with the `cf` CLI and built with Vite, that lets
 the app generate remotes without the user's own API key. It holds a shared
 Anthropic key and allows each device a set number of generations per calendar
-month (UTC), `FREE_MONTHLY_LIMIT` in `src/config.ts`. Users with their own key
-never reach it.
+month (UTC), `FREE_MONTHLY_LIMIT` in `src/config.ts`. A device's count is
+deleted at the start of the next month. Users with their own key never reach
+it.
 
 ## Protocol
 

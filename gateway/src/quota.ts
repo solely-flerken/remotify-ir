@@ -25,9 +25,13 @@ function monthKey(nowMs: number): string {
   return new Date(nowMs).toISOString().slice(0, 7);
 }
 
-function nextMonthStart(nowMs: number): string {
+function nextMonthStartMs(nowMs: number): number {
   const now = new Date(nowMs);
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString();
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+}
+
+function nextMonthStart(nowMs: number): string {
+  return new Date(nextMonthStartMs(nowMs)).toISOString();
 }
 
 export function quotaFor(deviceId: string) {
@@ -42,7 +46,10 @@ export function quotaHeaders({ left, resetsAt }: Settlement): Record<string, str
   };
 }
 
-/** One Durable Object per device, so its requests are serialised. */
+/**
+ * One Durable Object per device, so its requests are serialised. Its data is
+ * deleted at the start of the next month (UTC).
+ */
 export class FreeQuota extends DurableObject {
   async reserve(): Promise<Reservation> {
     const nowMs = Date.now();
@@ -52,7 +59,7 @@ export class FreeQuota extends DurableObject {
 
     const reservationId = crypto.randomUUID();
     state.pending[reservationId] = nowMs;
-    await this.ctx.storage.put(STATE_KEY, state);
+    await this.save(state, nowMs);
     return { ok: true, reservationId, left: remaining(state), resetsAt };
   }
 
@@ -61,8 +68,18 @@ export class FreeQuota extends DurableObject {
     const state = await this.load(nowMs);
     delete state.pending[reservationId];
     if (counted) state.used += 1;
-    await this.ctx.storage.put(STATE_KEY, state);
+    await this.save(state, nowMs);
     return { left: remaining(state), resetsAt: nextMonthStart(nowMs) };
+  }
+
+  /** Deletes this device's data once its month is over. */
+  async alarm(): Promise<void> {
+    await this.ctx.storage.deleteAll();
+  }
+
+  private async save(state: QuotaState, nowMs: number): Promise<void> {
+    await this.ctx.storage.put(STATE_KEY, state);
+    await this.ctx.storage.setAlarm(nextMonthStartMs(nowMs));
   }
 
   private async load(nowMs: number): Promise<QuotaState> {
