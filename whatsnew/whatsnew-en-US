@@ -1,7 +1,4 @@
-Welcome to Remotify IR!
-- Turn your phone into an infrared remote
-- Snap a photo of any remote to generate a matching layout, using your own Anthropic API key (Settings > AI features)
-- Pick your device from a built-in database, no receiver needed
-- Capture buttons from your existing remotes
-- Build and edit your own remote layouts
-- Label and colour buttons the way you like
+New in this version:
+- Generate remotes from a photo without an API key: 20 free generations a month
+- Your own Anthropic API key still works, with no monthly limit (Settings > AI features)
+- Settings shows how many free generations are left and when they reset
